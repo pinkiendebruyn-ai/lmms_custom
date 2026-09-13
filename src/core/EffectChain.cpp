@@ -76,9 +76,8 @@ void EffectChain::saveSettings( QDomDocument & _doc, QDomElement & _this )
 
 void EffectChain::loadSettings( const QDomElement & _this )
 {
+	Engine::audioEngine()->requestChangeInModel();
 	clear();
-
-	// TODO This method should probably also lock the audio engine
 
 	m_enabledModel.loadSettings( _this, "enabled" );
 
@@ -114,6 +113,7 @@ void EffectChain::loadSettings( const QDomElement & _this )
 	}
 
 	emit dataChanged();
+	Engine::audioEngine()->doneChangeInModel();
 }
 
 

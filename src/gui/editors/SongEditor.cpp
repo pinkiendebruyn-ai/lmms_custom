@@ -560,7 +560,6 @@ void SongEditor::wheelEvent( QWheelEvent * we )
 		realignTracks();
 	}
 
-	// FIXME: Reconsider if determining orientation is necessary in Qt6.
 	else if (std::abs(we->angleDelta().x()) > std::abs(we->angleDelta().y())) // scrolling is horizontal
 	{
 		adjustLeftRightScoll(we->angleDelta().x());

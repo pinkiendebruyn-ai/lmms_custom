@@ -370,7 +370,10 @@ void AudioEngine::clearNewPlayHandles()
 // all remaining notes etc. would be played until their end
 void AudioEngine::clearInternal()
 {
-	// TODO: m_midiClient->noteOffAll();
+	if (m_midiClient)
+	{
+		m_midiClient->noteOffAll();
+	}
 	for (auto ph : m_playHandles)
 	{
 		if (ph->type() != PlayHandle::Type::InstrumentPlayHandle)

@@ -30,6 +30,8 @@
 #include "SerializingObject.h"
 #include "AutomatableModel.h"
 
+#include <QMutex>
+
 namespace lmms
 {
 
@@ -73,6 +75,8 @@ private:
 	EffectList m_effects;
 
 	BoolModel m_enabledModel;
+
+	QMutex m_effectsLock;
 
 
 	friend class gui::EffectRackView;

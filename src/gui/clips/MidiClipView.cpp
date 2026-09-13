@@ -160,9 +160,6 @@ void MidiClipView::transposeSelection()
 
 	if (semitones == 0) { return; }
 
-	// TODO make this not crash
-	// Engine::getSong()->addJournalCheckPoint();
-
 	QSet<Track*> m_changedTracks;
 	for (ClipView* clipview: selection)
 	{
@@ -181,7 +178,7 @@ void MidiClipView::transposeSelection()
 
 		for (Note* note: clip->notes())
 		{
-			note->setKey(note->key() + semitones);
+			note->setKey(std::clamp(note->key() + semitones, 0, NumKeys - 1));
 		}
 		emit clip->dataChanged();
 	}

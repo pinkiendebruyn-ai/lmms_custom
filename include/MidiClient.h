@@ -110,6 +110,8 @@ public:
 	// any other working
 	static MidiClient * openMidiClient();
 
+	void noteOffAll();
+
 protected:
 	std::vector<MidiPort *> m_midiPorts;
 

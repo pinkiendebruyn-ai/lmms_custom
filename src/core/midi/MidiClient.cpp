@@ -27,14 +27,34 @@
 
 #include <array>
 
+#include "MidiEvent.h"
 #include "MidiPort.h"
+#include "TimePos.h"
 
 namespace lmms
 {
 
+void MidiClient::noteOffAll()
+{
+	for (int channel = 0; channel < 16; ++channel)
+	{
+		MidiEvent event;
+		event.setType(MidiControlChange);
+		event.setChannel(channel);
+		event.setControllerNumber(123); // All Notes Off
+		event.setControllerValue(0);
+		for (MidiPort* port : m_midiPorts)
+		{
+			processOutEvent(event, TimePos(), port);
+		}
+	}
+}
+
+
+
 MidiClient::~MidiClient()
 {
-	//TODO: noteOffAll(); / clear all ports
+	noteOffAll();
 	for (MidiPort* port : m_midiPorts)
 	{
 		port->invalidateCilent();
