@@ -36,12 +36,13 @@ namespace lmms
 class PatternTrack;
 class SampleClip;
 class Track;
+class FloatModel;
 
 
 class LMMS_EXPORT SamplePlayHandle : public PlayHandle
 {
 public:
-	SamplePlayHandle(Sample* sample, bool ownAudioBusHandle = true);
+	SamplePlayHandle(Sample* sample, bool ownAudioBusHandle = true, FloatModel* volumeModel = nullptr);
 	SamplePlayHandle( const QString& sampleFile );
 	SamplePlayHandle( SampleClip* clip );
 	~SamplePlayHandle() override;
