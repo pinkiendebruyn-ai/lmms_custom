@@ -42,6 +42,8 @@ namespace lmms
 class MixerRoute;
 using MixerRouteVector = std::vector<MixerRoute*>;
 
+class AudioBusHandle;
+
 class MixerChannel : public ThreadableJob
 {
 public:
