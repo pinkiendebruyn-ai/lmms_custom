@@ -46,7 +46,7 @@ void LinkedModelGroup::linkControls(LinkedModelGroup *other)
 	{
 		auto itr2 = other->m_models.find(id);
 		Q_ASSERT(itr2 != other->m_models.end());
-		inf.m_model.get().linkToModel(itr2->second.m_model.get());
+		inf.m_model.get().linkToModel(&itr2->second.m_model.get());
 	});
 }
 
@@ -57,7 +57,7 @@ void LinkedModelGroup::saveValues(QDomDocument &doc, QDomElement &that)
 {
 	foreach_model([&doc, &that](const std::string& , ModelInfo& inf)
 	{
-		inf.m_model.get().saveSettings(doc, that, inf.m_name);
+		inf.m_model.get().saveSettings(doc, that, QString::fromStdString(inf.m_name));
 	});
 }
 
@@ -69,7 +69,7 @@ void LinkedModelGroup::loadValues(const QDomElement &that)
 	foreach_model([&that](const std::string& , ModelInfo& inf)
 	{
 		// try to load, if it fails, this will load a sane initial value
-		inf.m_model.get().loadSettings(that, inf.m_name);
+		inf.m_model.get().loadSettings(that, QString::fromStdString(inf.m_name));
 	});
 }
 
@@ -82,10 +82,10 @@ void LinkedModelGroup::addModel(AutomatableModel *model, const std::string &name
 	m_models.emplace(name, ModelInfo(name, *model));
 	connect(model, &AutomatableModel::destroyed,
 				this, [this, model](jo_id_t){
-					if(containsModel(model->objectName()))
+					if(containsModel(model->objectName().toStdString()))
 					{
 						emit modelRemoved(model);
-						eraseModel(model->objectName());
+						eraseModel(model->objectName().toStdString());
 					}
 				},
 				Qt::DirectConnection);
@@ -100,10 +100,10 @@ void LinkedModelGroup::addModel(AutomatableModel *model, const std::string &name
 
 void LinkedModelGroup::removeControl(AutomatableModel* mdl)
 {
-	if(containsModel(mdl->objectName()))
+	if(containsModel(mdl->objectName().toStdString()))
 	{
 		emit modelRemoved(mdl);
-		eraseModel(mdl->objectName());
+		eraseModel(mdl->objectName().toStdString());
 	}
 }
 
