@@ -29,6 +29,7 @@
 #include <functional>
 
 #include "Model.h"
+#include "AutomatableModel.h"
 
 class QDomDocument;
 class QDomElement;
