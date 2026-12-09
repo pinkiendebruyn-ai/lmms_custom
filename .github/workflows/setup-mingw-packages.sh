@@ -10,8 +10,6 @@
 # The rest of the MinGW dependencies come from vcpkg.
 # suil, once added, would need to be built with Qt, due to its dependency on it.
 
-sh -c 'echo "deb http://ppa.launchpad.net/tobydox/mingw-w64/ubuntu focal main" > \
+sh -c 'echo "deb [trusted=yes] http://ppa.launchpad.net/tobydox/mingw-w64/ubuntu focal main" > \
   /etc/apt/sources.list.d/tobydox-mingw-w64.list'
-curl -fsSL https://keyserver.ubuntu.com/pks/lookup?op=get\&search=0x72931B477E22FEFD47F8DECE02FE5F12ADDE29B2 | \
-  gpg --dearmor -o /etc/apt/trusted.gpg.d/tobydox-mingw-w64.gpg
-apt-get update -y
+apt-get update --allow-unauthenticated -y

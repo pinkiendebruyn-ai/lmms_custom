@@ -282,7 +282,7 @@ jobs:
             -${{ hashFiles('Brewfile.lock.json') }}"
   mingw:
     name: mingw64
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     env:
       CMAKE_OPTS: >-
         -Werror=dev
