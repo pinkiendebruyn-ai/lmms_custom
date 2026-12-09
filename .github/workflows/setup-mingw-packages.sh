@@ -12,5 +12,6 @@
 
 sh -c 'echo "deb http://ppa.launchpad.net/tobydox/mingw-w64/ubuntu focal main" > \
   /etc/apt/sources.list.d/tobydox-mingw-w64.list'
-apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 72931B477E22FEFD47F8DECE02FE5F12ADDE29B2
+curl -fsSL https://keyserver.ubuntu.com/pks/lookup?op=get\&search=0x72931B477E22FEFD47F8DECE02FE5F12ADDE29B2 | \
+  gpg --dearmor -o /etc/apt/trusted.gpg.d/tobydox-mingw-w64.gpg
 apt-get update -y
