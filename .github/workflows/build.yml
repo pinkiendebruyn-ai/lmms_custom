@@ -321,18 +321,21 @@ jobs:
       - name: Install dependencies
         run: |
           sudo .github/workflows/setup-mingw-packages.sh
+          sudo apt-get install -y ninja-build
           sudo apt-get install -y --no-install-recommends \
             $(xargs < .github/workflows/deps-ubuntu-24.04-mingw.txt)
       - name: Configure
         run: |
           export VCPKG_ROOT=${VCPKG_INSTALLATION_ROOT}
           echo "VCPKG_ROOT=${VCPKG_ROOT}" >> "$GITHUB_ENV"
-          ccache --zero-stats
-          cmake -S . \
-                -B build \
-                -DCMAKE_TOOLCHAIN_FILE="./cmake/toolchains/x64-mingw-vcpkg.cmake" \
-                -DVCPKG_MANIFEST_INSTALL="${{ env.should_install_manifest }}" \
-                $CMAKE_OPTS
+           ccache --zero-stats
+           cmake -S . \
+                 -B build \
+                 -G Ninja \
+                 -DCMAKE_TOOLCHAIN_FILE="./cmake/toolchains/x64-mingw-vcpkg.cmake" \
+                 -DVCPKG_MANIFEST_INSTALL="${{ env.should_install_manifest }}" \
+                 -DWANT_LV2=OFF \
+                 $CMAKE_OPTS
         env:
           should_install_manifest:
             ${{ steps.cache-deps.outputs.cache-hit == 'true' && 'NO' || 'YES' }}
