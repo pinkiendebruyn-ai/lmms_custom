@@ -30,7 +30,7 @@
 #ifdef LMMS_HAVE_LV2
 
 #include <lv2/urid/urid.h>
-#include <mutex> // TODO: use semaphore, even though this is not realtime critical
+#include <atomic>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -48,9 +48,9 @@ class UridMap
 	std::unordered_map<std::string, LV2_URID> m_map;
 	std::vector<const char*> m_unMap;
 
-	//! mutex for both m_map and m_unMap
-	//! the URID map is global, which is why a mutex is required here
-	std::mutex m_MapMutex;
+	//! lock-free spinlock for both m_map and m_unMap
+	//! the URID map is global, which is why synchronization is required here
+	std::atomic_flag m_MapLock = ATOMIC_FLAG_INIT;
 
 	LV2_URID_Map m_mapFeature;
 	LV2_URID_Unmap m_unmapFeature;

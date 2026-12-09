@@ -25,7 +25,6 @@
 #ifndef LMMS_SAMPLE_DECODER_H
 #define LMMS_SAMPLE_DECODER_H
 
-#include <QString>
 #include <optional>
 #include <string>
 #include <vector>
@@ -48,7 +47,7 @@ public:
 		std::string extension;
 	};
 
-	static auto decode(const QString& audioFile) -> std::optional<Result>;
+	static auto decode(const std::string& audioFile) -> std::optional<Result>;
 	static auto supportedAudioTypes() -> const std::vector<AudioType>&;
 };
 } // namespace lmms

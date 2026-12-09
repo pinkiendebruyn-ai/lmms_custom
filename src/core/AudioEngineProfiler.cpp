@@ -24,7 +24,9 @@
 
 #include "AudioEngineProfiler.h"
 
-#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <cstring>
 
 namespace lmms
 {
@@ -32,7 +34,7 @@ namespace lmms
 AudioEngineProfiler::AudioEngineProfiler() :
 	m_periodTimer(),
 	m_cpuLoad( 0 ),
-	m_outputFile()
+	m_outputFile(nullptr)
 {
 }
 
@@ -59,19 +61,26 @@ void AudioEngineProfiler::finishPeriod( sample_rate_t sampleRate, f_cnt_t frames
 		m_detailLoad[i].store(newLoad * 0.05f + oldLoad * 0.95f, std::memory_order_relaxed);
 	}
 
-	if( m_outputFile.isOpen() )
+	if( m_outputFile )
 	{
-		m_outputFile.write( QString( "%1\n" ).arg( periodElapsed ).toLatin1() );
+		char buf[32];
+		std::snprintf(buf, sizeof(buf), "%u\n", periodElapsed);
+		std::fwrite(buf, 1, std::strlen(buf), m_outputFile);
 	}
 }
 
 
 
-void AudioEngineProfiler::setOutputFile( const QString& outputFile )
+void AudioEngineProfiler::setOutputFile(const std::string& outputFile)
 {
-	m_outputFile.close();
-	m_outputFile.setFileName( outputFile );
-	m_outputFile.open( QFile::WriteOnly | QFile::Truncate );
+	if (m_outputFile) { fclose(m_outputFile); m_outputFile = nullptr; }
+
+#if defined(_WIN32) || defined(_WIN64)
+	auto wpath = std::wstring(outputFile.begin(), outputFile.end());
+	m_outputFile = _wfopen(wpath.c_str(), L"wb");
+#else
+	m_outputFile = fopen(outputFile.c_str(), "wb");
+#endif
 }
 
 } // namespace lmms

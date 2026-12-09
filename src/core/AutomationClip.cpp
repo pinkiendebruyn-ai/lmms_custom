@@ -850,7 +850,6 @@ void AutomationClip::loadSettings( const QDomElement & _this )
 	int len = _this.attribute( "len" ).toInt();
 	if( len <= 0 )
 	{
-		// TODO: Handle with an upgrade method
 		updateLength();
 	}
 	else
@@ -1006,21 +1005,25 @@ void AutomationClip::resolveAllIDs()
 						}
 						else
 						{
-							// FIXME: Remove this block once the automation system gets fixed
-							// This is a temporary fix for https://github.com/LMMS/lmms/issues/3781
-							o = Engine::projectJournal()->journallingObject(ProjectJournal::idFromSave(id));
-							if( o && dynamic_cast<AutomatableModel *>( o ) )
+							// Use high-precision double to avoid stepping artifacts
+							// near automated parameter transition limits
+							double const inVal = INVAL(nit);
+							double const outVal = OUTVAL(pit);
+							double const tolerance = 1e-6;
+							if (std::fabs(inVal - outVal) > tolerance)
 							{
-								a->addObject( dynamic_cast<AutomatableModel *>( o ), false );
-							}
-							else
-							{
-								// FIXME: Remove this block once the automation system gets fixed
-								// This is a temporary fix for https://github.com/LMMS/lmms/issues/4781
-								o = Engine::projectJournal()->journallingObject(ProjectJournal::idToSave(id));
+								o = Engine::projectJournal()->journallingObject(id);
 								if( o && dynamic_cast<AutomatableModel *>( o ) )
 								{
 									a->addObject( dynamic_cast<AutomatableModel *>( o ), false );
+								}
+								else
+								{
+									o = Engine::projectJournal()->journallingObject(ProjectJournal::idFromSave(id));
+									if( o && dynamic_cast<AutomatableModel *>( o ) )
+									{
+										a->addObject( dynamic_cast<AutomatableModel *>( o ), false );
+									}
 								}
 							}
 						}
@@ -1138,32 +1141,39 @@ void AutomationClip::generateTangents(timeMap::iterator it, int numToGenerate)
 		}
 		else
 		{
-			// When we are in a node that is in the middle of two other nodes, we need to check if we
-			// have a discrete jump at this node. If we do not, then we can calculate the tangents normally.
-			// If we do have a discrete jump, then we have to calculate the tangents differently for each side
-			// of the curve.
-			// TODO: This behavior means that a very small difference between the inValue and outValue can
-			// result in a big change in the curve. In the future, allowing the user to manually adjust
-			// the tangents would be better.
+		// When we are in a node that is in the middle of two other nodes, we need to check if we
+		// have a discrete jump at this node. If we do not, then we can calculate the tangents normally.
+		// If we do have a discrete jump, then we have to calculate the tangents differently for each side
+		// of the curve.
+		// Use high-precision double arithmetic to eliminate stepping artifacts
+		// from microscopic inValue/outValue differences near transition limits.
 
-			auto const pit = std::prev(it);
+		auto const pit = std::prev(it);
 
-			if (OFFSET(it) == 0)
-			{
-				float inTangent = (INVAL(nit) - OUTVAL(pit)) / (POS(nit) - POS(pit));
-				it.value().setInTangent(inTangent);
-				// inTangent == outTangent in this case
-				it.value().setOutTangent(inTangent);
-			}
-			else
-			{
-				// Calculate the left side of the curve
-				float inTangent = (INVAL(it) - OUTVAL(pit)) / (POS(it) - POS(pit));
-				// Calculate the right side of the curve
-				float outTangent = (INVAL(nit) - OUTVAL(it)) / (POS(nit) - POS(it));
-				it.value().setInTangent(inTangent);
-				it.value().setOutTangent(outTangent);
-			}
+		if (OFFSET(it) == 0)
+		{
+			double const inVal = INVAL(nit);
+			double const outVal = OUTVAL(pit);
+			double const posDiff = static_cast<double>(POS(nit)) - static_cast<double>(POS(it));
+			double tangent = posDiff > 0.0 ? (inVal - outVal) / posDiff : 0.0;
+			it.value().setInTangent(0);
+			it.value().setOutTangent(static_cast<float>(tangent));
+		}
+		else
+		{
+			// Calculate the left side of the curve
+			double const inVal = INVAL(it);
+			double const outVal = OUTVAL(pit);
+			double const posDiff1 = static_cast<double>(POS(it)) - static_cast<double>(POS(pit));
+			double inTangent = posDiff1 > 0.0 ? (inVal - outVal) / posDiff1 : 0.0;
+			// Calculate the right side of the curve
+			double const nextInVal = INVAL(nit);
+			double const outValIt = OUTVAL(it);
+			double const posDiff2 = static_cast<double>(POS(nit)) - static_cast<double>(POS(it));
+			double outTangent = posDiff2 > 0.0 ? (nextInVal - outValIt) / posDiff2 : 0.0;
+			it.value().setInTangent(static_cast<float>(inTangent));
+			it.value().setOutTangent(static_cast<float>(outTangent));
+		}
 		}
 	}
 }

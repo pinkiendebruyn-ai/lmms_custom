@@ -30,6 +30,7 @@
 
 #include "LmmsTypes.h"
 #include "DataFile.h"
+#include "ConfigManager.h"
 
 
 namespace lmms
@@ -43,7 +44,10 @@ class JournallingObject;
 class ProjectJournal
 {
 public:
-	static const int MAX_UNDO_STATES;
+	static auto maxUndoStates() -> int
+	{
+		return ConfigManager::inst()->value("project", "maxundostates", "100").toInt();
+	}
 
 	ProjectJournal();
 	virtual ~ProjectJournal() = default;
@@ -55,6 +59,7 @@ public:
 	bool canRedo() const;
 
 	void addJournalCheckPoint( JournallingObject *jo );
+	void addJournalCheckPoints(const QList<JournallingObject*>& objects);
 
 	bool isJournalling() const
 	{
@@ -104,13 +109,27 @@ private:
 
 	struct CheckPoint
 	{
-		CheckPoint( jo_id_t initID = 0, const DataFile& initData = DataFile( DataFile::Type::JournalData ) ) :
-			joID( initID ),
-			data( initData )
+		using Entry = QPair<jo_id_t, DataFile>;
+		using EntryList = QList<Entry>;
+
+		CheckPoint() = default;
+		CheckPoint(jo_id_t initID, const DataFile& initData)
 		{
+			m_objects.append(qMakePair(initID, initData));
 		}
-		jo_id_t joID;
-		DataFile data;
+		CheckPoint(const EntryList& objects) : m_objects(objects) {}
+
+		void add(jo_id_t id, const DataFile& data)
+		{
+			m_objects.append(qMakePair(id, data));
+		}
+
+		bool isEmpty() const { return m_objects.isEmpty(); }
+		jo_id_t firstID() const { return m_objects.isEmpty() ? 0 : m_objects.first().first; }
+		DataFile firstData() const { return m_objects.isEmpty() ? DataFile() : m_objects.first().second; }
+		const EntryList& objects() const { return m_objects; }
+
+		EntryList m_objects;
 	} ;
 	using CheckPointStack = QStack<CheckPoint>;
 

@@ -22,12 +22,12 @@
  *
  */
 
+#include <string>
+
 #include "SampleDecoder.h"
 
-#include <QFile>
-#include <QString>
-#include <memory>
-#include <sndfile.h>
+#include <cstdio>
+#include <cstring>
 
 #ifdef LMMS_HAVE_OGGVORBIS
 #include <vorbis/vorbisfile.h>
@@ -42,12 +42,12 @@ namespace lmms {
 
 namespace {
 
-using Decoder = std::optional<SampleDecoder::Result> (*)(const QString&);
+using Decoder = std::optional<SampleDecoder::Result> (*)(const std::string&);
 
-auto decodeSampleSF(const QString& audioFile) -> std::optional<SampleDecoder::Result>;
-auto decodeSampleDS(const QString& audioFile) -> std::optional<SampleDecoder::Result>;
+auto decodeSampleSF(const std::string& audioFile) -> std::optional<SampleDecoder::Result>;
+auto decodeSampleDS(const std::string& audioFile) -> std::optional<SampleDecoder::Result>;
 #ifdef LMMS_HAVE_OGGVORBIS
-auto decodeSampleOggVorbis(const QString& audioFile) -> std::optional<SampleDecoder::Result>;
+auto decodeSampleOggVorbis(const std::string& audioFile) -> std::optional<SampleDecoder::Result>;
 #endif
 
 static constexpr std::array<Decoder, 3> decoders = {&decodeSampleSF,
@@ -56,23 +56,38 @@ static constexpr std::array<Decoder, 3> decoders = {&decodeSampleSF,
 #endif
 	&decodeSampleDS};
 
-auto decodeSampleSF(const QString& audioFile) -> std::optional<SampleDecoder::Result>
+auto decodeSampleSF(const std::string& audioFile) -> std::optional<SampleDecoder::Result>
 {
 	SNDFILE* sndFile = nullptr;
 	auto sfInfo = SF_INFO{};
 
-	// TODO: Remove use of QFile
-	auto file = QFile{audioFile};
-	if (!file.open(QIODevice::ReadOnly)) { return std::nullopt; }
+#if defined(_WIN32) || defined(_WIN64)
+	int fd = _wopen(audioFile.c_str(), _O_RDONLY | _O_BINARY);
+#else
+	int fd = open(audioFile.c_str(), O_RDONLY);
+#endif
+	if (fd < 0) { return std::nullopt; }
 
-	sndFile = sf_open_fd(file.handle(), SFM_READ, &sfInfo, false);
-	if (sf_error(sndFile) != 0) { return std::nullopt; }
+	sndFile = sf_open_fd(fd, SFM_READ, &sfInfo, false);
+	if (sf_error(sndFile) != 0)
+	{
+#if defined(_WIN32) || defined(_WIN64)
+		_close(fd);
+#else
+		close(fd);
+#endif
+		return std::nullopt;
+	}
 
 	auto buf = std::vector<sample_t>(sfInfo.channels * sfInfo.frames);
 	sf_read_float(sndFile, buf.data(), buf.size());
 
 	sf_close(sndFile);
-	file.close();
+#if defined(_WIN32) || defined(_WIN64)
+	_close(fd);
+#else
+	close(fd);
+#endif
 
 	auto result = std::vector<SampleFrame>(sfInfo.frames);
 	for (int i = 0; i < static_cast<int>(result.size()); ++i)
@@ -82,11 +97,28 @@ auto decodeSampleSF(const QString& audioFile) -> std::optional<SampleDecoder::Re
 			// Upmix from mono to stereo
 			result[i] = {buf[i], buf[i]};
 		}
-		else if (sfInfo.channels > 1)
+		else if (sfInfo.channels == 2)
 		{
-			// TODO: Add support for higher number of channels (i.e., 5.1 channel systems)
-			// The current behavior assumes stereo in all cases excluding mono.
-			// This may not be the expected behavior, given some audio files with a higher number of channels.
+			result[i] = {buf[i * 2], buf[i * 2 + 1]};
+		}
+		else if (sfInfo.channels == 4)
+		{
+			// Quadraphonic: front-left, front-right, rear-left, rear-right
+			result[i] = {buf[i * 4], buf[i * 4 + 1]};
+		}
+		else if (sfInfo.channels == 6)
+		{
+			// 5.1: front-left, front-right, center, LFE, rear-left, rear-right
+			result[i] = {buf[i * 6], buf[i * 6 + 1]};
+		}
+		else if (sfInfo.channels == 8)
+		{
+			// 7.1: front-left, front-right, center, LFE, rear-left, rear-right, side-left, side-right
+			result[i] = {buf[i * 8], buf[i * 8 + 1]};
+		}
+		else
+		{
+			// Fallback: extract first two channels
 			result[i] = {buf[i * sfInfo.channels], buf[i * sfInfo.channels + 1]};
 		}
 	}
@@ -94,14 +126,14 @@ auto decodeSampleSF(const QString& audioFile) -> std::optional<SampleDecoder::Re
 	return SampleDecoder::Result{std::move(result), static_cast<int>(sfInfo.samplerate)};
 }
 
-auto decodeSampleDS(const QString& audioFile) -> std::optional<SampleDecoder::Result>
+auto decodeSampleDS(const std::string& audioFile) -> std::optional<SampleDecoder::Result>
 {
 	// Populated by DrumSynth::GetDSFileSamples
 	int_sample_t* dataPtr = nullptr;
 
 	auto ds = DrumSynth{};
 	const auto engineRate = Engine::audioEngine()->outputSampleRate();
-	const auto frames = ds.GetDSFileSamples(audioFile, dataPtr, DEFAULT_CHANNELS, engineRate);
+	const auto frames = ds.GetDSFileSamples(QString::fromStdString(audioFile), dataPtr, DEFAULT_CHANNELS, engineRate);
 	const auto data = std::unique_ptr<int_sample_t[]>{dataPtr}; // NOLINT, we have to use a C-style array here
 
 	if (frames <= 0 || !data) { return std::nullopt; }
@@ -113,49 +145,56 @@ auto decodeSampleDS(const QString& audioFile) -> std::optional<SampleDecoder::Re
 }
 
 #ifdef LMMS_HAVE_OGGVORBIS
-auto decodeSampleOggVorbis(const QString& audioFile) -> std::optional<SampleDecoder::Result>
+auto decodeSampleOggVorbis(const std::string& audioFile) -> std::optional<SampleDecoder::Result>
 {
 	static auto s_read = [](void* buffer, size_t size, size_t count, void* stream) -> size_t {
-		auto file = static_cast<QFile*>(stream);
-		return file->read(static_cast<char*>(buffer), size * count);
+		auto file = static_cast<FILE*>(stream);
+		return fread(buffer, size, count, file);
 	};
 
 	static auto s_seek = [](void* stream, ogg_int64_t offset, int whence) -> int {
-		auto file = static_cast<QFile*>(stream);
-		if (whence == SEEK_SET) { file->seek(offset); }
-		else if (whence == SEEK_CUR) { file->seek(file->pos() + offset); }
-		else if (whence == SEEK_END) { file->seek(file->size() + offset); }
-		else { return -1; }
-		return 0;
+		auto file = static_cast<FILE*>(stream);
+		return fseek(file, static_cast<long>(offset), whence) == 0 ? 0 : -1;
 	};
 
 	static auto s_close = [](void* stream) -> int {
-		auto file = static_cast<QFile*>(stream);
-		file->close();
+		auto file = static_cast<FILE*>(stream);
+		fclose(file);
 		return 0;
 	};
 
 	static auto s_tell = [](void* stream) -> long {
-		auto file = static_cast<QFile*>(stream);
-		return file->pos();
+		auto file = static_cast<FILE*>(stream);
+		return ftell(file);
 	};
 
-	static ov_callbacks s_callbacks = {s_read, s_seek, s_close, s_tell};
+	static auto s_callbacks = ov_callbacks{s_read, s_seek, s_close, s_tell};
 
-	// TODO: Remove use of QFile
-	auto file = QFile{audioFile};
-	if (!file.open(QIODevice::ReadOnly)) { return std::nullopt; }
+	FILE* file = nullptr;
+#if defined(_WIN32) || defined(_WIN64)
+	int size_needed = MultiByteToWideChar(CP_UTF8, 0, audioFile.c_str(), static_cast<int>(audioFile.size()), nullptr, 0);
+	auto wpath = std::wstring(size_needed, 0);
+	MultiByteToWideChar(CP_UTF8, 0, audioFile.c_str(), static_cast<int>(audioFile.size()), &wpath[0], size_needed);
+	file = _wfopen(wpath.c_str(), L"rb");
+#else
+	file = fopen(audioFile.c_str(), "rb");
+#endif
+	if (!file) { return std::nullopt; }
 
 	auto vorbisFile = OggVorbis_File{};
-	if (ov_open_callbacks(&file, &vorbisFile, nullptr, 0, s_callbacks) < 0) { return std::nullopt; }
+	if (ov_open_callbacks(file, &vorbisFile, nullptr, 0, s_callbacks) < 0)
+	{
+		fclose(file);
+		return std::nullopt;
+	}
 
 	const auto vorbisInfo = ov_info(&vorbisFile, -1);
-	if (vorbisInfo == nullptr) { return std::nullopt; }
+	if (vorbisInfo == nullptr) { ov_clear(&vorbisFile); return std::nullopt; }
 
 	const auto numChannels = vorbisInfo->channels;
 	const auto sampleRate = vorbisInfo->rate;
 	const auto numSamples = ov_pcm_total(&vorbisFile, -1);
-	if (numSamples < 0) { return std::nullopt; }
+	if (numSamples < 0) { ov_clear(&vorbisFile); return std::nullopt; }
 
 	auto buffer = std::vector<float>(numSamples);
 	auto output = static_cast<float**>(nullptr);
@@ -165,7 +204,7 @@ auto decodeSampleOggVorbis(const QString& audioFile) -> std::optional<SampleDeco
 	{
 		auto samplesRead = ov_read_float(&vorbisFile, &output, numSamples, 0);
 
-		if (samplesRead < 0) { return std::nullopt; }
+		if (samplesRead < 0) { ov_clear(&vorbisFile); return std::nullopt; }
 		else if (samplesRead == 0) { break; }
 
 		std::copy_n(*output, samplesRead, buffer.begin() + totalSamplesRead);
@@ -176,7 +215,11 @@ auto decodeSampleOggVorbis(const QString& audioFile) -> std::optional<SampleDeco
 	for (auto i = std::size_t{0}; i < result.size(); ++i)
 	{
 		if (numChannels == 1) { result[i] = {buffer[i], buffer[i]}; }
-		else if (numChannels > 1) { result[i] = {buffer[i * numChannels], buffer[i * numChannels + 1]}; }
+		else if (numChannels == 2) { result[i] = {buffer[i * 2], buffer[i * 2 + 1]}; }
+		else if (numChannels == 4) { result[i] = {buffer[i * 4], buffer[i * 4 + 1]}; }
+		else if (numChannels == 6) { result[i] = {buffer[i * 6], buffer[i * 6 + 1]}; }
+		else if (numChannels == 8) { result[i] = {buffer[i * 8], buffer[i * 8 + 1]}; }
+		else { result[i] = {buffer[i * numChannels], buffer[i * numChannels + 1]}; }
 	}
 
 	ov_clear(&vorbisFile);
@@ -220,7 +263,7 @@ auto SampleDecoder::supportedAudioTypes() -> const std::vector<AudioType>&
 	return s_audioTypes;
 }
 
-auto SampleDecoder::decode(const QString& audioFile) -> std::optional<Result>
+auto SampleDecoder::decode(const std::string& audioFile) -> std::optional<Result>
 {
 	auto result = std::optional<Result>{};
 	for (const auto& decoder : decoders)

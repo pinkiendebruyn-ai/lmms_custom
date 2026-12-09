@@ -144,7 +144,7 @@ public:
 	Mixer();
 	~Mixer() override;
 
-	void mixToChannel(const AudioBuffer& buffer, mix_ch_t dest);
+	void mixToChannel(AudioBusHandle* busHandle, mix_ch_t dest);
 
 	void prepareMasterMix();
 	void masterMix( SampleFrame* _buf );

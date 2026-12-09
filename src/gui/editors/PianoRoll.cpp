@@ -927,6 +927,7 @@ void PianoRoll::setCurrentMidiClip( MidiClip* newMidiClip )
 	connect(m_midiClip, &MidiClip::lengthChanged, this, qOverload<>(&QWidget::update));
 
 	update();
+	updateVelocityGraph();
 	emit currentMidiClipChanged();
 }
 
@@ -3921,6 +3922,18 @@ void PianoRoll::paintEvent(QPaintEvent * pe )
 		p.setPen(QPen(m_noteColor, NOTE_EDIT_LINE_WIDTH + 2));
 		p.drawPoints( editHandles );
 
+		if (m_showVelocityGraph && hasValidMidiClip())
+		{
+			updateVelocityGraph();
+			if (m_velocityGraph.size() > 1)
+			{
+				p.setPen(QPen(m_noteColor.lighter(160), 2));
+				p.setRenderHint(QPainter::Antialiasing, true);
+				p.drawPolyline(m_velocityGraph);
+				p.setRenderHint(QPainter::Antialiasing, false);
+			}
+		}
+
 	}
 
 	p.setClipRect(
@@ -4695,6 +4708,36 @@ void PianoRoll::updateYScroll()
 		m_startKey = m_totalKeysToScroll;
 	}
 	m_topBottomScroll->setValue(m_totalKeysToScroll - m_startKey);
+}
+
+void PianoRoll::updateVelocityGraph()
+{
+	m_velocityGraph.clear();
+	if (!m_showVelocityGraph || !hasValidMidiClip())
+	{
+		return;
+	}
+
+	const auto& notes = m_midiClip->notes();
+	if (notes.empty())
+	{
+		return;
+	}
+
+	const int topKey = qBound(0, m_startKey + m_pianoKeysVisible - 1, NumKeys - 1);
+	const int editTop = noteEditTop();
+	const int editBottom = noteEditBottom();
+	const int editLeftPos = noteEditLeft();
+	const float velocityRange = static_cast<float>(MaxVolume - MinVolume);
+
+	for (const Note* note : notes)
+	{
+		const int pos_ticks = note->pos();
+		const int x = (pos_ticks - m_currentPosition) * m_ppb / TimePos::ticksPerBar() + editLeftPos;
+		const float velocity = static_cast<float>(note->getVolume() - MinVolume) / velocityRange;
+		const int y = editBottom - static_cast<int>(velocity * (editBottom - editTop));
+		m_velocityGraph << QPointF(x, y);
+	}
 }
 
 

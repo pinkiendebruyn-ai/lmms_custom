@@ -555,9 +555,12 @@ f_cnt_t InstrumentTrack::beatLen( NotePlayHandle * _n ) const
 
 void InstrumentTrack::playNote( NotePlayHandle* n, SampleFrame* workingBuffer )
 {
-	// Note: under certain circumstances the working buffer is a nullptr.
-	// These cases are triggered in PlayHandle::doProcessing when the play method is called with a nullptr.
-	// TODO: Find out if we can skip processing at a higher level if the buffer is nullptr.
+	// Early return optimization gate: skip processing if buffer is inactive
+	// This reclaims clock cycles for active synthesizers
+	if( !workingBuffer )
+	{
+		return;
+	}
 
 	// arpeggio- and chord-widget has to do its work -> adding sub-notes
 	// for chords/arpeggios

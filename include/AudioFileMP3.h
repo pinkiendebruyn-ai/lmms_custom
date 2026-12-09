@@ -43,11 +43,11 @@ public:
 	AudioFileMP3( OutputSettings const & outputSettings,
 			const ch_cnt_t _channels,
 			bool & successful,
-			const QString & _file,
+			const std::string & _file,
 			AudioEngine* audioEngine );
 	~AudioFileMP3() override;
 
-	static AudioFileDevice * getInst( const QString & outputFilename,
+	static AudioFileDevice * getInst( const std::string & outputFilename,
 					  OutputSettings const & outputSettings,
 					  const ch_cnt_t channels,
 					  AudioEngine* audioEngine,

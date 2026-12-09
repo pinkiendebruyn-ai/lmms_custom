@@ -27,13 +27,15 @@
 #include "endian_handling.h"
 #include "AudioEngine.h"
 
+#include <memory>
+
 
 namespace lmms
 {
 
 AudioFileWave::AudioFileWave( OutputSettings const & outputSettings,
 				const ch_cnt_t channels, bool & successful,
-				const QString & file,
+				const std::string & file,
 				AudioEngine* audioEngine ) :
 	AudioFileDevice( outputSettings, channels, file, audioEngine ),
 	m_sf( nullptr )
@@ -81,7 +83,7 @@ bool AudioFileWave::startEncoding()
 
 	if (!m_sf)
 	{
-		qWarning("Error: AudioFileWave::startEncoding: %s", sf_strerror(nullptr));
+		std::fprintf(stderr, "Error: AudioFileWave::startEncoding: %s\n", sf_strerror(nullptr));
 		return false;
 	}
 
@@ -99,7 +101,7 @@ void AudioFileWave::writeBuffer(const SampleFrame* _ab, const f_cnt_t _frames)
 
 	if( bitDepth == OutputSettings::BitDepth::Depth32Bit || bitDepth == OutputSettings::BitDepth::Depth24Bit )
 	{
-		auto buf = new float[_frames * channels()];
+		auto buf = std::make_unique<float[]>(_frames * channels());
 		for( f_cnt_t frame = 0; frame < _frames; ++frame )
 		{
 			for( ch_cnt_t chnl = 0; chnl < channels(); ++chnl )
@@ -107,16 +109,14 @@ void AudioFileWave::writeBuffer(const SampleFrame* _ab, const f_cnt_t _frames)
 				buf[frame * channels() + chnl] = _ab[frame][chnl];
 			}
 		}
-		sf_writef_float( m_sf, buf, _frames );
-		delete[] buf;
+		sf_writef_float( m_sf, buf.get(), _frames );
 	}
 	else
 	{
-		auto buf = new int_sample_t[_frames * channels()];
-		convertToS16(_ab, _frames, buf, !isLittleEndian());
+		auto buf = std::make_unique<int_sample_t[]>(_frames * channels());
+		convertToS16(_ab, _frames, buf.get(), !isLittleEndian());
 
-		sf_writef_short( m_sf, buf, _frames );
-		delete[] buf;
+		sf_writef_short( m_sf, buf.get(), _frames );
 	}
 }
 

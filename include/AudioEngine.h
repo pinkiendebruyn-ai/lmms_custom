@@ -130,7 +130,7 @@ public:
 	void setAudioDevice(AudioDevice* _dev, bool startNow);
 	void storeAudioDevice();
 	void restoreAudioDevice();
-	inline AudioDevice * audioDev()
+	inline std::shared_ptr<AudioDevice> audioDev()
 	{
 		return m_audioDev;
 	}
@@ -354,7 +354,7 @@ private:
 	void stopProcessing() { m_audioDev->stopProcessing(); }
 
 
-	AudioDevice * tryAudioDevices();
+	std::unique_ptr<AudioDevice> tryAudioDevices();
 	MidiClient * tryMidiClients();
 
 	void renderStageNoteSetup();
@@ -399,8 +399,8 @@ private:
 
 	// audio device stuff
 	void doSetAudioDevice( AudioDevice *_dev );
-	AudioDevice * m_audioDev;
-	AudioDevice * m_oldAudioDev;
+	std::shared_ptr<AudioDevice> m_audioDev;
+	std::shared_ptr<AudioDevice> m_oldAudioDev;
 	QString m_audioDevName;
 	bool m_audioDevStartFailed;
 

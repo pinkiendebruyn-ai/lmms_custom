@@ -40,7 +40,7 @@ SET(LMMS_PLUGIN_LIST
 	Flanger
 	FrequencyShifter
 	GranularPitchShifter
-	HydrogenImport
+	# HydrogenImport  # disabled for faster builds
 	LadspaBrowser
 	LadspaEffect
 	LOMM
@@ -51,24 +51,24 @@ SET(LMMS_PLUGIN_LIST
 	MidiExport
 	MultitapEcho
 	Monstro
-	Nes
+	# Nes  # disabled for faster builds
 	OpulenZ
 	Organic
 	Oscilloscope
-	FreeBoy
-	Patman
+	# FreeBoy  # disabled for faster builds
+	# Patman  # disabled for faster builds
 	PeakControllerEffect
-	GigPlayer
+	# GigPlayer  # disabled for faster builds
 	ReverbSC
 	Sf2Player
-	Sfxr
-	Sid
+	# Sfxr  # disabled for faster builds
+	# Sid  # disabled for faster builds
 	SlewDistortion
 	SlicerT
 	SpectrumAnalyzer
 	StereoEnhancer
 	StereoMatrix
-	Stk
+	# Stk  # disabled for faster builds
 	TapTempo
 	VstBase
 	Vestige
@@ -78,7 +78,7 @@ SET(LMMS_PLUGIN_LIST
 	Vectorscope
 	Vibed
 	Xpressive
-	ZynAddSubFx
+	# ZynAddSubFx  # disabled for faster builds
 )
 
 IF("${PLUGIN_LIST}" STREQUAL "")

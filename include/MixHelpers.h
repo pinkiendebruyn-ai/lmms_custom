@@ -46,20 +46,29 @@ void add( SampleFrame* dst, const SampleFrame* src, int frames );
 /*! \brief Add samples from src to dst */
 void add(PlanarBufferView<sample_t> dst, PlanarBufferView<const sample_t> src);
 
+/*! \brief Add interleaved samples from src to planar dst */
+void addInterleavedToPlanar(PlanarBufferView<sample_t> dst, const SampleFrame* src, int frames);
+
 /*! \brief Multiply samples from `dst` by `coeff` */
 void multiply(SampleFrame* dst, float coeff, int frames);
 
 /*! \brief Add samples from src multiplied by coeffSrc to dst */
 void addMultiplied( SampleFrame* dst, const SampleFrame* src, float coeffSrc, int frames );
 
-/*! \brief Add samples from src multiplied by coeffSrc to dst, swap inputs */
-void addSwappedMultiplied( SampleFrame* dst, const SampleFrame* src, float coeffSrc, int frames );
+/*! \brief Add samples from planar src multiplied by coeffSrc to planar dst */
+void addMultiplied(PlanarBufferView<sample_t> dst, PlanarBufferView<const sample_t> src, float coeffSrc, int frames);
 
 /*! \brief Add samples from src multiplied by coeffSrc and coeffSrcBuf to dst */
 void addMultipliedByBuffer( SampleFrame* dst, const SampleFrame* src, float coeffSrc, ValueBuffer * coeffSrcBuf, int frames );
 
+/*! \brief Add samples from planar src multiplied by coeffSrc and coeffSrcBuf to planar dst */
+void addMultipliedByBuffer(PlanarBufferView<sample_t> dst, PlanarBufferView<const sample_t> src, float coeffSrc, ValueBuffer * coeffSrcBuf, int frames);
+
 /*! \brief Add samples from src multiplied by coeffSrc and coeffSrcBuf to dst */
 void addMultipliedByBuffers( SampleFrame* dst, const SampleFrame* src, ValueBuffer * coeffSrcBuf1, ValueBuffer * coeffSrcBuf2, int frames );
+
+/*! \brief Add samples from planar src multiplied by two coeffBufs to planar dst */
+void addMultipliedByBuffers(PlanarBufferView<sample_t> dst, PlanarBufferView<const sample_t> src, ValueBuffer * coeffSrcBuf1, ValueBuffer * coeffSrcBuf2, int frames);
 
 /*! \brief Add samples from src multiplied by coeffSrcLeft/coeffSrcRight to dst */
 void addMultipliedStereo( SampleFrame* dst, const SampleFrame* src, float coeffSrcLeft, float coeffSrcRight, int frames );

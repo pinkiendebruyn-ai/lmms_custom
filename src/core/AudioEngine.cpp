@@ -131,8 +131,6 @@ AudioEngine::~AudioEngine()
 	}
 
 	delete m_midiClient;
-	delete m_audioDev;
-
 
 	for (const auto& input : m_inputBuffer)
 	{
@@ -147,7 +145,7 @@ void AudioEngine::initDevices()
 {
 	bool success_ful = false;
 	if( m_renderOnly ) {
-		m_audioDev = new AudioDummy( success_ful, this );
+		m_audioDev = std::make_shared<AudioDummy>( success_ful, this );
 		m_audioDevName = AudioDummy::name();
 		m_midiClient = new MidiDummy;
 		m_midiClientName = MidiDummy::name();
@@ -267,6 +265,15 @@ void AudioEngine::renderStageEffects()
 	AudioEngineWorkerThread::fillJobQueue(m_audioBusHandles);
 	AudioEngineWorkerThread::startAndWaitForJobs();
 
+	// Pull-model: mixer pulls from processed bus handles
+	for (AudioBusHandle* busHandle : m_audioBusHandles)
+	{
+		if (busHandle->nextMixerChannel() >= 0)
+		{
+			Engine::mixer()->mixToChannel(busHandle, busHandle->nextMixerChannel());
+		}
+	}
+
 	// removed all play handles which are done
 	for( PlayHandleList::Iterator it = m_playHandles.begin();
 						it != m_playHandles.end(); )
@@ -385,21 +392,19 @@ void AudioEngine::clearInternal()
 
 void AudioEngine::doSetAudioDevice( AudioDevice * _dev )
 {
-	// TODO: Use shared_ptr here in the future.
-	// Currently, this is safe, because this is only called by
-	// ProjectRenderer, and after ProjectRenderer calls this function,
-	// it does not access the old device anymore.
-	if( m_audioDev != m_oldAudioDev ) {delete m_audioDev;}
+	// Use shared_ptr for thread-safe device management
+	// Old device is automatically released when no longer referenced
+	if( m_audioDev != m_oldAudioDev ) { m_audioDev.reset(); }
 
 	if( _dev )
 	{
-		m_audioDev = _dev;
+		m_audioDev = std::shared_ptr<AudioDevice>(_dev);
 	}
 	else
 	{
 		printf( "param _dev == NULL in AudioEngine::setAudioDevice(...). "
 					"Trying any working audio-device\n" );
-		m_audioDev = tryAudioDevices();
+		m_audioDev = std::move(tryAudioDevices());
 	}
 }
 
@@ -434,8 +439,7 @@ void AudioEngine::restoreAudioDevice()
 	if( m_oldAudioDev && m_audioDev != m_oldAudioDev )
 	{
 		stopProcessing();
-		delete m_audioDev;
-
+		m_audioDev.reset();
 		m_audioDev = m_oldAudioDev;
 		emit sampleRateChanged();
 
@@ -680,10 +684,10 @@ bool AudioEngine::isMidiDevNameValid(QString name)
 	return false;
 }
 
-AudioDevice * AudioEngine::tryAudioDevices()
+std::unique_ptr<AudioDevice> AudioEngine::tryAudioDevices()
 {
 	bool success_ful = false;
-	AudioDevice * dev = nullptr;
+	std::unique_ptr<AudioDevice> dev;
 	QString dev_name = ConfigManager::inst()->value( "audioengine", "audiodev" );
 	if( !isAudioDevNameValid( dev_name ) )
 	{
@@ -695,13 +699,12 @@ AudioDevice * AudioEngine::tryAudioDevices()
 #ifdef LMMS_HAVE_SDL
 	if( dev_name == AudioSdl::name() || dev_name == "" )
 	{
-		dev = new AudioSdl( success_ful, this );
+		dev.reset( new AudioSdl( success_ful, this ) );
 		if( success_ful )
 		{
 			m_audioDevName = AudioSdl::name();
 			return dev;
 		}
-		delete dev;
 	}
 #endif
 
@@ -709,13 +712,12 @@ AudioDevice * AudioEngine::tryAudioDevices()
 #ifdef LMMS_HAVE_ALSA
 	if( dev_name == AudioAlsa::name() || dev_name == "" )
 	{
-		dev = new AudioAlsa( success_ful, this );
+		dev.reset( new AudioAlsa( success_ful, this ) );
 		if( success_ful )
 		{
 			m_audioDevName = AudioAlsa::name();
 			return dev;
 		}
-		delete dev;
 	}
 #endif
 
@@ -723,26 +725,24 @@ AudioDevice * AudioEngine::tryAudioDevices()
 #ifdef LMMS_HAVE_PULSEAUDIO
 	if( dev_name == AudioPulseAudio::name() || dev_name == "" )
 	{
-		dev = new AudioPulseAudio( success_ful, this );
+		dev.reset( new AudioPulseAudio( success_ful, this ) );
 		if( success_ful )
 		{
 			m_audioDevName = AudioPulseAudio::name();
 			return dev;
 		}
-		delete dev;
 	}
 #endif
 
 #ifdef LMMS_HAVE_SNDIO
 	if( dev_name == AudioSndio::name() || dev_name == "" )
 	{
-		dev = new AudioSndio( success_ful, this );
+		dev.reset( new AudioSndio( success_ful, this ) );
 		if( success_ful )
 		{
 			m_audioDevName = AudioSndio::name();
 			return dev;
 		}
-		delete dev;
 	}
 #endif
 
@@ -750,13 +750,12 @@ AudioDevice * AudioEngine::tryAudioDevices()
 #ifdef LMMS_HAVE_JACK
 	if( dev_name == AudioJack::name() || dev_name == "" )
 	{
-		dev = new AudioJack( success_ful, this );
+		dev.reset( new AudioJack( success_ful, this ) );
 		if( success_ful )
 		{
 			m_audioDevName = AudioJack::name();
 			return dev;
 		}
-		delete dev;
 	}
 #endif
 
@@ -764,24 +763,22 @@ AudioDevice * AudioEngine::tryAudioDevices()
 #ifdef LMMS_HAVE_PORTAUDIO
 	if (dev_name == AudioPortAudio::name() || dev_name.isEmpty())
 	{
-		dev = new AudioPortAudio( success_ful, this );
+		dev.reset( new AudioPortAudio( success_ful, this ) );
 		if( success_ful )
 		{
 			m_audioDevName = AudioPortAudio::name();
 			return dev;
 		}
-		delete dev;
 	}
 #endif
 
 
 	// add more device-classes here...
-	//dev = new audioXXXX( SAMPLE_RATES[m_qualityLevel], success_ful, this );
+	//dev = std::make_unique<AudioSdl>( success_ful, this );
 	//if( sucess_ful )
 	//{
 	//	return dev;
 	//}
-	//delete dev
 
 	if( dev_name != AudioDummy::name() )
 	{
@@ -794,7 +791,7 @@ AudioDevice * AudioEngine::tryAudioDevices()
 
 	m_audioDevName = AudioDummy::name();
 
-	return new AudioDummy( success_ful, this );
+	return std::make_unique<AudioDummy>( success_ful, this );
 }
 
 

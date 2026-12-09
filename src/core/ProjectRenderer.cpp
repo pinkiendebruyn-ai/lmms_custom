@@ -82,6 +82,7 @@ ProjectRenderer::ProjectRenderer(
 	, m_progress(0)
 	, m_abort(false)
 {
+	const auto filename = outputFilename.toStdString();
 	AudioFileDeviceInstantiaton audioEncoderFactory = fileEncodeDevices[static_cast<std::size_t>(exportFileFormat)].m_getDevInst;
 
 	if (audioEncoderFactory)
@@ -89,7 +90,7 @@ ProjectRenderer::ProjectRenderer(
 		bool successful = false;
 
 		m_fileDev = audioEncoderFactory(
-					outputFilename, outputSettings, DEFAULT_CHANNELS,
+					filename, outputSettings, DEFAULT_CHANNELS,
 					Engine::audioEngine(), successful );
 		if( !successful )
 		{
@@ -186,10 +187,10 @@ void ProjectRenderer::run()
 	perfLog.end();
 
 	// If the user aborted export-process, the file has to be deleted.
-	const QString f = m_fileDev->outputFile();
+	const auto f = m_fileDev->outputFile();
 	if( m_abort )
 	{
-		QFile( f ).remove();
+		std::remove(f.c_str());
 	}
 }
 

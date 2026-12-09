@@ -56,8 +56,15 @@ lv2_evbuf_pad_size(uint32_t size)
 LV2_Evbuf*
 lv2_evbuf_new(uint32_t capacity, uint32_t atom_Chunk, uint32_t atom_Sequence)
 {
-	// FIXME: memory must be 64-bit aligned
-	auto evbuf = (LV2_Evbuf*)malloc(sizeof(LV2_Evbuf) + sizeof(LV2_Atom_Sequence) + capacity);
+	const auto totalSize = sizeof(LV2_Evbuf) + sizeof(LV2_Atom_Sequence) + capacity;
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+	auto evbuf = static_cast<LV2_Evbuf*>(aligned_alloc(8, (totalSize + 7) & (~7)));
+#elif defined(_WIN32) || defined(_WIN64)
+	auto evbuf = static_cast<LV2_Evbuf*>(_aligned_malloc(totalSize, 8));
+#else
+	auto evbuf = static_cast<LV2_Evbuf*>(malloc(totalSize));
+#endif
+	if (evbuf == nullptr) { return nullptr; }
 	evbuf->capacity = capacity;
 	evbuf->atom_Chunk = atom_Chunk;
 	evbuf->atom_Sequence = atom_Sequence;
@@ -68,7 +75,13 @@ lv2_evbuf_new(uint32_t capacity, uint32_t atom_Chunk, uint32_t atom_Sequence)
 void
 lv2_evbuf_free(LV2_Evbuf* evbuf)
 {
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 	free(evbuf);
+#elif defined(_WIN32) || defined(_WIN64)
+	_aligned_free(evbuf);
+#else
+	free(evbuf);
+#endif
 }
 
 void

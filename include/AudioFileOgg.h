@@ -43,11 +43,11 @@ public:
 	AudioFileOgg( OutputSettings const & outputSettings,
 			const ch_cnt_t _channels,
 			bool & _success_ful,
-			const QString & _file,
+			const std::string & _file,
 			AudioEngine* audioEngine );
 	~AudioFileOgg() override;
 
-	static AudioFileDevice * getInst( const QString & outputFilename,
+	static AudioFileDevice * getInst( const std::string & outputFilename,
 					  OutputSettings const & outputSettings,
 					  const ch_cnt_t channels,
 					  AudioEngine* audioEngine,

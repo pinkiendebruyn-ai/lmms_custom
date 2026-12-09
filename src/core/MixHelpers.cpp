@@ -102,6 +102,20 @@ void add(PlanarBufferView<sample_t> dst, PlanarBufferView<const sample_t> src)
 	}
 }
 
+void addInterleavedToPlanar(PlanarBufferView<sample_t> dst, const SampleFrame* src, int frames)
+{
+	assert(dst.channels() >= 2);
+	assert(dst.frames() == frames);
+
+	auto* dstLeft = dst.bufferPtr(0);
+	auto* dstRight = dst.bufferPtr(1);
+	for (f_cnt_t frame = 0; frame < frames; ++frame)
+	{
+		dstLeft[frame] += src[frame][0];
+		dstRight[frame] += src[frame][1];
+	}
+}
+
 
 struct AddMultipliedOp
 {
@@ -166,6 +180,63 @@ void addMultipliedByBuffers( SampleFrame* dst, const SampleFrame* src, ValueBuff
 		dst[f][1] += src[f][1] * coeffSrcBuf1->values()[f] * coeffSrcBuf2->values()[f];
 	}
 
+}
+
+void addMultiplied(PlanarBufferView<sample_t> dst, PlanarBufferView<const sample_t> src, float coeffSrc, int frames)
+{
+	assert(dst.channels() >= 2);
+	assert(src.channels() >= 2);
+	assert(dst.frames() == frames);
+	assert(src.frames() == frames);
+
+	auto* dstLeft = dst.bufferPtr(0);
+	auto* dstRight = dst.bufferPtr(1);
+	const auto* srcLeft = src.bufferPtr(0);
+	const auto* srcRight = src.bufferPtr(1);
+	for (f_cnt_t f = 0; f < frames; ++f)
+	{
+		dstLeft[f] += srcLeft[f] * coeffSrc;
+		dstRight[f] += srcRight[f] * coeffSrc;
+	}
+}
+
+void addMultipliedByBuffer(PlanarBufferView<sample_t> dst, PlanarBufferView<const sample_t> src, float coeffSrc, ValueBuffer * coeffSrcBuf, int frames)
+{
+	assert(dst.channels() >= 2);
+	assert(src.channels() >= 2);
+	assert(dst.frames() == frames);
+	assert(src.frames() == frames);
+
+	auto* dstLeft = dst.bufferPtr(0);
+	auto* dstRight = dst.bufferPtr(1);
+	const auto* srcLeft = src.bufferPtr(0);
+	const auto* srcRight = src.bufferPtr(1);
+	const auto* coeff = coeffSrcBuf->values();
+	for (f_cnt_t f = 0; f < frames; ++f)
+	{
+		dstLeft[f] += srcLeft[f] * coeffSrc * coeff[f];
+		dstRight[f] += srcRight[f] * coeffSrc * coeff[f];
+	}
+}
+
+void addMultipliedByBuffers(PlanarBufferView<sample_t> dst, PlanarBufferView<const sample_t> src, ValueBuffer * coeffSrcBuf1, ValueBuffer * coeffSrcBuf2, int frames)
+{
+	assert(dst.channels() >= 2);
+	assert(src.channels() >= 2);
+	assert(dst.frames() == frames);
+	assert(src.frames() == frames);
+
+	auto* dstLeft = dst.bufferPtr(0);
+	auto* dstRight = dst.bufferPtr(1);
+	const auto* srcLeft = src.bufferPtr(0);
+	const auto* srcRight = src.bufferPtr(1);
+	const auto* coeff1 = coeffSrcBuf1->values();
+	const auto* coeff2 = coeffSrcBuf2->values();
+	for (f_cnt_t f = 0; f < frames; ++f)
+	{
+		dstLeft[f] += srcLeft[f] * coeff1[f] * coeff2[f];
+		dstRight[f] += srcRight[f] * coeff1[f] * coeff2[f];
+	}
 }
 
 struct AddMultipliedStereoOp

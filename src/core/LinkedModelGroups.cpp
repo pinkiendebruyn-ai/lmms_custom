@@ -46,7 +46,7 @@ void LinkedModelGroup::linkControls(LinkedModelGroup *other)
 	{
 		auto itr2 = other->m_models.find(id);
 		Q_ASSERT(itr2 != other->m_models.end());
-		inf.m_model->linkToModel(itr2->second.m_model);
+		inf.m_model.get().linkToModel(itr2->second.m_model.get());
 	});
 }
 
@@ -57,7 +57,7 @@ void LinkedModelGroup::saveValues(QDomDocument &doc, QDomElement &that)
 {
 	foreach_model([&doc, &that](const std::string& , ModelInfo& inf)
 	{
-		inf.m_model->saveSettings(doc, that, /*m_models[idx].m_name*/ inf.m_name); /* TODO: m_name useful */
+		inf.m_model.get().saveSettings(doc, that, inf.m_name);
 	});
 }
 
@@ -69,17 +69,17 @@ void LinkedModelGroup::loadValues(const QDomElement &that)
 	foreach_model([&that](const std::string& , ModelInfo& inf)
 	{
 		// try to load, if it fails, this will load a sane initial value
-		inf.m_model->loadSettings(that, /*m_models()[idx].m_name*/ inf.m_name); /* TODO: m_name useful */
+		inf.m_model.get().loadSettings(that, inf.m_name);
 	});
 }
 
 
 
 
-void LinkedModelGroup::addModel(AutomatableModel *model, const QString &name)
+void LinkedModelGroup::addModel(AutomatableModel *model, const std::string &name)
 {
-	model->setObjectName(name);
-	m_models.emplace(std::string(name.toUtf8().data()), ModelInfo(name, model));
+	model->setObjectName(QString::fromStdString(name));
+	m_models.emplace(name, ModelInfo(name, *model));
 	connect(model, &AutomatableModel::destroyed,
 				this, [this, model](jo_id_t){
 					if(containsModel(model->objectName()))
@@ -110,9 +110,9 @@ void LinkedModelGroup::removeControl(AutomatableModel* mdl)
 
 
 
-bool LinkedModelGroup::eraseModel(const QString& name)
+bool LinkedModelGroup::eraseModel(const std::string& name)
 {
-	return m_models.erase(name.toStdString()) > 0;
+	return m_models.erase(name) > 0;
 }
 
 
@@ -126,9 +126,9 @@ void LinkedModelGroup::clearModels()
 
 
 
-bool LinkedModelGroup::containsModel(const QString &name) const
+bool LinkedModelGroup::containsModel(const std::string &name) const
 {
-	return m_models.find(name.toStdString()) != m_models.end();
+	return m_models.find(name) != m_models.end();
 }
 
 

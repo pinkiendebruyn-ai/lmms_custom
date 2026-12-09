@@ -25,12 +25,12 @@
 #include "SampleBuffer.h"
 
 #include <QDebug>
-#include <QMessageBox>
 #include <cstring>
 
 #include "GuiApplication.h"
 #include "PathUtil.h"
 #include "SampleDecoder.h"
+#include "base64.h"
 
 namespace lmms {
 
@@ -57,11 +57,10 @@ void swap(SampleBuffer& first, SampleBuffer& second) noexcept
 
 QString SampleBuffer::toBase64() const
 {
-	// TODO: Replace with non-Qt equivalent
-	const auto data = reinterpret_cast<const char*>(m_data.data());
-	const auto size = static_cast<int>(m_data.size() * sizeof(SampleFrame));
-	const auto byteArray = QByteArray{data, size};
-	return byteArray.toBase64();
+	std::string encoded;
+	base64::encode(encoded, reinterpret_cast<const char*>(m_data.data()),
+		static_cast<int>(m_data.size() * sizeof(SampleFrame)));
+	return QString::fromStdString(encoded);
 }
 
 auto SampleBuffer::emptyBuffer() -> std::shared_ptr<const SampleBuffer>
@@ -77,24 +76,13 @@ std::shared_ptr<const SampleBuffer> SampleBuffer::fromFile(const QString& filePa
 	const auto absolutePath = PathUtil::toAbsolute(filePath);
 	const auto storedPath = PathUtil::toShortestRelative(filePath);
 
-	auto result = SampleDecoder::decode(absolutePath);
+	auto result = SampleDecoder::decode(absolutePath.toStdString());
 
 	if (!result)
 	{
-		// TODO: Improve error handling. We dont always want to show a message box on failure when there is a GUI (e.g.
-		// when loading the project), and this function also shouldn't be concerned with handling the error.
-		if (gui::getGUI())
-		{
-			QMessageBox::warning(nullptr, QObject::tr("Failed to load sample"),
-				QObject::tr("The sample may be corrupted or unsupported."));
-		}
-		else
-		{
-			qWarning() << QObject::tr(
-				"Failed to load sample at path %1, the file may not exist, be corrupted, or is unsupported.")
-							  .arg(absolutePath);
-		}
-
+		qWarning() << QObject::tr(
+			"Failed to load sample at path %1, the file may not exist, be corrupted, or is unsupported.")
+					  .arg(absolutePath);
 		return SampleBuffer::emptyBuffer();
 	}
 
@@ -110,18 +98,7 @@ std::shared_ptr<const SampleBuffer> SampleBuffer::fromBase64(const QString& str,
 
 	if (bytes.size() % sizeof(SampleFrame) != 0)
 	{
-		// TODO: Improve error handling. We dont always want to show a message box on failure when there is a GUI (e.g.
-		// when loading the project), and this function also shouldn't be concerned with handling the error.
-		if (gui::getGUI())
-		{
-			QMessageBox::warning(
-				nullptr, QObject::tr("Failed to load sample"), QObject::tr("The sample size is invalid."));
-		}
-		else
-		{
-			qWarning() << QObject::tr("Failed to load Base64 sample, invalid size");
-		}
-
+		qWarning() << QObject::tr("Failed to load Base64 sample, invalid size");
 		return SampleBuffer::emptyBuffer();
 	}
 

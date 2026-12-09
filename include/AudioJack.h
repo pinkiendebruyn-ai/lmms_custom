@@ -35,9 +35,9 @@
 #endif
 
 #include <atomic>
+#include <unordered_map>
 #include <vector>
 #ifdef AUDIO_BUS_HANDLE_SUPPORT
-#include <QMap>
 #endif
 
 #include "AudioDevice.h"
@@ -126,7 +126,7 @@ private:
 	std::atomic<MidiJack*> m_midiClient;
 	std::vector<jack_port_t*> m_outputPorts;
 	std::vector<jack_port_t*> m_inputPorts;
-	jack_default_audio_sample_t** m_tempOutBufs;
+	std::vector<jack_default_audio_sample_t*> m_tempOutBufs;
 	std::vector<SampleFrame> m_inputFrameBuffer;
 
 #ifdef AUDIO_BUS_HANDLE_SUPPORT
@@ -135,7 +135,7 @@ private:
 		jack_port_t* ports[2];
 	};
 
-	using JackPortMap = QMap<AudioBusHandle*, StereoPort>;
+	using JackPortMap = std::unordered_map<AudioBusHandle*, StereoPort>;
 	JackPortMap m_portMap;
 #endif
 

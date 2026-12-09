@@ -27,6 +27,7 @@
 
 #include <bitset>
 #include <memory_resource>
+#include <string>
 
 #include "AudioBufferView.h"
 #include "ArrayVector.h"
@@ -84,6 +85,28 @@ public:
 	class ChannelGroup
 	{
 	public:
+		//! Type of channel group
+		enum class Type : int
+		{
+			Main,      //!< Primary stereo/mono output
+			Aux,       //!< Auxiliary send/return
+			Sidecar,   //!< Sidecar channel group (e.g., for sidechain)
+			Surround   //!< Surround sound speaker arrangement
+		};
+
+		//! Speaker arrangement for surround / multichannel groups
+		enum class SpeakerArrangement : int
+		{
+			Mono,
+			Stereo,
+			Quadraphonic,
+			Surround5_0,
+			Surround5_1,
+			Surround6_1,
+			Surround7_1,
+			Custom
+		};
+
 		ChannelGroup() = default;
 		ChannelGroup(float** buffers, ch_cnt_t channels)
 			: m_buffers{buffers}
@@ -110,7 +133,17 @@ public:
 		void setBuffers(float** newBuffers) { m_buffers = newBuffers; }
 		void setChannels(ch_cnt_t channels) { m_channels = channels; }
 
-		// TODO: Future additions: Group names, type (main/aux), speaker arrangements (for surround sound), ...
+		//! Human-readable name for this group (e.g., "Front Left", "LFE")
+		auto name() const -> const std::string& { return m_name; }
+		void setName(const std::string& name) { m_name = name; }
+
+		//! Type of this group (main, aux, sidecar, surround)
+		auto type() const -> Type { return m_type; }
+		void setType(Type type) { m_type = type; }
+
+		//! Speaker arrangement for this group
+		auto speakerArrangement() const -> SpeakerArrangement { return m_speakerArrangement; }
+		void setSpeakerArrangement(SpeakerArrangement arr) { m_speakerArrangement = arr; }
 
 	private:
 		/**
@@ -119,8 +152,17 @@ public:
 		 */
 		float** m_buffers = nullptr;
 
-		//! Number of channels in `m_buffers` - currently only 2 is used
+		//! Number of channels in `m_buffers`
 		ch_cnt_t m_channels = 0;
+
+		//! Human-readable group name
+		std::string m_name;
+
+		//! Type of this channel group
+		Type m_type = Type::Main;
+
+		//! Speaker arrangement for surround / multichannel
+		SpeakerArrangement m_speakerArrangement = SpeakerArrangement::Stereo;
 	};
 
 	AudioBuffer() = delete;
@@ -225,14 +267,20 @@ public:
 	//! @returns the frame count for each channel buffer
 	auto frames() const -> f_cnt_t { return m_frames; }
 
-	//! @returns scratch buffer for conversions between interleaved and planar TODO: Remove once using planar only
+	//! @returns scratch buffer for conversions between interleaved and planar.
+	//! DEPRECATED: Legacy interleaved scratch buffer. Core DSP path is planar-only.
+	//! This method exists only for backward compatibility with effect APIs.
+	//! New code should use planar buffer access via groupBuffers() or allBuffers().
 	auto interleavedBuffer() const -> InterleavedBufferView<const float, 2>
 	{
 		assert(hasInterleavedBuffer());
 		return {m_interleavedBuffer.data(), m_frames};
 	}
 
-	//! @returns scratch buffer for conversions between interleaved and planar TODO: Remove once using planar only
+	//! @returns scratch buffer for conversions between interleaved and planar.
+	//! DEPRECATED: Legacy interleaved scratch buffer. Core DSP path is planar-only.
+	//! This method exists only for backward compatibility with effect APIs.
+	//! New code should use planar buffer access via groupBuffers() or allBuffers().
 	auto interleavedBuffer() -> InterleavedBufferView<float, 2>
 	{
 		assert(hasInterleavedBuffer());
@@ -396,7 +444,9 @@ private:
 	/**
 	 * Interleaved scratch buffer for conversions between interleaved and planar.
 	 *
-	 * TODO: Remove once using planar only
+	 * DEPRECATED: Legacy interleaved scratch buffer. Core DSP path is planar-only.
+	 * This buffer exists only for backward compatibility with effect APIs.
+	 * New code should use planar buffer access via groupBuffers() or allBuffers().
 	 */
 	std::pmr::vector<float> m_interleavedBuffer;
 

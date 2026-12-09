@@ -595,7 +595,11 @@ public:
 			case FilterType::Formantfilter:
 			case FilterType::FastFormant:
 			{
-				if (std::abs(_in0) < F_EPSILON && std::abs(m_vflast[0][_chnl]) < F_EPSILON) { return 0.0f; } // performance hack - skip processing when the numbers get too small
+				// performance hack - skip processing when the numbers get too small
+			// clamp denormals to hard zero to prevent CPU denormal stalls
+			if (std::abs(_in0) < F_EPSILON) { _in0 = 0.0f; }
+			if (std::abs(m_vflast[0][_chnl]) < F_EPSILON) { m_vflast[0][_chnl] = 0.0f; }
+			if (_in0 == 0.0f && m_vflast[0][_chnl] == 0.0f) { return 0.0f; }
 
 				const int os = m_type == FilterType::FastFormant ? 1 : 4; // no oversampling for fast formant
 				for( int o = 0; o < os; ++o )

@@ -27,7 +27,8 @@
 
 #include <array>
 #include <atomic>
-#include <QFile>
+#include <cstdio>
+#include <string>
 
 #include "LmmsTypes.h"
 #include "MicroTimer.h"
@@ -53,7 +54,7 @@ public:
 		return m_cpuLoad;
 	}
 
-	void setOutputFile( const QString& outputFile );
+	void setOutputFile(const std::string& outputFile);
 
 	enum class DetailType {
 		NoteSetup,
@@ -98,7 +99,7 @@ private:
 
 	MicroTimer m_periodTimer;
 	std::atomic<float> m_cpuLoad;
-	QFile m_outputFile;
+	FILE* m_outputFile = nullptr;
 
 	// Use arrays to avoid dynamic allocations in realtime code
 	std::array<MicroTimer, DetailCount> m_detailTimer;

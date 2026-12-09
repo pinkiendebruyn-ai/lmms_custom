@@ -26,9 +26,8 @@
 #ifndef LMMS_AUDIO_SAMPLE_RECORDER_H
 #define LMMS_AUDIO_SAMPLE_RECORDER_H
 
-#include <QList>
-#include <QPair>
 #include <memory>
+#include <vector>
 
 #include "AudioDevice.h"
 
@@ -50,7 +49,7 @@ public:
 private:
 	void writeBuffer(const SampleFrame* _ab, const f_cnt_t _frames);
 
-	using BufferList = QList<QPair<SampleFrame*, f_cnt_t>>;
+	using BufferList = std::vector<std::pair<std::shared_ptr<SampleFrame[]>, f_cnt_t>>;
 	BufferList m_buffers;
 
 } ;

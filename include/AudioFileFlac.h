@@ -39,13 +39,13 @@ public:
 	AudioFileFlac(OutputSettings const& outputSettings,
 			ch_cnt_t const channels,
 			bool& successful,
-			QString const& file,
+			std::string const& file,
 			AudioEngine* audioEngine
 	);
 
 	~AudioFileFlac() override;
 
-	static AudioFileDevice* getInst(QString const& outputFilename,
+	static AudioFileDevice* getInst(std::string const& outputFilename,
 			OutputSettings const& outputSettings,
 			ch_cnt_t const channels,
 			AudioEngine* audioEngine,

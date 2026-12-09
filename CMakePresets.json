@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "windows-fast",
+      "displayName": "Windows Fast (Ninja, minimal plugins, no tests)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-fast",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_STANDARD": "17",
+        "WANT_QT6": "ON",
+        "Qt6_DIR": "C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6",
+        "WITH_ZYN": "OFF",
+        "WITH_CARLA": "OFF",
+        "WITH_JACK": "OFF",
+        "WITH_ALSA": "OFF",
+        "WITH_PULSEAUDIO": "OFF",
+        "WITH_SDL": "OFF",
+        "WITH_PORTAUDIO": "OFF",
+        "WITH_SNDIO": "OFF",
+        "WITH_SAMPLERATE": "OFF",
+        "WITH_LV2": "OFF",
+        "WITH_VST": "OFF",
+        "LMMS_MINIMAL": "ON",
+        "USE_COMPILE_CACHE": "ON",
+        "CMAKE_CXX_FLAGS": "/std:c++17 /Zc:__cplusplus"
+      },
+      "toolchainFile": "C:/vcpkg/scripts/buildsystems/vcpkg.cmake"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-fast-compile",
+      "configurePreset": "windows-fast",
+      "targets": ["lmmsobjs"],
+      "jobs": 2
+    },
+    {
+      "name": "windows-fast-full",
+      "configurePreset": "windows-fast",
+      "jobs": 2
+    }
+  ]
+}

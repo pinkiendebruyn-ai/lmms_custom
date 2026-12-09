@@ -27,6 +27,8 @@
 
 #ifdef LMMS_HAVE_ALSA
 
+#include <memory>
+
 #include "endian_handling.h"
 #include "AudioEngine.h"
 #include "ConfigManager.h"
@@ -76,8 +78,8 @@ AudioAlsa::AudioAlsa( bool & _success_ful, AudioEngine*  _audioEngine ) :
 	// set FD_CLOEXEC flag for all file descriptors so forked processes
 	// do not inherit them
 	int count = snd_pcm_poll_descriptors_count( m_handle );
-	auto ufds = new pollfd[count];
-	snd_pcm_poll_descriptors( m_handle, ufds, count );
+	auto ufds = std::make_unique<pollfd[]>(count);
+	snd_pcm_poll_descriptors( m_handle, ufds.get(), count );
 	for (int i = 0; i < std::max(3, count); ++i)
 	{
 		const int fd = ( i >= count ) ? ufds[0].fd+i : ufds[i].fd;
@@ -87,7 +89,6 @@ AudioAlsa::AudioAlsa( bool & _success_ful, AudioEngine*  _audioEngine ) :
 		oldflags |= FD_CLOEXEC;
 		fcntl( fd, F_SETFD, oldflags );
 	}
-	delete[] ufds;
 	_success_ful = true;
 }
 

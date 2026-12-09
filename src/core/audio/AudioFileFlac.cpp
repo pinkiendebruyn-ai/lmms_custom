@@ -32,7 +32,7 @@
 namespace lmms
 {
 
-AudioFileFlac::AudioFileFlac(OutputSettings const& outputSettings, ch_cnt_t const channels, bool& successful, QString const& file, AudioEngine* audioEngine):
+AudioFileFlac::AudioFileFlac(OutputSettings const& outputSettings, ch_cnt_t const channels, bool& successful, std::string const& file, AudioEngine* audioEngine):
 	AudioFileDevice(outputSettings,channels,file,audioEngine),
 	m_sf(nullptr)
 {
@@ -71,11 +71,7 @@ bool AudioFileFlac::startEncoding()
 #endif
 
 	m_sf = sf_open(
-#ifdef LMMS_BUILD_WIN32
-		outputFile().toLocal8Bit().constData(),
-#else
-		outputFile().toUtf8().constData(),
-#endif
+		outputFile().c_str(),
 		SFM_WRITE,
 		&m_sfinfo
 	);

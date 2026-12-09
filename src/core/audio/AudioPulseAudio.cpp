@@ -99,12 +99,12 @@ static void stream_state_callback( pa_stream *s, void * userdata )
 			break;
 
 		case PA_STREAM_READY:
-			qDebug( "Stream successfully created\n" );
+			std::fprintf(stdout, "Stream successfully created\n");
 			break;
 
 		case PA_STREAM_FAILED:
 		default:
-			qCritical( "Stream error: %s\n",
+			std::fprintf(stderr, "Stream error: %s\n",
 					pa_strerror(pa_context_errno(
 						pa_stream_get_context( s ) ) ) );
 	}
@@ -125,7 +125,7 @@ static void context_state_callback(pa_context *c, void *userdata)
 
 		case PA_CONTEXT_READY:
 		{
-			qDebug( "Connection established.\n" );
+			std::fprintf(stdout, "Connection established.\n");
 			_this->m_s = pa_stream_new( c, "lmms", &_this->m_sampleSpec,  nullptr);
 			pa_stream_set_state_callback( _this->m_s, stream_state_callback, _this );
 			pa_stream_set_write_callback( _this->m_s, stream_write_callback, _this );
@@ -156,7 +156,7 @@ static void context_state_callback(pa_context *c, void *userdata)
 
 		case PA_CONTEXT_FAILED:
 		default:
-			qCritical( "Connection failure: %s\n", pa_strerror( pa_context_errno( c ) ) );
+			std::fprintf(stderr, "Connection failure: %s\n", pa_strerror( pa_context_errno( c ) ) );
 			_this->signalConnected( false );
 	}
 }
@@ -169,7 +169,7 @@ void AudioPulseAudio::run()
 	pa_mainloop * mainLoop = pa_mainloop_new();
 	if( !mainLoop )
 	{
-		qCritical( "pa_mainloop_new() failed.\n" );
+		std::fprintf(stderr, "pa_mainloop_new() failed.\n");
 		return;
 	}
 	pa_mainloop_api * mainloop_api = pa_mainloop_get_api( mainLoop );
@@ -177,7 +177,7 @@ void AudioPulseAudio::run()
 	pa_context *context = pa_context_new( mainloop_api, "lmms" );
 	if ( context == nullptr )
 	{
-		qCritical( "pa_context_new() failed." );
+		std::fprintf(stderr, "pa_context_new() failed.");
 		return;
 	}
 

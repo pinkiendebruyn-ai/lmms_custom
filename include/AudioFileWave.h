@@ -40,11 +40,11 @@ public:
 	AudioFileWave( OutputSettings const & outputSettings,
 			const ch_cnt_t channels,
 			bool & successful,
-			const QString & file,
+			const std::string & file,
 			AudioEngine* audioEngine );
 	~AudioFileWave() override;
 
-	static AudioFileDevice * getInst( const QString & outputFilename,
+	static AudioFileDevice * getInst( const std::string & outputFilename,
 					  OutputSettings const & outputSettings,
 					  const ch_cnt_t channels,
 					  AudioEngine* audioEngine,

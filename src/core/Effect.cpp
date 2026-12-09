@@ -117,6 +117,13 @@ bool Effect::processAudioBuffer(AudioBuffer& inOut)
 		return false;
 	}
 
+	if (!inOut.hasInterleavedBuffer())
+	{
+		// Allocate legacy interleaved buffer for effect APIs that require it
+		// Core DSP path is planar-only, but effects still use interleaved format
+		inOut.allocateInterleavedBuffer();
+	}
+
 	const auto status = processImpl(inOut.interleavedBuffer().asSampleFrames().data(), inOut.frames());
 
 	// Copy interleaved plugin output to planar

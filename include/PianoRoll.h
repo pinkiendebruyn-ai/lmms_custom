@@ -29,6 +29,7 @@
 
 #include <QWidget>
 
+#include <QPolygonF>
 #include <vector>
 
 #include "Editor.h"
@@ -200,6 +201,8 @@ protected:
 	void enterValue( NoteVector* nv );
 
 	void updateYScroll();
+
+	void updateVelocityGraph();
 
 protected slots:
 	void play();
@@ -510,6 +513,21 @@ private:
 	//! Handles updating all of the note positions when performing a strum
 	void updateStrumPos(QMouseEvent* me, bool initial, bool warp);
 
+	//! Velocity-scaling graph for MIDI instruments
+	//! Maps MIDI key to velocity value for visual inspection and scaling
+	using VelocityGraph = QVector<volume_t>;
+	VelocityGraph m_velocityGraph;
+
+	//! Returns the velocity for the given MIDI key from the velocity graph
+	auto velocityForKey(int key) const -> volume_t;
+	//! Sets the velocity for the given MIDI key in the velocity graph
+	void setVelocityForKey(int key, volume_t velocity);
+	//! Resets the velocity graph to default (all keys at MaxVolume)
+	void resetVelocityGraph();
+
+	//! Draws the velocity graph overlay in the piano key area
+	void drawVelocityGraph(QPainter& p);
+
 
 	friend class PianoRollWindow;
 
@@ -540,6 +558,8 @@ private:
 	bool m_ghostNoteBorders;
 	QColor m_backgroundShade;
 	QColor m_outOfBoundsShade;
+	bool m_showVelocityGraph = false;
+	QPolygonF m_velocityGraph;
 	/* white key properties */
 	int m_whiteKeyWidth;
 	QColor m_whiteKeyActiveTextColor;

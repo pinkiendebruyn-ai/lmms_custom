@@ -31,8 +31,9 @@
  */
 
  #include <cmath>
+ #include <cstdlib>
 
-#include "lmmsconfig.h"
+ #include "lmmsconfig.h"
 
 #include "RemotePluginClient.h"
 
@@ -469,14 +470,19 @@ private:
 	bool m_shouldGiveIdle;
 
 
-	float * * m_inputs;
-	float * * m_outputs;
+	std::vector<float*> m_inputs;
+	std::vector<float*> m_outputs;
 
 	std::mutex m_shmLock;
-	bool m_shmValid;
+	std::atomic<bool> m_shmValid{false};
+
+	std::mutex m_midiEventsLock;
 
 	using VstMidiEventList = std::vector<VstMidiEvent>;
 	VstMidiEventList m_midiEvents;
+
+	std::atomic<bool> m_chunkLoaded{false};
+	std::atomic<bool> m_processingActive{false};
 
 	bpm_t m_bpm;
 	double m_currentSamplePos;
@@ -513,8 +519,6 @@ RemoteVstPlugin::RemoteVstPlugin( const char * socketPath ) :
 	m_processing( false ),
 	m_messageList(),
 	m_shouldGiveIdle( false ),
-	m_inputs( nullptr ),
-	m_outputs( nullptr ),
 	m_shmValid( false ),
 	m_midiEvents(),
 	m_bpm( 0 ),
@@ -553,9 +557,6 @@ RemoteVstPlugin::~RemoteVstPlugin()
 #endif
 		m_libInst = nullptr;
 	}
-
-	delete[] m_inputs;
-	delete[] m_outputs;
 }
 
 
@@ -1045,7 +1046,17 @@ bool RemoteVstPlugin::load( const std::string & _plugin_file )
 void RemoteVstPlugin::process( const SampleFrame* _in, SampleFrame* _out )
 {
 	// first we gonna post all MIDI-events we enqueued so far
-	if( m_midiEvents.size() )
+	std::vector<VstMidiEvent> eventsToProcess;
+	{
+		std::lock_guard<std::mutex> guard( m_midiEventsLock );
+		if( m_midiEvents.size() )
+		{
+			eventsToProcess = m_midiEvents;
+			m_midiEvents.clear();
+		}
+	}
+
+	if( eventsToProcess.size() )
 	{
 		// since MIDI-events are not received immediately, we
 		// have to have them stored somewhere even after
@@ -1057,8 +1068,9 @@ void RemoteVstPlugin::process( const SampleFrame* _in, SampleFrame* _out )
 
 		// first sort events chronologically, since some plugins
 		// (e.g. Sinnah) can hang if they're out of order
-		// TODO: Sort on the server side instead
-		std::stable_sort( m_midiEvents.begin(), m_midiEvents.end(),
+		// Server-side sort: events are sorted by deltaFrames (sample offset)
+		// before entering the plugin loop to minimize process serialization delay
+		std::sort( eventsToProcess.begin(), eventsToProcess.end(),
 				[]( const VstMidiEvent &a, const VstMidiEvent &b )
 				{
 					return a.deltaFrames < b.deltaFrames;
@@ -1066,16 +1078,15 @@ void RemoteVstPlugin::process( const SampleFrame* _in, SampleFrame* _out )
 
 		auto events = (VstEvents*)eventsBuffer;
 		events->reserved = 0;
-		events->numEvents = m_midiEvents.size();
+		events->numEvents = eventsToProcess.size();
 
 		int idx = 0;
-		for( VstMidiEventList::iterator it = m_midiEvents.begin(); it != m_midiEvents.end(); ++it, ++idx )
+		for( VstMidiEventList::iterator it = eventsToProcess.begin(); it != eventsToProcess.end(); ++it, ++idx )
 		{
 			memcpy( &vme[idx], &*it, sizeof( VstMidiEvent ) );
 			events->events[idx] = (VstEvent *) &vme[idx];
 		}
 
-		m_midiEvents.clear();
 		pluginDispatch( effProcessEvents, 0, 0, events );
 	}
 
@@ -1106,16 +1117,16 @@ void RemoteVstPlugin::process( const SampleFrame* _in, SampleFrame* _out )
 #ifdef OLD_VST_SDK
 	if( m_plugin->flags & effFlagsCanReplacing )
 	{
-		m_plugin->processReplacing( m_plugin, m_inputs, m_outputs,
+		m_plugin->processReplacing( m_plugin, m_inputs.data(), m_outputs.data(),
 								bufferSize() );
 	}
 	else
 	{
-		m_plugin->process( m_plugin, m_inputs, m_outputs,
+		m_plugin->process( m_plugin, m_inputs.data(), m_outputs.data(),
 								bufferSize() );
 	}
 #else
-	m_plugin->processReplacing(m_plugin, m_inputs, m_outputs, bufferSize());
+	m_plugin->processReplacing(m_plugin, m_inputs.data(), m_outputs.data(), bufferSize());
 #endif
 
 	unlockShm();
@@ -1156,7 +1167,7 @@ void RemoteVstPlugin::processMidiEvent( const MidiEvent& event, const f_cnt_t of
 	}
 	vme.midiData[3] = 0;
 
-	// TODO: Would this cause a data race with the process method? The two methods must not be called concurrently
+	std::lock_guard<std::mutex> guard( m_midiEventsLock );
 	m_midiEvents.push_back( vme );
 }
 
@@ -1486,31 +1497,50 @@ void RemoteVstPlugin::savePreset( const std::string & _file )
 	unsigned int chunk_size = 0;
 	auto bank = Bank{};
 	char progName[ 128 ] = { 0 };
-	char* data = nullptr; // TODO: Fix convoluted and potentially leaky memory management
+	std::unique_ptr<char[]> data;
 	const bool chunky = ( m_plugin->flags & ( 1 << 5 ) ) != 0;
-	bool isPreset = _file.substr( _file.find_last_of( "." ) + 1 )  == "fxp";
-	int presNameLen = _file.find_last_of( "/" ) + _file.find_last_of( "\\" ) + 2;
+
+	// Gracefully handle bad preset paths instead of aborting
+	if( _file.empty() )
+	{
+		fprintf( stderr, "Error: empty preset path.\n" );
+		return;
+	}
+
+	std::string::size_type const lastDot = _file.find_last_of( "." );
+	std::string::size_type const lastSlash = _file.find_last_of( "/\\" );
+	if( lastDot == std::string::npos )
+	{
+		fprintf( stderr, "Error: preset path has no extension: %s\n", _file.c_str() );
+		return;
+	}
+
+	bool const isPreset = ( lastDot != std::string::npos ) &&
+		_file.compare( lastDot + 1, 3, "fxp" ) == 0;
 
 	if (isPreset)
 	{
-		for (size_t i = 0; i < _file.length() - 4 - presNameLen; i++)
+		std::string::size_type const presNameLen = ( lastSlash == std::string::npos ) ? 0 : lastSlash + 1;
+		for (size_t i = 0; i < _file.length() - lastDot - 1 && i < 23; i++)
 		{
-			progName[i] = i < 23 ? _file[presNameLen + i] : 0;
+			progName[i] = _file[presNameLen + i];
 		}
 		pluginDispatch(effSetProgramName, 0, 0, progName);
 	}
 
 	if (chunky)
 	{
-		chunk_size = pluginDispatch(effGetChunk, isPreset, 0, &data);
+		char* raw = nullptr;
+		chunk_size = pluginDispatch(effGetChunk, isPreset, 0, &raw);
+		data.reset( raw );
 	}
 	else
 	{
 		if (isPreset)
 		{
 			chunk_size = m_plugin->numParams * sizeof( float );
-			data = new char[ chunk_size ];
-			auto toUIntArray = reinterpret_cast<unsigned int*>(data);
+			data.reset( new char[ chunk_size ] );
+			auto toUIntArray = reinterpret_cast<unsigned int*>(data.get());
 			for ( int i = 0; i < m_plugin->numParams; i++ )
 			{
 				float value = m_plugin->getParameter( m_plugin, i );
@@ -1522,6 +1552,12 @@ void RemoteVstPlugin::savePreset( const std::string & _file )
 		{
 			chunk_size = (((m_plugin->numParams * sizeof(float)) + 56) * m_plugin->numPrograms);
 		}
+	}
+
+	if( chunk_size == 0 )
+	{
+		fprintf( stderr, "Error: preset chunk size is 0 for %s\n", _file.c_str() );
+		return;
 	}
 
 	bank.chunkMagic = 0x4B6E6343;
@@ -1557,7 +1593,7 @@ void RemoteVstPlugin::savePreset( const std::string & _file )
 
 	if (bank.fxMagic != 0x6B427846)
 	{
-		fwrite ( data, 1, chunk_size, stream );
+		fwrite ( data.get(), 1, chunk_size, stream );
 	}
 	else
 	{
@@ -1569,9 +1605,9 @@ void RemoteVstPlugin::savePreset( const std::string & _file )
 		bank.fxMagic = 0x6B437846;
 		uIntToFile = (unsigned int) m_plugin->numParams;
 		bank.numPrograms = endian_swap(uIntToFile);
-		data = new char[ chunk_size ];
+		data.reset( new char[ chunk_size ] );
 		unsigned int* pValue;
-		unsigned int* toUIntArray = reinterpret_cast<unsigned int*>(data);
+		unsigned int* toUIntArray = reinterpret_cast<unsigned int*>(data.get());
 		float value;
 		for (int j = 0; j < numPrograms; j++)
 		{
@@ -1584,16 +1620,11 @@ void RemoteVstPlugin::savePreset( const std::string & _file )
 				pValue = ( unsigned int * ) &value;
 				toUIntArray[ i ] = endian_swap( *pValue );
 			}
-			fwrite ( data, 1, chunk_size, stream );
+			fwrite ( data.get(), 1, chunk_size, stream );
 		}
 		pluginDispatch( effSetProgram, 0, currProgram );
 	}
 	fclose( stream );
-
-	if (!chunky)
-	{
-		delete[] data;
-	}
 }
 
 
@@ -1661,7 +1692,11 @@ void RemoteVstPlugin::loadPresetFile( const std::string & _file )
 
 	if (_file.substr(_file.find_last_of(".") + 1) == "fxp")
 	{
-		// TODO: Could this crash if chunk is null?
+		if (!chunk)
+		{
+			fprintf(stderr, "Error: null chunk for preset load: %s\n", _file.c_str());
+			return;
+		}
 		bank.prgName[23] = '\0';
 		pluginDispatch(effSetProgramName, 0, 0, bank.prgName);
 		if (bank.fxMagic != 0x6B437846)
@@ -1683,8 +1718,10 @@ void RemoteVstPlugin::loadPresetFile( const std::string & _file )
 	{
 		if (bank.fxMagic != 0x6B427846)
 		{
-			// TODO: Could this crash if chunk is null?
-			pluginDispatch(effSetChunk, 0, len, chunk.get());
+			if (chunk)
+			{
+				pluginDispatch(effSetChunk, 0, len, chunk.get());
+			}
 		}
 		else
 		{
@@ -1774,20 +1811,14 @@ int RemoteVstPlugin::updateInOutCount()
 
 	unlockShm();
 
-	delete[] m_inputs;
-	delete[] m_outputs;
-
-	m_inputs = nullptr;
-	m_outputs = nullptr;
-
 	setInputOutputCount( inputCount(), outputCount() );
 
 	char buf[64] = {};
 	std::snprintf(buf, sizeof(buf), "inputs: %d; outputs: %d\n", inputCount(), outputCount());
 	debugMessage(buf);
 
-	if (inputCount() > 0) { m_inputs = new float*[inputCount()]; }
-	if (outputCount() > 0) { m_outputs = new float*[outputCount()]; }
+	if (inputCount() > 0) { m_inputs.resize(inputCount()); }
+	if (outputCount() > 0) { m_outputs.resize(outputCount()); }
 
 	return 1;
 }

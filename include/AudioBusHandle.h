@@ -27,7 +27,7 @@
 #define LMMS_AUDIO_BUS_HANDLE_H
 
 #include <memory>
-#include <QString>
+#include <string>
 #include <QMutex>
 
 #include "AudioBuffer.h"
@@ -54,7 +54,7 @@ class BoolModel;
 class AudioBusHandle : public ThreadableJob
 {
 public:
-	AudioBusHandle(const QString& name, bool hasEffectChain = true,
+	AudioBusHandle(const std::string& name, bool hasEffectChain = true,
 		FloatModel* volumeModel = nullptr, FloatModel* panningModel = nullptr,
 		BoolModel* mutedModel = nullptr);
 	virtual ~AudioBusHandle();
@@ -68,8 +68,8 @@ public:
 	mix_ch_t nextMixerChannel() const { return m_nextMixerChannel; }
 	void setNextMixerChannel(const mix_ch_t chnl) { m_nextMixerChannel = chnl; }
 
-	const QString& name() const { return m_name; }
-	void setName(const QString& newName);
+	const std::string& name() const { return m_name; }
+	void setName(const std::string& newName);
 
 	EffectChain* effects() { return m_effects.get(); }
 	bool processEffects();
@@ -77,6 +77,9 @@ public:
 	// ThreadableJob stuff
 	void doProcessing() override;
 	bool requiresProcessing() const override { return true; }
+
+	// Pull-model interface: processes audio and returns buffer for mixer
+	const AudioBuffer& pullAudio();
 
 	void addPlayHandle(PlayHandle* handle);
 	void removePlayHandle(PlayHandle* handle);
@@ -92,7 +95,7 @@ private:
 	bool m_extOutputEnabled;
 	mix_ch_t m_nextMixerChannel;
 
-	QString m_name;
+	std::string m_name;
 
 	std::unique_ptr<EffectChain> m_effects;
 

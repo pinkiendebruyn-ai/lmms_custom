@@ -39,7 +39,7 @@ namespace lmms
 {
 
 AudioFileOgg::AudioFileOgg(OutputSettings const& outputSettings, const ch_cnt_t channels, bool& successful,
-	const QString& file, AudioEngine* audioEngine)
+	const std::string& file, AudioEngine* audioEngine)
 	: AudioFileDevice(outputSettings, channels, file, audioEngine)
 {
 	vorbis_info_init(&m_vi);

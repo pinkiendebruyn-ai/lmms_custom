@@ -26,6 +26,7 @@
 #define LMMS_LINKED_MODEL_GROUPS_H
 
 #include <cstddef>
+#include <functional>
 
 #include "Model.h"
 
@@ -70,10 +71,9 @@ public:
 	*/
 	struct ModelInfo
 	{
-		QString m_name;
-		class AutomatableModel* m_model;
-		ModelInfo() { /* hopefully no one will use this */ } // TODO: remove?
-		ModelInfo(const QString& name, AutomatableModel* model)
+		std::string m_name;
+		std::reference_wrapper<AutomatableModel> m_model;
+		ModelInfo(const std::string& name, AutomatableModel& model)
 			: m_name(name), m_model(model) {}
 	};
 
@@ -97,7 +97,7 @@ public:
 	}
 
 	std::size_t modelNum() const { return m_models.size(); }
-	bool containsModel(const QString& name) const;
+	bool containsModel(const std::string& name) const;
 	void removeControl(AutomatableModel *);
 
 	/*
@@ -106,7 +106,7 @@ public:
 	void saveValues(class QDomDocument& doc, class QDomElement& that);
 	void loadValues(const class QDomElement& that);
 
-signals:
+	signals:
 	// NOTE: when separating core from UI, this will need to be removed
 	// (who would know if the client is Qt, i.e. it may not have slots at all)
 	// In this case you'd e.g. send the UI something like
@@ -118,13 +118,13 @@ public:
 	AutomatableModel* getModel(const std::string& s)
 	{
 		auto itr = m_models.find(s);
-		return (itr == m_models.end()) ? nullptr : itr->second.m_model;
+		return (itr == m_models.end()) ? nullptr : &itr->second.m_model.get();
 	}
 
 	//! Register a further model
-	void addModel(class AutomatableModel* model, const QString& name);
+	void addModel(class AutomatableModel* model, const std::string& name);
 	//! Unregister a model, return true if a model was erased
-	bool eraseModel(const QString& name);
+	bool eraseModel(const std::string& name);
 
 	//! Remove all models
 	void clearModels();

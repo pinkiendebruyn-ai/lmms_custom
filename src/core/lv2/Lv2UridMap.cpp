@@ -59,18 +59,9 @@ LV2_URID UridMap::map(const char *uri)
 	// where creating an ID for the given URI fails
 	try
 	{
-		// TODO:
-		// when using C++14, we can get around any string allocation
-		// in the case the URI is already inside the map:
-		// * use `m_map.find(uri)` instead of `m_map.find(uriStr)`
-		// * to avoid temporary string construction in the `find` call, create
-		//   m_map like this:
-		//   std::unordered_map<std::string, LV2_URID,
-		//     std::hash<std::string>, std::equal<>> m_map;
-		// * move the try block inside the case where the URI is not in the map
 		const std::string uriStr = uri;
 
-		std::lock_guard<std::mutex> guard (m_MapMutex);
+		while (m_MapLock.test_and_set(std::memory_order_acquire)) { /* spin */ }
 
 		auto itr = m_map.find(uriStr);
 		if (itr == m_map.end())
@@ -85,6 +76,8 @@ LV2_URID UridMap::map(const char *uri)
 			}
 		}
 		else { result = itr->second; }
+
+		m_MapLock.clear(std::memory_order_release);
 	}
 	catch(...) { /* result variable is already 0 */ }
 
@@ -95,8 +88,11 @@ const char *UridMap::unmap(LV2_URID urid)
 {
 	std::size_t idx = static_cast<std::size_t>(urid) - 1;
 
-	std::lock_guard<std::mutex> guard (m_MapMutex);
-	return (idx < m_unMap.size()) ? m_unMap[idx] : nullptr;
+	while (m_MapLock.test_and_set(std::memory_order_acquire)) { /* spin */ }
+	const char* result = (idx < m_unMap.size()) ? m_unMap[idx] : nullptr;
+	m_MapLock.clear(std::memory_order_release);
+
+	return result;
 }
 
 

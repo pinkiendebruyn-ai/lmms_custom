@@ -30,6 +30,11 @@
 #include "AudioEngineWorkerThread.h"
 #include "Mixer.h"
 #include "Song.h"
+#include "AudioBusHandle.h"
+
+#ifdef __SSE2__
+#include <emmintrin.h>
+#endif
 
 #include "InstrumentTrack.h"
 #include "MixHelpers.h"
@@ -74,7 +79,7 @@ MixerChannel::MixerChannel( int idx, Model * _parent ) :
 	m_dependenciesMet(0),
 	m_channelIndex(idx)
 {
-	m_buffer.allocateInterleavedBuffer();
+	// Core DSP path is planar-only - no interleaved buffer allocation here
 }
 
 
@@ -175,39 +180,41 @@ void MixerChannel::doProcessing()
 
 			if (sender->m_buffer.hasAnySignal() || sender->m_stillRunning)
 			{
-				auto buffer = m_buffer.interleavedBuffer().asSampleFrames();
+				// Core DSP path is planar-only - operate directly on planar buffers
+				auto buffer = m_buffer.groupBuffers(0);
 
 				// figure out if we're getting sample-exact input
 				ValueBuffer * sendBuf = sendModel->valueBuffer();
 				ValueBuffer * volBuf = sender->m_volumeModel.valueBuffer();
 
 				// mix it's output with this one's output
-				auto ch_buf = sender->m_buffer.interleavedBuffer().asSampleFrames();
+				auto ch_buf = sender->m_buffer.groupBuffers(0);
 
 				// use sample-exact mixing if sample-exact values are available
 				if( ! volBuf && ! sendBuf ) // neither volume nor send has sample-exact data...
 				{
 					const float v = sender->m_volumeModel.value() * sendModel->value();
-					MixHelpers::addMultiplied(buffer.data(), ch_buf.data(), v, fpp);
+					MixHelpers::addMultiplied(buffer, ch_buf, v, fpp);
 				}
 				else if( volBuf && sendBuf ) // both volume and send have sample-exact data
 				{
-					MixHelpers::addMultipliedByBuffers(buffer.data(), ch_buf.data(), volBuf, sendBuf, fpp);
+					MixHelpers::addMultipliedByBuffers(buffer, ch_buf, volBuf, sendBuf, fpp);
 				}
 				else if( volBuf ) // volume has sample-exact data but send does not
 				{
 					const float v = sendModel->value();
-					MixHelpers::addMultipliedByBuffer(buffer.data(), ch_buf.data(), v, volBuf, fpp);
+					MixHelpers::addMultipliedByBuffer(buffer, ch_buf, v, volBuf, fpp);
 				}
 				else // vice versa
 				{
 					const float v = sender->m_volumeModel.value();
-					MixHelpers::addMultipliedByBuffer(buffer.data(), ch_buf.data(), v, sendBuf, fpp);
+					MixHelpers::addMultipliedByBuffer(buffer, ch_buf, v, sendBuf, fpp);
 				}
-				toPlanar(m_buffer.interleavedBuffer(), m_buffer.groupBuffers(0));
 				m_buffer.mixSilenceFlags(sender->m_buffer);
 			}
 		}
+		// Copy planar buffer to interleaved buffer to keep them in sync
+		toInterleaved(m_buffer.groupBuffers(0), m_buffer.interleavedBuffer());
 
 
 		const float v = m_volumeModel.value();
@@ -639,18 +646,21 @@ FloatModel * Mixer::channelSendModel( mix_ch_t fromChannel, mix_ch_t toChannel )
 
 
 
-void Mixer::mixToChannel(const AudioBuffer& buffer, mix_ch_t dest)
+void Mixer::mixToChannel(AudioBusHandle* busHandle, mix_ch_t dest)
 {
 	const auto channel = m_mixerChannels[dest];
 	if (!channel->m_muteModel.value())
 	{
 		channel->m_lock.lock();
+		// Pull-model: request audio from bus handle on demand
+		const AudioBuffer& buffer = busHandle->pullAudio();
 		MixHelpers::add(channel->m_buffer.groupBuffers(0), buffer.groupBuffers(0));
 
 		// Copy the planar buffer to the temporary interleaved buffer so they stay in sync
 		toInterleaved(channel->m_buffer.groupBuffers(0), channel->m_buffer.interleavedBuffer());
 
 		channel->m_buffer.mixSilenceFlags(buffer);
+		channel->m_buffer.updateAllSilenceFlags();
 		channel->m_lock.unlock();
 	}
 }
@@ -711,24 +721,40 @@ void Mixer::masterMix( SampleFrame* _buf )
 		AudioEngineWorkerThread::startAndWaitForJobs();
 	}
 
-	auto buffer = m_mixerChannels[0]->m_buffer.interleavedBuffer().asSampleFrames();
+	auto planar = m_mixerChannels[0]->m_buffer.allBuffers();
 
 	// handle sample-exact data in master volume fader
 	ValueBuffer * volBuf = m_mixerChannels[0]->m_volumeModel.valueBuffer();
 
 	if( volBuf )
 	{
-		for( int f = 0; f < fpp; f++ )
+		auto* left = planar.bufferPtr(0);
+		auto* right = planar.bufferPtr(1);
+		const auto* vol = volBuf->values();
+
+		int i = 0;
+#ifdef __SSE2__
+		for (; i + 3 < fpp; i += 4)
 		{
-			buffer[f][0] *= volBuf->values()[f];
-			buffer[f][1] *= volBuf->values()[f];
+			__m128 v = _mm_loadu_ps( vol + i );
+			_mm_storeu_ps( left + i, _mm_mul_ps( _mm_loadu_ps( left + i ), v ) );
+			_mm_storeu_ps( right + i, _mm_mul_ps( _mm_loadu_ps( right + i ), v ) );
+		}
+#endif
+		for (; i < fpp; ++i)
+		{
+			left[i] *= vol[i];
+			right[i] *= vol[i];
 		}
 	}
+
+	// Convert planar master mix directly to output buffer (interleaved boundary)
+	toInterleaved( planar, InterleavedBufferView<float, 2>{_buf, fpp} );
 
 	const float v = volBuf
 		? 1.0f
 		: m_mixerChannels[0]->m_volumeModel.value();
-	MixHelpers::addMultiplied(_buf, buffer.data(), v, fpp);
+	MixHelpers::multiply(_buf, v, fpp);
 
 	// clear all channel buffers and
 	// reset channel process state

@@ -26,6 +26,7 @@
 #include <QDomElement>
 
 #include "ProjectJournal.h"
+#include "ConfigManager.h"
 #include "Engine.h"
 #include "JournallingObject.h"
 #include "lmms_math.h"
@@ -38,8 +39,6 @@ namespace lmms
 //! Avoid clashes between loaded IDs (have the bit cleared)
 //! and newly created IDs (have the bit set)
 static const int EO_ID_MSB = 1 << 23;
-
-const int ProjectJournal::MAX_UNDO_STATES = 100; // TODO: make this configurable in settings
 
 ProjectJournal::ProjectJournal() :
 	m_joIDs(),
@@ -57,27 +56,39 @@ void ProjectJournal::undo()
 	while( !m_undoCheckPoints.isEmpty() )
 	{
 		CheckPoint c = m_undoCheckPoints.pop();
-		JournallingObject *jo = m_joIDs[c.joID];
+		CheckPoint redoBatch;
+		bool restoredAny = false;
 
-		if( jo )
+		for (const auto& entry : c.m_objects)
 		{
-			DataFile curState( DataFile::Type::JournalData );
-			jo->saveState( curState, curState.content() );
-			m_redoCheckPoints.push( CheckPoint( c.joID, curState ) );
+			JournallingObject *jo = m_joIDs[entry.first];
 
-			bool prev = isJournalling();
-			setJournalling( false );
-			jo->restoreState( c.data.content().firstChildElement() );
-			setJournalling( prev );
-			Engine::getSong()->setModified();
-
-			// loading AutomationClip connections correctly
-			if (!c.data.content().elementsByTagName("automationclip").isEmpty())
+			if( jo )
 			{
-				AutomationClip::resolveAllIDs();
+				DataFile curState( DataFile::Type::JournalData );
+				jo->saveState( curState, curState.content() );
+				redoBatch.add(entry.first, curState);
+
+				bool prev = isJournalling();
+				setJournalling( false );
+				jo->restoreState( entry.second.content().firstChildElement() );
+				setJournalling( prev );
+				restoredAny = true;
+
+				// loading AutomationClip connections correctly
+				if (!entry.second.content().elementsByTagName("automationclip").isEmpty())
+				{
+					AutomationClip::resolveAllIDs();
+				}
 			}
-			break;
 		}
+
+		if (restoredAny)
+		{
+			m_redoCheckPoints.push( redoBatch );
+			Engine::getSong()->setModified();
+		}
+		break;
 	}
 }
 
@@ -88,21 +99,33 @@ void ProjectJournal::redo()
 	while( !m_redoCheckPoints.isEmpty() )
 	{
 		CheckPoint c = m_redoCheckPoints.pop();
-		JournallingObject *jo = m_joIDs[c.joID];
+		CheckPoint undoBatch;
+		bool restoredAny = false;
 
-		if( jo )
+		for (const auto& entry : c.m_objects)
 		{
-			DataFile curState( DataFile::Type::JournalData );
-			jo->saveState( curState, curState.content() );
-			m_undoCheckPoints.push( CheckPoint( c.joID, curState ) );
+			JournallingObject *jo = m_joIDs[entry.first];
 
-			bool prev = isJournalling();
-			setJournalling( false );
-			jo->restoreState( c.data.content().firstChildElement() );
-			setJournalling( prev );
-			Engine::getSong()->setModified();
-			break;
+			if( jo )
+			{
+				DataFile curState( DataFile::Type::JournalData );
+				jo->saveState( curState, curState.content() );
+				undoBatch.add(entry.first, curState);
+
+				bool prev = isJournalling();
+				setJournalling( false );
+				jo->restoreState( entry.second.content().firstChildElement() );
+				setJournalling( prev );
+				restoredAny = true;
+			}
 		}
+
+		if (restoredAny)
+		{
+			m_undoCheckPoints.push( undoBatch );
+			Engine::getSong()->setModified();
+		}
+		break;
 	}
 }
 
@@ -128,9 +151,35 @@ void ProjectJournal::addJournalCheckPoint( JournallingObject *jo )
 		jo->saveState( dataFile, dataFile.content() );
 
 		m_undoCheckPoints.push( CheckPoint( jo->id(), dataFile ) );
-		if( m_undoCheckPoints.size() > MAX_UNDO_STATES )
+		if( m_undoCheckPoints.size() > maxUndoStates() )
 		{
-			m_undoCheckPoints.remove( 0, m_undoCheckPoints.size() - MAX_UNDO_STATES );
+			m_undoCheckPoints.remove( 0, m_undoCheckPoints.size() - maxUndoStates() );
+		}
+	}
+}
+
+
+
+void ProjectJournal::addJournalCheckPoints(const QList<JournallingObject*>& objects)
+{
+	if (!isJournalling() || objects.isEmpty()) { return; }
+	m_redoCheckPoints.clear();
+
+	CheckPoint batch;
+	for (JournallingObject* jo : objects)
+	{
+		if (!jo) { continue; }
+		DataFile dataFile( DataFile::Type::JournalData );
+		jo->saveState(dataFile, dataFile.content());
+		batch.add(jo->id(), dataFile);
+	}
+
+	if (!batch.isEmpty())
+	{
+		m_undoCheckPoints.push(batch);
+		if (m_undoCheckPoints.size() > maxUndoStates())
+		{
+			m_undoCheckPoints.remove(0, m_undoCheckPoints.size() - maxUndoStates());
 		}
 	}
 }

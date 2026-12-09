@@ -46,14 +46,7 @@ AudioSampleRecorder::AudioSampleRecorder( const ch_cnt_t _channels,
 
 AudioSampleRecorder::~AudioSampleRecorder()
 {
-	while( !m_buffers.empty() )
-	{
-		delete[] m_buffers.front().first;
-		m_buffers.erase( m_buffers.begin() );
-	}
 }
-
-
 
 
 f_cnt_t AudioSampleRecorder::framesRecorded() const
@@ -76,7 +69,7 @@ std::shared_ptr<const SampleBuffer> AudioSampleRecorder::createSampleBuffer()
 	auto framesCopied = 0;
 	for (const auto& [buf, numFrames] : m_buffers)
 	{
-		std::copy_n(buf, numFrames, bigBuffer.begin() + framesCopied);
+		std::copy_n(buf.get(), numFrames, bigBuffer.begin() + framesCopied);
 		framesCopied += numFrames;
 	}
 
@@ -86,7 +79,7 @@ std::shared_ptr<const SampleBuffer> AudioSampleRecorder::createSampleBuffer()
 
 void AudioSampleRecorder::writeBuffer(const SampleFrame* _ab, const f_cnt_t _frames)
 {
-	auto buf = new SampleFrame[_frames];
+	auto buf = std::make_shared<SampleFrame[]>(_frames);
 	for( f_cnt_t frame = 0; frame < _frames; ++frame )
 	{
 		for( ch_cnt_t chnl = 0; chnl < DEFAULT_CHANNELS; ++chnl )
@@ -94,7 +87,7 @@ void AudioSampleRecorder::writeBuffer(const SampleFrame* _ab, const f_cnt_t _fra
 			buf[frame][chnl] = _ab[frame][chnl];
 		}
 	}
-	m_buffers.push_back( qMakePair( buf, _frames ) );
+	m_buffers.push_back( std::make_pair( buf, _frames ) );
 }
 
 

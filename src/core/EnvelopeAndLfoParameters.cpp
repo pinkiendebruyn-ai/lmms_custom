@@ -406,19 +406,18 @@ void EnvelopeAndLfoParameters::updateSampleVars()
 	const float frames_per_env_seg = SECS_PER_ENV_SEGMENT *
 				Engine::audioEngine()->outputSampleRate();
 
-	// TODO: Remove the expKnobVals, time should be linear
-	const auto predelay_frames = static_cast<f_cnt_t>(frames_per_env_seg * expKnobVal(m_predelayModel.value()));
+	const auto predelay_frames = static_cast<f_cnt_t>(frames_per_env_seg * m_predelayModel.value());
 
 	const f_cnt_t attack_frames = std::max(minimumFrames,
 					static_cast<f_cnt_t>(frames_per_env_seg *
-					expKnobVal(m_attackModel.value())));
+					m_attackModel.value()));
 
-	const auto hold_frames = static_cast<f_cnt_t>(frames_per_env_seg * expKnobVal(m_holdModel.value()));
+	const auto hold_frames = static_cast<f_cnt_t>(frames_per_env_seg * m_holdModel.value());
 
 	const f_cnt_t decay_frames = std::max(minimumFrames,
 					static_cast<f_cnt_t>(frames_per_env_seg *
-					expKnobVal(m_decayModel.value() *
-					(1 - m_sustainModel.value()))));
+					m_decayModel.value() *
+					(1 - m_sustainModel.value())));
 
 	m_sustainLevel = m_sustainModel.value();
 	m_amount = m_amountModel.value();
@@ -434,7 +433,7 @@ void EnvelopeAndLfoParameters::updateSampleVars()
 	m_pahdFrames = predelay_frames + attack_frames + hold_frames +
 								decay_frames;
 	m_rFrames = static_cast<f_cnt_t>( frames_per_env_seg *
-					expKnobVal( m_releaseModel.value() ) );
+				m_releaseModel.value() );
 	m_rFrames = std::max(minimumFrames, m_rFrames);
 
 	if( static_cast<int>( floorf( m_amount * 1000.0f ) ) == 0 )
@@ -505,9 +504,9 @@ void EnvelopeAndLfoParameters::updateSampleVars()
 	const float frames_per_lfo_oscillation = SECS_PER_LFO_OSCILLATION *
 				Engine::audioEngine()->outputSampleRate();
 	m_lfoPredelayFrames = static_cast<f_cnt_t>( frames_per_lfo_oscillation *
-				expKnobVal( m_lfoPredelayModel.value() ) );
+			m_lfoPredelayModel.value() );
 	m_lfoAttackFrames = static_cast<f_cnt_t>( frames_per_lfo_oscillation *
-				expKnobVal( m_lfoAttackModel.value() ) );
+			m_lfoAttackModel.value() );
 	m_lfoOscillationFrames = static_cast<f_cnt_t>(
 						frames_per_lfo_oscillation *
 						m_lfoSpeedModel.value() );

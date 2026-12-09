@@ -11,10 +11,6 @@
 			]
 		},
 		{
-			"name": "fltk",
-			"default-features": false
-		},
-		{
 			"name": "fluidsynth",
 			"default-features": false,
 			"features": [
@@ -42,10 +38,6 @@
 			]
 		},
 		{
-			"name": "libstk",
-			"default-features": false
-		},
-		{
 			"name": "libvorbis",
 			"default-features": false
 		},
@@ -59,10 +51,6 @@
 		},
 		{
 			"name": "portaudio",
-			"default-features": false
-		},
-		{
-			"name": "sdl2",
 			"default-features": false
 		},
 		{

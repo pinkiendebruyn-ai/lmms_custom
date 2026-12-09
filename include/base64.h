@@ -26,6 +26,8 @@
 #ifndef LMMS_BASE64_H
 #define LMMS_BASE64_H
 
+#include <string>
+
 #include <QByteArray>
 #include <QMetaType>
 #include <QString>
@@ -34,10 +36,35 @@
 namespace lmms::base64
 {
 
-	inline void encode( const char * _data, const int _size,
+	inline void encode(std::string& _dst, const char* _data, int _size)
+	{
+		static const char kBase64Chars[] =
+			"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+			"abcdefghijklmnopqrstuvwxyz"
+			"0123456789+/";
+		_dst.clear();
+		_dst.reserve(4 * ((_size + 2) / 3));
+		auto i = 0;
+		while (i < _size)
+		{
+			unsigned char a = i < _size ? static_cast<unsigned char>(_data[i++]) : 0;
+			unsigned char b = i < _size ? static_cast<unsigned char>(_data[i++]) : 0;
+			unsigned char c = i < _size ? static_cast<unsigned char>(_data[i++]) : 0;
+			unsigned int triple = (a << 16) | (b << 8) | c;
+			_dst += kBase64Chars[(triple >> 18) & 0x3F];
+			_dst += kBase64Chars[(triple >> 12) & 0x3F];
+			_dst += kBase64Chars[(triple >> 6) & 0x3F];
+			_dst += kBase64Chars[triple & 0x3F];
+		}
+		for (int j = 0; j < (3 - _size % 3) % 3; ++j) { _dst[_dst.size() - 1 - j] = '='; }
+	}
+
+	inline void encode(const char * _data, const int _size,
 								QString & _dst )
 	{
-		_dst = QByteArray( _data, _size ).toBase64();
+		std::string encoded;
+		encode(encoded, _data, _size);
+		_dst = QString::fromStdString(encoded);
 	}
 
 	template<class T>

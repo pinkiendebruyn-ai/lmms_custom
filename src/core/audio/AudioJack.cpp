@@ -98,7 +98,7 @@ AudioJack::AudioJack(bool& successful, AudioEngine* audioEngineParam)
 	, m_client(nullptr)
 	, m_active(false)
 	, m_midiClient(nullptr)
-	, m_tempOutBufs(new jack_default_audio_sample_t*[channels()])
+	, m_tempOutBufs(channels())
 {
 	successful = initJackClient();
 	if (successful) {
@@ -114,9 +114,9 @@ AudioJack::AudioJack(bool& successful, AudioEngine* audioEngineParam)
 AudioJack::~AudioJack()
 {
 #ifdef AUDIO_BUS_HANDLE_SUPPORT
-	while (m_portMap.size())
+	while (!m_portMap.empty())
 	{
-		unregisterPort(m_portMap.begin().key());
+		unregisterPort(m_portMap.begin()->first);
 	}
 #endif
 
@@ -125,8 +125,6 @@ AudioJack::~AudioJack()
 		if (m_active) { jack_deactivate(m_client); }
 		jack_client_close(m_client);
 	}
-
-	delete[] m_tempOutBufs;
 }
 
 
@@ -322,12 +320,12 @@ void AudioJack::registerPort(AudioBusHandle* port)
 #ifdef AUDIO_BUS_HANDLE_SUPPORT
 	// make sure, port is not already registered
 	unregisterPort(port);
-	const QString name[2] = {port->name() + " L", port->name() + " R"};
+	const std::string name[2] = {port->name() + " L", port->name() + " R"};
 
 	for (ch_cnt_t ch = 0; ch < DEFAULT_CHANNELS; ++ch)
 	{
 		m_portMap[port].ports[ch] = jack_port_register(
-			m_client, name[ch].toLatin1().constData(), JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0);
+			m_client, name[ch].c_str(), JACK_DEFAULT_AUDIO_TYPE, JackPortIsOutput, 0);
 	}
 #else
 	(void)port;
@@ -340,13 +338,14 @@ void AudioJack::registerPort(AudioBusHandle* port)
 void AudioJack::unregisterPort(AudioBusHandle* port)
 {
 #ifdef AUDIO_BUS_HANDLE_SUPPORT
-	if (m_portMap.contains(port))
+	auto it = m_portMap.find(port);
+	if (it != m_portMap.end())
 	{
 		for (ch_cnt_t ch = 0; ch < DEFAULT_CHANNELS; ++ch)
 		{
-			if (m_portMap[port].ports[ch] != nullptr) { jack_port_unregister(m_client, m_portMap[port].ports[ch]); }
+			if (it->second.ports[ch] != nullptr) { jack_port_unregister(m_client, it->second.ports[ch]); }
 		}
-		m_portMap.erase(m_portMap.find(port));
+		m_portMap.erase(it);
 	}
 #else
 	(void)port;
@@ -356,15 +355,16 @@ void AudioJack::unregisterPort(AudioBusHandle* port)
 void AudioJack::renamePort(AudioBusHandle* port)
 {
 #ifdef AUDIO_BUS_HANDLE_SUPPORT
-	if (m_portMap.contains(port))
+	auto it = m_portMap.find(port);
+	if (it != m_portMap.end())
 	{
-		const QString name[2] = {port->name() + " L", port->name() + " R"};
+		const std::string name[2] = {port->name() + " L", port->name() + " R"};
 		for (ch_cnt_t ch = 0; ch < DEFAULT_CHANNELS; ++ch)
 		{
 #ifdef LMMS_HAVE_JACK_PRENAME
-			jack_port_rename(m_client, m_portMap[port].ports[ch], name[ch].toLatin1().constData());
+			jack_port_rename(m_client, it->second.ports[ch], name[ch].c_str());
 #else
-			jack_port_set_name(m_portMap[port].ports[ch], name[ch].toLatin1().constData());
+			jack_port_set_name(it->second.ports[ch], name[ch].c_str());
 #endif
 		}
 	}
@@ -393,16 +393,16 @@ int AudioJack::processCallback(jack_nframes_t nframes)
 
 #ifdef AUDIO_BUS_HANDLE_SUPPORT
 	const int frames = std::min<int>(nframes, audioEngine()->framesPerAudioBuffer());
-	for (JackPortMap::iterator it = m_portMap.begin(); it != m_portMap.end(); ++it)
+	for (auto it = m_portMap.begin(); it != m_portMap.end(); ++it)
 	{
 		for (ch_cnt_t ch = 0; ch < channels(); ++ch)
 		{
-			if (it.value().ports[ch] == nullptr) { continue; }
+			if (it->second.ports[ch] == nullptr) { continue; }
 			jack_default_audio_sample_t* buf
-				= (jack_default_audio_sample_t*)jack_port_get_buffer(it.value().ports[ch], nframes);
+				= (jack_default_audio_sample_t*)jack_port_get_buffer(it->second.ports[ch], nframes);
 			for (int frame = 0; frame < frames; ++frame)
 			{
-				buf[frame] = it.key()->buffer()[frame][ch];
+				buf[frame] = it->first->buffer()[frame][ch];
 			}
 		}
 	}
@@ -417,7 +417,7 @@ int AudioJack::processCallback(jack_nframes_t nframes)
 	}
 	else
 	{
-		audioEngine()->renderNextBuffer({m_tempOutBufs, channels(), nframes});
+		audioEngine()->renderNextBuffer({m_tempOutBufs.data(), channels(), nframes});
 	}
 
 	for (int c = 0; c < channels(); ++c)

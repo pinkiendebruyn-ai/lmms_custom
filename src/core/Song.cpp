@@ -779,10 +779,17 @@ void Song::stopExport()
 void Song::insertBar()
 {
 	m_tracksMutex.lockForRead();
+	QList<Track*> modifiedTracks;
 	for (Track* track: tracks())
 	{
-		// FIXME journal batch of tracks instead of each track individually
-		if (track->numOfClips() > 0) { track->addJournalCheckPoint(); }
+		if (track->numOfClips() > 0) { modifiedTracks.append(track); }
+	}
+	if (!modifiedTracks.isEmpty())
+	{
+		Engine::projectJournal()->addJournalCheckPoints(modifiedTracks);
+	}
+	for (Track* track: tracks())
+	{
 		track->insertBar(getPlayPos(PlayMode::Song));
 	}
 	m_tracksMutex.unlock();
@@ -794,10 +801,17 @@ void Song::insertBar()
 void Song::removeBar()
 {
 	m_tracksMutex.lockForRead();
+	QList<Track*> modifiedTracks;
 	for (Track* track: tracks())
 	{
-		// FIXME journal batch of tracks instead of each track individually
-		if (track->numOfClips() > 0) { track->addJournalCheckPoint(); }
+		if (track->numOfClips() > 0) { modifiedTracks.append(track); }
+	}
+	if (!modifiedTracks.isEmpty())
+	{
+		Engine::projectJournal()->addJournalCheckPoints(modifiedTracks);
+	}
+	for (Track* track: tracks())
+	{
 		track->removeBar(getPlayPos(PlayMode::Song));
 	}
 	m_tracksMutex.unlock();

@@ -26,7 +26,8 @@
 #ifndef LMMS_AUDIO_FILE_DEVICE_H
 #define LMMS_AUDIO_FILE_DEVICE_H
 
-#include <QFile>
+#include <cstdio>
+#include <string>
 
 #include "AudioDevice.h"
 #include "OutputSettings.h"
@@ -38,13 +39,13 @@ class AudioFileDevice : public AudioDevice
 {
 public:
 	AudioFileDevice(OutputSettings const & outputSettings,
-			const ch_cnt_t _channels, const QString & _file,
+			const ch_cnt_t _channels, const std::string & _file,
 			AudioEngine* audioEngine );
 	~AudioFileDevice() override;
 
-	QString outputFile() const
+	std::string outputFile() const
 	{
-		return m_outputFile.fileName();
+		return m_outputFileName;
 	}
 
 	OutputSettings const & getOutputSettings() const { return m_outputSettings; }
@@ -57,24 +58,29 @@ protected:
 
 	inline bool outputFileOpened() const
 	{
-		return m_outputFile.isOpen();
+		return m_outputFile != nullptr;
 	}
 
 	inline int outputFileHandle() const
 	{
-		return m_outputFile.handle();
+#if defined(_WIN32) || defined(_WIN64)
+		return _fileno(m_outputFile);
+#else
+		return fileno(m_outputFile);
+#endif
 	}
 
 private:
 	void startProcessingImpl() override {}
 	void stopProcessingImpl() override {}
 
-	QFile m_outputFile;
+	FILE* m_outputFile = nullptr;
+	std::string m_outputFileName;
 	OutputSettings m_outputSettings;
 } ;
 
 using AudioFileDeviceInstantiaton
-	= AudioFileDevice* (*)(const QString&, const OutputSettings&, const ch_cnt_t, AudioEngine*, bool&);
+	= AudioFileDevice* (*)(const std::string&, const OutputSettings&, const ch_cnt_t, AudioEngine*, bool&);
 
 } // namespace lmms
 

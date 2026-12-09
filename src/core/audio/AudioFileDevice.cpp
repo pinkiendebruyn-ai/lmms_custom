@@ -23,69 +23,53 @@
  *
  */
 
-#include <QMessageBox>
+#include <cstdio>
+#include <cstdlib>
 
 #include "AudioFileDevice.h"
-#include "ExportProjectDialog.h"
-#include "GuiApplication.h"
 
 namespace lmms
 {
 
 AudioFileDevice::AudioFileDevice( OutputSettings const & outputSettings,
 					const ch_cnt_t _channels,
-					const QString & _file,
+					const std::string & _file,
 					AudioEngine*  _audioEngine ) :
 	AudioDevice( _channels, _audioEngine ),
-	m_outputFile( _file ),
+	m_outputFileName(_file),
 	m_outputSettings(outputSettings)
 {
-	using gui::ExportProjectDialog;
-
 	setSampleRate( outputSettings.getSampleRate() );
 
-	if( m_outputFile.open( QFile::WriteOnly | QFile::Truncate ) == false )
+#if defined(_WIN32) || defined(_WIN64)
+	auto wpath = std::wstring(_file.begin(), _file.end());
+	m_outputFile = _wfopen(wpath.c_str(), L"wb");
+#else
+	m_outputFile = fopen(_file.c_str(), "wb");
+#endif
+	if( m_outputFile == nullptr )
 	{
-		QString title, message;
-		title = ExportProjectDialog::tr( "Could not open file" );
-		message = ExportProjectDialog::tr( "Could not open file %1 "
-						"for writing.\nPlease make "
-						"sure you have write "
-						"permission to the file and "
-						"the directory containing the "
-						"file and try again!"
-								).arg( _file );
-
-		if (gui::getGUI() != nullptr)
-		{
-			QMessageBox::critical( nullptr, title, message,
-						QMessageBox::Ok,
-						QMessageBox::NoButton );
-		}
-		else
-		{
-			fprintf( stderr, "%s\n", message.toUtf8().constData() );
-			exit( EXIT_FAILURE );
-		}
+		std::fprintf( stderr, "Could not open file %s for writing.\n"
+			"Please make sure you have write permission to the file and "
+			"the directory containing the file and try again!\n", _file.c_str() );
+		std::exit( EXIT_FAILURE );
 	}
 }
 
 
 
-
 AudioFileDevice::~AudioFileDevice()
 {
-	m_outputFile.close();
+	if (m_outputFile) { fclose(m_outputFile); }
 }
-
 
 
 
 int AudioFileDevice::writeData( const void* data, int len )
 {
-	if( m_outputFile.isOpen() )
+	if( m_outputFile )
 	{
-		return m_outputFile.write( (const char *) data, len );
+		return static_cast<int>(fwrite(data, 1, len, m_outputFile));
 	}
 
 	return -1;

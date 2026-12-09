@@ -742,9 +742,9 @@ int main( int argc, char * * argv )
 				SLOT(updateConsoleProgress()));
 		t->start( 200 );
 
-		if( profilerOutputFile.isEmpty() == false )
+		if( !profilerOutputFile.isEmpty() )
 		{
-			Engine::audioEngine()->profiler().setOutputFile( profilerOutputFile );
+			Engine::audioEngine()->profiler().setOutputFile( profilerOutputFile.toStdString() );
 		}
 
 		// start now!

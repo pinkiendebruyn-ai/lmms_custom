@@ -27,6 +27,7 @@
 #include <QDomElement>
 
 #include <set>
+#include <cmath>
 #include <cassert>
 
 
@@ -108,9 +109,10 @@ static void fixInstrumentBaseNoteAndCollectIds(QDomElement & instrument, std::se
 		   // stored as elements. Non-automated base notes are stored as attributes.
 	if (instrumentParent.hasAttribute("basenote"))
 	{
-		// TODO Base notes can have float values in the save file! This might need to be changed!
-		int const currentBaseNote = instrumentParent.attribute("basenote").toInt();
-		instrumentParent.setAttribute("basenote", currentBaseNote + 12);
+		// Base notes can have float values in the save file (e.g. if automation
+		// was applied before saving). Round to nearest int instead of truncating.
+		float const currentBaseNote = instrumentParent.attribute("basenote").toFloat();
+		instrumentParent.setAttribute("basenote", static_cast<int>(std::round(currentBaseNote + 12)));
 	}
 	else
 	{

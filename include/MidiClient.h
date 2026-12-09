@@ -27,7 +27,7 @@
 
 #include <QStringList>
 #include <vector>
-
+#include <queue>
 
 #include "MidiEvent.h"
 
@@ -111,6 +111,7 @@ public:
 	static MidiClient * openMidiClient();
 
 	void noteOffAll();
+	void flushMidiQueue();
 
 protected:
 	std::vector<MidiPort *> m_midiPorts;
@@ -170,6 +171,15 @@ private:
 					// buffer for incoming data
 		MidiEvent m_midiEvent;	// midi-event
 	} m_midiParseData;
+
+	struct TimestampedMidiEvent
+	{
+		MidiEvent event;
+		TimePos time;
+		MidiPort const* port;
+	};
+
+	std::queue<TimestampedMidiEvent> m_timestampedEvents;
 
 } ;
 

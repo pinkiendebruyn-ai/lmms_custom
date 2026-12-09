@@ -282,22 +282,9 @@ void NotePlayHandle::play( SampleFrame* _working_buffer )
 		// look whether we have frames left to be done before release
 		if( m_framesBeforeRelease )
 		{
-			// yes, then look whether these samples can be played
-			// within one audio-buffer
-			if( m_framesBeforeRelease <= framesThisPeriod )
-			{
-				// yes, then we did less releaseFramesDone
-				todo -= m_framesBeforeRelease;
-				m_framesBeforeRelease = 0;
-			}
-			else
-			{
-				// no, then just decrease framesBeforeRelease
-				// and wait for next loop... (we're not in
-				// release-phase yet)
-				todo = 0;
-				m_framesBeforeRelease -= framesThisPeriod;
-			}
+			f_cnt_t framesBeforeReleaseThisPeriod = std::min( m_framesBeforeRelease, framesThisPeriod );
+			todo -= framesBeforeReleaseThisPeriod;
+			m_framesBeforeRelease -= framesBeforeReleaseThisPeriod;
 		}
 		// look whether we're in release-phase
 		if( todo && m_releaseFramesDone < m_releaseFramesToDo )
@@ -623,7 +610,6 @@ void NotePlayHandleManager::init()
 	s_size = INITIAL_NPH_CACHE;
 }
 
-
 NotePlayHandle * NotePlayHandleManager::acquire( InstrumentTrack* instrumentTrack,
 				const f_cnt_t offset,
 				const f_cnt_t frames,
@@ -632,23 +618,32 @@ NotePlayHandle * NotePlayHandleManager::acquire( InstrumentTrack* instrumentTrac
 				int midiEventChannel,
 				NotePlayHandle::Origin origin )
 {
-	// TODO: use some lockless data structures
-	s_mutex.lockForWrite();
-	if (s_availableIndex < 0) { extend(NPH_CACHE_INCREMENT); }
-	NotePlayHandle * nph = s_available[s_availableIndex--];
-	s_mutex.unlock();
+	int idx = s_availableIndex.fetch_sub(1);
+	if (idx < 0)
+	{
+		s_availableIndex.fetch_add(1);
+		s_mutex.lock();
+		idx = s_availableIndex.fetch_sub(1);
+		if (idx < 0)
+		{
+			extend(NPH_CACHE_INCREMENT);
+			idx = s_availableIndex.fetch_sub(1);
+		}
+		s_mutex.unlock();
+	}
 
+	NotePlayHandle * nph = s_available[idx];
 	new( (void*)nph ) NotePlayHandle( instrumentTrack, offset, frames, noteToPlay, parent, midiEventChannel, origin );
 	return nph;
 }
 
 
+
 void NotePlayHandleManager::release( NotePlayHandle * nph )
 {
 	nph->NotePlayHandle::~NotePlayHandle();
-	s_mutex.lockForRead();
-	s_available[++s_availableIndex] = nph;
-	s_mutex.unlock();
+	const int idx = s_availableIndex.fetch_add(1);
+	s_available[idx] = nph;
 }
 
 

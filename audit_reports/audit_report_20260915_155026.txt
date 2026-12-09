@@ -1,0 +1,1312 @@
+﻿AUDIT REPORT
+Generated: 09/15/2026 15:50:27
+Dump file: C:\Users\Henri\Desktop\lmms_github_fork\audit_reports\code_dump_20260915_154916.txt
+Dump size: 95323488 bytes
+
+=== TODO/FIXME SUMMARY ===
+Total TODO/FIXME count: 1303
+
+=== TODO/FIXME LIST ===
+TODO: Stop using this PPA once all MinGW dependencies are available through vcpkg and work with CMake.
+FIXME: Remove when SDL3 is default
+TODO: Canidate for DetectMachine.cmake
+TODO: CMake 3.21 Use "file(COPY_FILE ...)"
+TODO CMake 3.25: Use the new signature for try_run which has a NO_CACHE
+TODO CMake 3.21: Use CMAKE_<LANG>_<COMPILER|LINKER>_LAUNCHER variables instead
+TODO: This seems a bit presumptous
+TODO: Add support for bad binaries that set "$?" to an error code for no good reason
+TODO: Add support for Windows binaries expecting "/?" instead of "--help"
+TODO: Remove once C++20's std::atomic<std::shared_ptr> is fully supported.
+TODO CMake 3.18: Alias this target to something less hideous
+TODO CMake 3.25: Use the new signature for try_run which has a NO_CACHE
+TODO Comments
+TODO`, `HACK`, `Workaround`, and `FIXME`. An example from [PR #5427](https://github.com/LMMS/lmms/pull/5427): `// TODO: We should do this work outside the event thread`.
+TODO C++##:` should be added. An example from [PR #5589](https://github.com/LMMS/lmms/pull/5589): `// TODO C++17 and above: use std::optional instead`
+TODO: add more plugins
+TODO: where is that?).
+TODO: attach a complex project file), make sure it plays corrects, and saves correctly.
+TODO C++26: Replace uses of this class with std::inplace_vector
+TODO C++23: Use std::mdspan?
+TODO C++23: Use std::mdspan?
+TODO
+TODO
+todo In what circumstance are they fixed?
+todo What does the final else case do here?
+TODO: somehow remove these horrible aliases...
+TODO: Is dirs_as_items ever true?
+TODO C++23: explicit(std::is_scoped_enum<T>)
+TODO: remove
+TODO: @param _parent
+TODO: @param _default_constructed
+TODO: saveSettings, loadSettings?
+TODO LMMS_HOST_PPC*
+TODO LMMS_HOST_RISCV*: https://docs.riscv.org/reference/isa/unpriv/f-st-ext.html
+TODO LMMS_HOST_PPC*: https://openpowerfoundation.org/specifications/isa
+TODO: refactor those 2
+TODO C++23: Make constexpr since std::abs() will be constexpr
+TODO C++23: Make constexpr since std::trunc() will be constexpr
+TODO C++23: Make constexpr since std::floor() will be constexpr
+TODO C++26: Make constexpr since std::exp() will be constexpr
+TODO C++26: Make constexpr since std::log() will be constexpr
+TODO C++20: use std::formatted_size
+toDouble(const QString& str, bool* ok = nullptr)
+toDouble(str, &isOkay);
+toDouble(str, &isOkay);
+toDouble(str, ok);
+TODO: unused, describe
+TODO This should be improved. Currently the solo and mute models are connected via
+ToDo() const;
+ToDo;			// total numbers of frames to be
+todo Are the descriptions of the m_startkey and m_lastkey properties correct?
+todo Is this right, or does this create the context menu?
+todo Paul Wayper thinks that this code should be refactored to reduce or remove the duplication between this,
+todo Is there supposed to be a parameter given here?
+todo Is this description of what the method does correct?
+todo This is a bug, there should be a function
+TODO: Add Q_DECL_OVERRIDE when Qt4 is dropped
+TODO Needed to update the title bar when replacing instruments.
+TODO: @param event
+TODO: @param event
+TODO: @param event
+TODO Remove fixWidgetToParentSize once it is used
+todo Reject Clip numbers less than zero.
+todo If we create a Clip here, should we somehow attach it to the track?
+todo Does this accurately describe the parameters? I think not!?
+todo Save the track height
+todo Load the track height.
+TODO: put into a qproperty
+TODO: put into a qproperty
+TODO: put into a qproperty
+TODO: put into a qproperty
+TODO: put into a qproperty
+TODO: put into a qproperty
+fixme,\
+fixme,\
+TODO
+FIXME
+FIXME
+FIXME
+FIXME
+TODO build libffi statically
+TODO
+TODO: recheck
+FIXME: real non-rt safe stuff
+ToDosDateTime(&lft, &wDOSDate, &wDOSTime)) {
+TODO: The range checks are not accurate, the actual limits may
+FIXME**: check if UNC name is mapped to a drive letter
+TODO Check for BZIP LIB version? */
+ToDosDateTime(&lft, &wDOSDate, &wDOSTime)) {
+TODO: The range checks are not accurate, the actual limits may
+FIXME**: check if UNC name is mapped to a drive letter
+TODO Check for BZIP LIB version? */
+TODO:
+FIXME Remove on 2.1 release
+TODO
+FIXME Remove on 2.1 release
+FIXME variable-size stack
+TODO: carefully add to input, sorted events
+TODO midi event mixing here %s", plugin->getName());
+FIXME
+FIXME
+FIXME only use CARLA_PREVENT_HEAP_ALLOCATION for structs
+FIXME
+FIXME?
+TODO pass-through MIDI as well
+TODO
+TODO - this currently only works in multi-client mode
+TODO
+FIXME
+FIXME remove dspCalc after updating juce
+TODO
+FIXME?
+TODO LV2 hosts can report this, till then we allow this
+FixMessage(filename),);
+FixMessage(name),);
+FixMessage(iconName),);
+FixMessage(tmpBuf),);
+FixMessage(tmpBuf),);
+FixMessage(tmpBuf),);
+FixMessage(tmpBuf),);
+FixMessage(tmpBuf),);
+FixMessage(tmpBuf),);
+FixMessage(tmpBuf),);
+FixMessage(tmpBuf),);
+FixMessage(tmpBuf),);
+FixMessage(mpData.name),);
+FixMessage(customData.type),);
+FixMessage(customData.key),);
+FixMessage(customData.value),);
+FixMessage(valueStr),);
+FixMessage(pData->osc.getServerPathTCP()),);
+FixMessage(pData->osc.getServerPathUDP()),);
+TODO
+FixMessage(projFolder),);
+FIXME for v3.0, use const for the input buffer
+FixMessage(fEngine->getLastError()))
+TODO
+TODO
+TODO
+TODO
+TODO
+TODO be sample accurate
+FIXME - this looks completely wrong!
+FIXME - get this value somehow...
+TODO set errors
+TODO logarithmic, enabled (not on gui), automatable, samplerate, scalepoints
+TODO midiCC, midiChannel
+FIXME
+TODO: only wait 1 minute for NI plugins
+TODO - MIDI
+TODO
+TODO
+FIXME: somewhere, somehow, we end up with double slashes, wine doesn't like that.
+FIXME
+FIXME check return status
+FIXME check return status
+TODO alternative if plugin does not support CLAP_NOTE_DIALECT_MIDI
+TODO
+FIXME events only driven as long as UI is open
+FIXME events only driven as long as UI is open
+FIXME: this is never used
+FIXME?
+TODO int32_t midiprog.find(bank, prog)
+FIXME use '32' or '16' instead of outs
+FIXME is this needed?
+FIXME
+TODO
+TODO
+FIXME dryWet broken
+TODO(jsfx) graphics section
+TODO: automations and changes are handled identically
+TODO: slider visibility changes, if this feature can be supported
+TODO(jsfx) adapt when implementing these features
+TODO update to juce7 APIs
+FIXME query edit controller the long way too */
+TODO V3_PARAM_IS_LIST
+FIXME - must be RT safe
+TODO - handle UI stuff
+FIXME - remove debug prints later
+FixMessage(title))
+FixMessage(uri.c_str()))
+FixMessage(fLv2Options.windowTitle != nullptr
+TODO - detect if ui-bridge crashed
+FIXME
+FIXME after some optimization, remove this
+TODO
+FIXME linuxsampler does not set POD flag
+TODO file browser filters, also store label to use for title
+FIXME
+FIXME - try
+FIXME - try
+FIXME - try
+FIXME - try
+FIXME - try
+FIXME - try
+FIXME - try
+FIXME - try
+FIXME - try
+FIXME - try
+TODO, put into check below
+FIXME: this is never used
+TODO, put into check below
+TODO
+TODO
+TODO
+TODO
+TODO
+TODO
+TODO
+TODO - cockos extensions
+TODO
+TODO
+TODO
+TODO
+TODO
+TODO
+TODO list
+TODO carla_create_instance %s", tuid2str(cid));
+TODO %s", __PRETTY_FUNCTION__);
+TODO %s", __PRETTY_FUNCTION__);
+TODO %s", __PRETTY_FUNCTION__);
+TODO
+TODO carla_v3_component_handler::query_interface %s", tuid2str(iid));
+TODO
+TODO
+TODO
+FIXME use pending RT value?
+TODO
+TODO
+TODO
+TODO
+TODO inform plugin of what UI scale we use
+TODO
+TODO
+TODO map to CC
+TODO
+TODO
+TODO
+FIXME multi-plugin bundle
+TODO(jsfx) when supporting custom graphics
+FixMessage(msg);
+FIXME needs a better name...
+FIXME needs a better name...
+TODO.
+FIXME
+TODO:
+TODO send error if engine failed to initialize
+TODO check if a file browser is already open
+TODO file browser filters, also label for title
+FixMessage(key))
+FixMessage(value))
+FIXME only enable this after doing custom AU hosting
+TODO
+FIXME this is not needed per spec, but JUCE-based CLAP plugins crash without it :(
+FIXME already initiated before, because broken plugins etc
+TODO
+FIXME put in right place
+TODO - complete this
+TODO
+TODO, later
+TODO
+TODO
+TODO
+TODO
+FIXME
+FIXME?
+TODO
+TODO
+TODO
+TODO
+TODO
+TODO
+toDouble();
+TODO
+TODO
+FIXME, not implemented yet
+FIXME?
+TODO
+FIXME need to completely rework this in C++ mode, so check if all cases are valid
+toDouble();
+TODO get favorites
+TODO
+TODO
+TODO
+TODO: check if GDB or LLDB is attached
+TODO_CORE: how much does this cost? is this something hiding for us?
+TODO:
+FIXME for v3.0, use const for the input buffer */
+FIXME for v3.0, use const for the input buffer
+FixMessage(uiName))
+TODO read attrs and decide this
+TODO tell client of xrun in case buffersize does not match
+TODO
+TODO send shutdown?
+TODO
+FIXME
+TODO
+TODO
+TODO
+TODO: verify uniqueness
+TODO: port rename callback
+TODO
+TODO
+TODO
+TODO
+TODO
+FIXME this is wrong
+TODO use av_frame_alloc() and av_frame_free() with newer ffmpeg
+TODO seek at least 1 packet before target.
+TODO: detect neon for !DR_MP3_ONLY_SIMD */
+TODO: Implement custom sin(x). */
+TODO: Implement custom exp(x). */
+TODO: detect neon for !MINIMP3_ONLY_SIMD */
+TODO: add back-end bit to do this just once per frame.
+TODO: mediump float may not be enough for GLES2 in iOS.
+todo;
+todo = j->restart_interval ? j->restart_interval : 0x7fffffff;
+todo <= 0) {
+todo <= 0) {
+todo <= 0) {
+todo <= 0) {
+TODO: should statically initialize these for optimal thread safety
+Todo:
+TODO: don't expose this structure
+TODO this should use size from table (not 512MB)
+TODO the name INDEX could list multiple fonts,
+todo: could make this installable)
+TODO: high-byte mapping for japanese/chinese/korean
+TODO
+TODO handle matching point
+TODO implement hinting
+TODO These "flex" implementations ignore the flex-depth and resolution,
+TODO_assert(x)
+TODO: Support more formats.
+TODO_assert(valueFormat1 == 4);
+TODO_assert(valueFormat2 == 0);
+TODO: Support more formats.
+TODO_assert(valueFormat1 == 4);
+TODO_assert(valueFormat2 == 0);
+TODO: Implement other stuff.
+TODO warped to compensate for non-linear stretching
+TODO this "flatness" calculation is just made-up nonsense that seems to work well enough
+TODO: wrong if multiple 'moves' in a row produce a garbage point, and given culling, probably more efficient to do within line/curve
+TODO handle other encodings
+FIXME handle wheelEvent->deltaMode
+FIXME
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d\n", __func__, __LINE__);
+TODO: %s %d | start\n", __func__, __LINE__);
+TODO: %s %d | ok\n", __func__, __LINE__);
+TODO: %s %d | start\n", __func__, __LINE__);
+TODO: %s %d | ok\n", __func__, __LINE__);
+TODO kImageFormatGreyscale
+FIXME use [view setAutoresizingMask:NSViewNotSizable] ?
+FIXME check case of hiding a previously visible widget, does it trigger a repaint?
+FIXME
+TODO: report if circle starts at top-left, bottom-right or center.
+TODO document this.
+TODO document this.
+FIXME this should not be needed
+TODO check absolute vs relative position and see what makes more sense.
+TODO rename as containsRelativePos
+TODO rename as containsRelativePos
+TODO document this.
+TODO document this.
+TODO group stuff after here, convenience functions present in Window class
+TODO
+TODO
+TODO file request
+TODO
+TODO
+TODO implementation
+TODO
+TODO import and use file browser here
+TODO API under construction
+TODO define rules for allowed characters, must be usable as URI non-encoded parameters
+TODO API under construction
+TODO Detailed information about this class.
+TODO Document this.
+TODO Document this.
+TODO Document this.
+TODO: second criteria should be degree. We don't have that
+ToDo = jmin (sampsNeeded - sampsInBuffer,
+ToDo);
+ToDo, filterStates[i]);
+ToDo;
+ToDo;
+TODO: */ return { getDefaultBufferSize() }; }
+TODO */ return 0; }
+TODO */ return 0; }
+TODO: switching whether to support analog/digital with possible multiple Bela device types?
+TODO: Add Bela MidiOutput support
+ToDo = 0;
+ToDo;
+ToDo;
+ToDo > 0)
+ToDo;
+ToDo;
+ToDo <= 0)
+ToDoBytes = block.getLength() * bytesPerFrame;
+ToDoBytes);
+ToDoBytes);
+ToDo = getNumSamplesAvailableToCopy();
+ToDo, &outputData)))
+ToDo, AUDCLNT_BUFFERFLAGS_SILENT);
+ToDo = jmin (getNumSamplesAvailableToCopy(), bufferSize);
+ToDo == 0)
+ToDo, &outputData)))
+ToDo);
+ToDo, 0);
+ToDo;
+ToDo;
+TODO: might want to limit pos to some distance
+ToDo,
+ToDo.QuadPart;
+ToDo = jmin (numSamples, (int) (bufferedRange.getLength() - offsetInBuffer));
+ToDo; ++j)
+ToDo;
+ToDo;
+ToDo;
+ToDo = (int) jmin (numSamples, (int64) bufferSize);
+ToDo, false))
+ToDo);
+ToDo);
+ToDo;
+ToDo;
+ToDo = (int) jmin (numSamplesToRead, (int64) bufferSize);
+ToDo, false))
+ToDo);
+ToDo);
+ToDo))
+ToDo;
+ToDo;
+ToDo = jmin (numSamplesToRead, samplesPerBlock);
+ToDo);
+ToDo))
+ToDo;
+ToDo = jmin (numSamples, maxSamples);
+ToDo);
+ToDo))
+ToDo;
+ToDo;
+ToDo = fifo.getTotalSize() / 4;
+ToDo, start1, size1, start2, size2);
+ToDo = jmin (numSamples, (int) (block->range.getEnd() - startSampleInFile));
+ToDo);
+ToDo);
+ToDo;
+ToDo;
+ToDo;
+TODO: get_range (output parameters)
+TODO: Improve performance by reading chunks
+TODO: This is slower than it could be in some cases, but it's simpler to
+TODO: Add status for bad arguments
+TODO: Add status for duplicate keys
+FIXME: const violation)
+FIXME: kludge
+TODO: Improve performance (see lilv_plugin_get_one)
+FIXME
+FIXME: This loads all classes, not just lv2:Plugin subclasses.
+TODO: Check if replacement is a known plugin? (expensive)
+TODO: cleverly avoid double parse
+TODO: cleverly avoid double parse
+TODO: This results in errors with no file information, which is not
+TODO: This is more strict than it should be
+FIXME: blank prefix parameter?
+TODO: Subject abbreviation
+FIXME: Report errors (required API change)
+ToDocumentControllerWithRoles (documentController.getRef(), knownRoles, assignedRoles);
+TODO
+TODO gesture support will probably go here, once it's part of the LV2 spec
+TODO
+TODO where should the state URI come from?
+ToDocument (ARA::PlugIn::Document* document, ARA::PlugIn::MusicalContext* musicalContext) noexcept override;
+ToDocument (ARA::PlugIn::Document* document, ARA::PlugIn::RegionSequence* regionSequence) noexcept override;
+ToDocument (ARA::PlugIn::Document* document, ARA::PlugIn::AudioSource* audioSource) noexcept override;
+ToDocument, Document, document, MusicalContext*, musicalContext)
+ToDocument, Document, document, RegionSequence*, regionSequence)
+ToDocument, Document, document, AudioSource*, audioSource)
+ToDocument (ARADocument* document, ARAMusicalContext* musicalContext)
+ToDocument (ARADocument* document, ARARegionSequence* regionSequence)
+ToDocument (ARADocument* document, ARAAudioSource* audioSource)
+toDouble)      (const ValueUnion&)                 = defaultToDouble;
+ToDouble      (const ValueUnion&)                          { return 0; }
+ToDouble (const ValueUnion& data) noexcept   { return (double) data.intValue; }
+toDouble      (intToDouble),
+ToDouble (const ValueUnion& data) noexcept   { return (double) data.int64Value; }
+toDouble      (int64ToDouble),
+ToDouble (const ValueUnion& data) noexcept   { return data.doubleValue; }
+toDouble (otherData) - data.doubleValue) < std::numeric_limits<double>::epsilon();
+toDouble      (doubleToDouble),
+ToDouble (const ValueUnion& data) noexcept   { return data.boolValue ? 1.0 : 0.0; }
+toDouble      (boolToDouble),
+ToDouble (const ValueUnion& data) noexcept   { return getString (data)->getDoubleValue(); }
+toDouble      (stringToDouble),
+toDouble (value); }
+toDouble (value); }
+ToDock() const;
+TODO: should add tests for other ops (although they also get pretty well tested in the RSA unit test)
+toDouble() const                                          { return 0; }
+toDouble() const                      { return value; }
+toDouble(),
+toDouble()), false);
+toDouble();
+toDouble(), false);
+toDouble();
+todo
+TODO
+TODO
+ToDo = jmin ((int) available, numNeeded);
+ToDo, &numRead, nullptr))
+TODO
+ToDo (Work work)
+TODO
+ToDo = roundToInt (p.position * (numEntries - 1)) - index;
+ToDo; ++i)
+ToDo));
+toDouble());
+toDouble() const noexcept                                  { return { start.toDouble(), end.toDouble() }; }
+toDouble() const noexcept        { return Point<double> (static_cast<double> (x), static_cast<double> (y)); }
+toDouble() const noexcept
+toDouble(); }
+toDouble() / scaleFactor; }
+TODO: fix this.
+TODO: write said
+TODO: make this work without FP support; the API is currently eliminated
+TODO: Deprecate and remove this API.
+TODO: this code can be commoned up with the same code in push_read */
+TODO: WARNING: TRUNCATION ERROR: DANGER WILL ROBINSON: */
+TODO: WARNING: TRUNCATION ERROR: DANGER WILL ROBINSON: */
+TODO: delay this, it can be done in png_init_io (if the app doesn't
+TODO: fix this by rewriting pngrtran.c (!)
+TODO: fix libpng and remove this.
+TODO: fix libpng and remove this.
+TODO: remove this when local background is no longer required.
+TODO: remove the do_local_background fixup below.
+TODO: fix this */
+TODO: this code needs to be revised to avoid the complexity and
+TODO: fix this.  Because the expand_16 operation is after the compose
+TODO: fix this too.
+TODO: this looks wrong; the info_ptr should end up with a gamma equal to
+TODO: implement different limits for different types of chunk.
+TODO: png_set_PLTE has the side effect of setting png_ptr->palette to its
+TODO: make the keyword checking common */
+TODO: is this actually an error in the ISO spec? */
+TODO: this is a horrible side effect in the palette case because the
+TODO: also check that the keyword contents match the spec! */
+TODO: at present png_decompress_chunk imposes a single application
+TODO: at present png_decompress_chunk imposes a single application
+TODO: deal more elegantly with truncated IDAT lists.
+TODO: fix this.
+TODO: validate format of calibration name and unit name */
+TODO: add a png_app_warning in 1.7
+TODO: REVIEW: this would seem to be a bug.
+TODO: review, what is wrong with a zero length unknown chunk? */
+TODO: delay this, it can be done in png_init_io() (if the app doesn't
+TODO: validate the language tag correctly (see the spec.)
+todo
+todo
+toDouble();
+toDouble();
+toDouble();
+toDouble() / display.scale).toNearestInt();
+toDouble()  / display.scale).toNearestInt();
+toDouble() - node.display->totalArea.toDouble().getTopLeft()) / node.display->scale;
+TODO: support for making this clickable
+TODO: useDefaultValue should be named useAuto */
+TODO: move all of this into a common class that is shared with the FlexItem */
+toDouble())
+toDouble();
+toDouble() / scaleFactor).getConstrainedPoint (relPos);
+ToDo (d),
+ToDo, &effect);
+ToDo;
+toDouble() / getPlatformScaleFactor()).toNearestInt();
+toDouble() * getPlatformScaleFactor()).getSmallestIntegerContainer());
+ToDo; ++i)
+ToDo);
+TODO Windows IME not yet supported for this comp..
+toDouble() * peer->getPlatformScaleFactor()).toNearestInt();
+toDouble() * peer->getPlatformScaleFactor()).toNearestInt();
+TODO: get_range (output parameters)
+FIXME: const violation)
+FIXME: kludge
+TODO: Improve performance by reading chunks
+FIXME
+FIXME: This loads all classes, not just lv2:Plugin subclasses.
+TODO: Check if replacement is a known plugin? (expensive)
+TODO: possibly change to vfprintf later */
+TODO: This is more strict than it should be.
+TODO: cleverly avoid double parse
+TODO: cleverly avoid double parse
+TODO: This results in errors with no file information, which is not
+FIXME: blank prefix parameter?
+TODO: Subject abbreviation
+todo reorganize layout more like the 4Front version
+todo ask about maintaining __SIOWR vs. _IOWR ioctl cmd defines
+todo Get rid of OSS_NO_LONG_LONG references? */
+TODO: RTAUDIO_MINIMIZE_LATENCY // Provide stream buffers directly to callback
+TODO: RTAUDIO_HOG_DEVICE       // Exclusive mode
+TODO loopStart_, loopEnd_
+FIXME
+FIXME
+FIXME - needed?
+TODO: thread-safety considerations with strings
+TODO support the expression language for arithmetic
+TODO implement me; docs claim support in Reaper 4.59+ but it seems
+TODO implement window flags
+TODO frame-accurate slider changes
+TODO: Runtime check. */
+TODO: is a 'fact' chunk required for DR_WAVE_FORMAT_IEEE_FLOAT? */
+TODO: This can be optimized. */
+TODO: Lots of room for optimization here. */
+TODO: Optimize away these if statements. */
+TODO: Lots of room for optimization here. */
+TODO: move stbi__convert_format to here
+TODO: move stbi__convert_format16 to here
+TODO: special case RGB-to-Y (and RGBA-to-YA) for 8-bit-to-16-bit case to keep more precision
+todo;
+todo = j->restart_interval ? j->restart_interval : 0x7fffffff;
+todo <= 0) {
+todo <= 0) {
+todo <= 0) {
+todo <= 0) {
+TODO
+TODO
+todo: reset others?
+todo: implement padding modes for binary compat too?
+TODO: verify, but offset probably from next instruction (PC is ahead)
+todo
+todo: check for stack overflows! we could determine if this is possible at compile time.
+todo
+todo: figure out how to give correct line number/offset (ugh)
+todo need to create a new opcodeRec here, for now just leave as is
+todo: if needDenorm, denorm convert when copying parameter
+todo: PPC looping support when loop length is small enough
+todo: PPC looping support when loop length is small enough
+todo: could predict whether or not the colors will ever go out of 0.255 range and optimize
+todo: optimize source-clipping with reversed X axis
+todo: optimize source-clipping with reversed Y axis (check icury against src->getHeight(), etc)
+todo: LICE_EXT_SET_SCALING ?
+todo: more clipped/filled versions (to optimize constants out?)
+todo: split rendering up into invidual lines and DrawText calls
+todo: handle DT_END_ELLIPSIS etc
+todo: see at runtime if some of these can be short instead of int (p2-p6 probably can, but not completely sure) -- i.e. do we use any
+todo: curves between edges
+todo
+todo
+todo: copy underlying image
+todo: copy underlying image
+todo: TLS for multithread support? -- none of the text drawing is thread safe!
+todo: curves between edges
+todo: actual ellipse, for now just circles
+todo
+todo: some sort of HICON emul
+todo
+todo: use LICE_WrapperBitmap?
+todo: handle left edges and adjust postions/etc accordingly
+todo: other GDI defaults?
+todo: check to see if any children completely intersect clip region, if so then we don't need to render ourselves
+todo: opaque flag for windows? (to disable above behavior)
+todo: implement/use per-window backing store.
+todo deal with UTF-16
+todo: need to periodically check to see if the plug-in has resized its window
+todo: need to update gdk_drag_context_get_drag_window()
+todo: load from p->resname, into p->cachedCursor, p->hotspot
+todo RECT instead?
+todo: move to per-module thingy
+todo
+todo
+todo
+todo
+todo
+todo: implement rest
+todo fix (maybe)
+todo implement these as needed)
+todo: handle SWP_SHOWWINDOW
+todo: sendmessage WM_GETTEXT etc? special casing for combo boxes etc
+todo: split individual word (ugh)
+todo: if selection active and not focused, do not mouse hit test
+todo: unsigned-ness conversion? unclear
+todo: send notification?
+todo: send notification if s->m_tabs.GetSize()==1 ?
+todo: WM_NCCALCSIZE etc
+todo implement treeview colors
+todo implement treeview colors
+todo implement treeview colors
+todo (str2 is likely a (const char *)(INT_PTR)resid
+todo: detect d or f prefix for double/float base64 encodings
+todo: macos too?
+todo: handle overlongs?
+todo: handle multi-byte (make WideStr support UTF-16)
+FIXME: log?
+FIXME: log?
+TODO: why do we need this??
+TODO: can this ever happen??
+TODO figure out the acceptable lower bound and codify it
+todo Rework, as optimization can be used when the new complex type is
+TODO: use M_PI ?
+todo see if this should inherit LFO*/
+TODO
+TODO think about making panning an external feature
+Todo make this a selector
+todo: implement the high part from lohidamp
+TODO the size of the unison buffer may be too small, though this has
+TODO: log about unsupported nested transaction when a RT compliant
+TODO: log about invalid end of transaction when a RT copmliant logging
+TODO add log about transaction too long and memory transaction
+TODO: std exception
+TODO: more functions?
+Fixme
+TODO: remove rNoWalk
+TODO: 4 padding */ }
+TODO move me to a proper location
+TODO review the respective code from yoshimi for this
+TODO make private*/
+todo see if this can be made to be dynamic*/
+TODO
+TODO check to see if this should be exposed
+TODO: do the right way by using Pinvertupdowncenter
+todo better description*/
+todo better description*/
+TODO error handling
+todo forward this event for middleware to handle
+TODO move recorder inside nio system
+todo see if the right pid is being sent
+todo see if this is having desired effect, if not then look at
+todo make this function send out a good error message if something goes
+todo Fix this reverse boolean logic.
+todo TODO fix repeated allocation*/
+TODO validate message length
+TODO: handle MSB/LSB controllers and RPNs and NRPNs */
+TODO check if this is accurate or if PCoarseDetune is utilized
+TODO do the same for the other engines
+TODO check if this is accurate or if PCoarseDetune is utilized
+TODO do the same for the other engines
+todo see if this can be a bool*/
+TODO memory managment (deallocation of smp buffer)
+TODO try to change O(n^2) algorithm to O(n)
+TODO asserts
+TODO clean up unused value and callback objects
+TODO clean up unused value and callback objects
+TODO memory deallocation
+TODO initialize all elms
+TODO generalize to an addScalingFunction() system
+TODO consider the centered trait for this op
+TODO this function is certainly buggy at the moment, some tests
+TODO: refactor code, also with Capture ?
+TODO? code duplication
+TODO: collapsePath bug?
+TODO: +-1?
+TODO: p->name: duplicate to p
+TODO remove duplicates in some sane and documented way
+TODO
+TODO
+TODO: collapse, use .. only in one case
+TODO: try to use portname_from_base, since Ports might
+TODO: copy the changes into walk_ports_2
+TODO: all/most of these checks must also be done for the
+TODO FIXME this is not currently RT safe at the moment
+TODO Properly account for when you have traveled back in time.
+TODO print out the events that would need to take place to get to the
+TODO limit the distance to be to applicable sizes
+TODO account for traveling back in time
+TODO try to change O(n^2) algorithm to O(n)
+TODO generalize to an addScalingFunction() system
+TODO implement full matching
+TODO extend this some more
+TODO verify ordering of spec
+TODO think about the consequences of largish loads
+todo remove this declaration if it is commented out*/
+TODO*/
+TODO cleanup
+TODO ensure min/max
+TODO update to rArray and test
+TODO update to rArray and test
+TODO remove unused methods
+TODO populate this base string
+TODO fix this spelling error [noisey commit]
+FIXME buffer overflow
+TODO: We can increase this to support larger sizes, at the expense
+TODO add utilities for
+TODO restore autoclose functionality
+TODO locked banks...
+TODO a properly located enum)
+TODO check if ASR should be ASR  *OR* ADR
+FIXME
+TODO else case
+TODO check the types (OSC regex)
+TODO A good portion of this is copy/pasta from EnvelopUI's widget
+TODO see if there is a cleaner way of doing this without voiding
+TODO get this menu entry inserted at the right point
+todo check this process for a small memory leak*/
+TODO move this stuff into Cmake
+FIXME
+TODO
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+TODO)";
+FIXME for v3.0, use const for the input buffer
+TODO!
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+FIXME for v3.0, use const for the input buffer
+TODO: check ok
+TODO: handleUiCustomDataChanged %s %s", key, value);
+TODO
+TODO
+FIXME: proper fallback path for other OSes
+FIXME for v3.0, use const for the input buffer
+TODO
+TODO
+TODO
+FIXME, need to wait for response!
+FIXME
+FixMessage("heheheheheh");
+TODO: use process id instead
+TODO: update LV2 headers once again
+FIXME - remove this
+FixMessage(const char* const msg) const noexcept
+FIXME causes issues
+FixMessage(error))
+FixMessage(key))
+FixMessage(value))
+FixMessage(base64atom.buffer()))
+FixMessage(uri))
+FixMessage(uri))
+FixMessage(const char* msg) const noexcept;
+FIXME put all this inside a scoped class
+TODO
+FIXME, not enough
+FIXME
+FIXME
+TODO
+FIXME: is this needed? is old version safe?
+FIXME
+TODO items:
+TODO
+TODO? Shouldn't Carla be doing this?
+TODO FIXME this is just here so it compiles.
+FIXME for v3.0, use const for the input buffer
+TODO: Remove cast; Only needed for Qt4
+TODO - get plugin instance name
+TODO: remove when fixed upstream
+todo: a smarter way of this "if-monster"
+TODO: same as above for envelope timer, and it also has a divide by two after it
+TODO: optimized saw wave envelope?
+TODO: keep in memory for direct access?
+TODO: delayed effect
+TODO is this the same as data in all cases?
+TODO: more efficient way of avoid negative address
+TODO: Add CMake check for this, although I'd likely just point affected
+TODO: remove
+TODO: good idea? bad idea?
+TODO: eliminate
+TODO: more linear reduction of extreme reverb/echo
+TODO: Reorder buf_count to be initialized before bufs to factor out channel sizing
+TODO: what is the correct behavior? Current Game & Watch Gallery
+TODO: handle timer rates different than 60 Hz
+TODO: doesn't handle differing left/right global volume (support would
+TODO: misses optimization opportunities?
+TODO: eliminate this special case
+TODO: more efficient way to handle negative branch that wraps PC around
+TODO: don't examine header if file has extension?
+TODO: correct?
+TODO: find correct LFSR algorithm
+TODO: Gekisha Boy assumes that period = 0 silences wave
+TODO: support T flag, including clearing it at appropriate times?
+TODO: eliminate this special case
+TODO: each reference lists slightly different timing values, ugh
+TODO: is the penalty really always added? the original 6502 was much better
+TODO: more efficient way to handle negative branch that wraps PC around
+TODO: everyone lists different behaviors for the status flags, ugh
+TODO: remove, as only to satisfy debug check in loop
+TODO: implement
+TODO: implement
+TODO: reads from $0800-$1400 in I/O page return 0 and don't access I/O
+TODO: remove?
+TODO: keep in memory for direct access?
+TODO: eliminate this special case
+TODO: more efficient way to handle negative branch that wraps PC around
+TODO: delayed effect
+TODO is this the same as data in all cases?
+TODO: more efficient way of avoid negative address
+TODO: avoid using this as argument to READ() since it is evaluated twice
+TODO: better to use empty Blip_Buffer so caller never has to check for NULL?
+TODO: remove?
+TODO: remove
+TODO: eliminate this special case
+TODO: more efficient way to handle negative branch that wraps PC around
+TODO: implement
+TODO: incorrectly sets B flag for IRQ
+TODO: clean up
+TODO: clean up
+TODO: clean up
+TODO: if no playlist, treat as if there is a playlist that is just 1,2,3,4,5... ?
+TODO: extremely hacky!
+TODO: this hacky recursion-avoidance could have subtle problems
+TODO: doesn't maintain high pass flip-flop (very minor issue)
+TODO: are polynomials reset in this case?
+TODO: more efficient way to handle negative branch that wraps PC around
+TODO: remove, as only to satisfy debug check in loop
+TODO: incorrectly sets B flag for IRQ
+TODO: verify that this really preserves it
+TODO: document
+TODO: ROM can still get overwritten when DSP writes to echo buffer
+TODO: if PC is at end of memory, this will get wrong operand (very obscure)
+TODO: add to blargg_endian.h
+TODO: support Spc_Filter's bass
+TODO: shouldn't skip be adjusted for the 64 samples read afterwards?
+TODO: convert to utf-8
+TODO: remove? calculates vgm_rate more accurately (above differs at most by one Hz only)
+TODO: move into Music_Emu and rename to something like supports_custom_buffer()
+TODO: be sure there are enough bytes left in stream for particular command
+TODO: These kind of playback pipelines/graphs are repeated within other parts of the codebase that work
+TODO: also implement loop_type_backward support
+TODO: not sample exact? What about in the middle of us writing out the sample?
+TODO: sample panning? crossfade different layers?
+TODO: implement this
+TODO: implement this
+TODO: ignoring decay2 for now
+todo reduce to use only 5 bits
+todo XXXKF lacks the "new" id-label-name triple
+TODO)
+todo
+TODO: add replacement for osc_net_dns_exception
+todo it would make sense to support all notes off controller too
+TODO: add replacements for ptmutex,...
+FIXME: Pango layout should be used here
+TODO:
+TODO: write an SSE-enabled version */
+todo: not sure if this double version is correct, actually ... */
+TODO: try all-pass interpolation */
+TODO: Plugins themselves should use __attribute__((visibility("default"))) to export "ladspa_descriptor"
+TODO: Adjust for s_envInc
+TODO: Add VCO shape parameters (p0, p1) that changes the shape of
+TODO C++23: [[assume(occupied >= 0)]]
+TODO: implement accent notes
+TODO: once lv2 options are implemented,
+TODO: what is that?
+TODO: once lv2 options are implemented,
+toDouble(it.attribute("volume", "100"))/100.0;
+toDouble(it.attribute("volume", "100")) / 100.0;
+FIXME better variable names and comments
+TODO interpret steps="12" muted="0" type="1" name="Piano1"  len="2592"
+TODO interpret pan="0" mixch="0" pitchrange="1"
+toDouble(note.attribute("vol", "100")) * (127.0 / 200.0)), 127);
+TODO: The beat length actually varies per note, however the method that
+TODO make a union to save up space
+todo Maybe we should only set alg_error_syntax when there is a
+TODO: adjust these to Time.Sig changes
+TODO: This is really the same as update_nop1(), so they should be combined
+TODO: At this point, we really want to clear the trigger...
+TODO: How do we figure out whether we need it or not???
+TODO: Check to see whether we should only be loading this for one or both operators
+TODO: Work out the proper formula
+TODO: returning "false" once should suffice, but it doesn't (at least with adplay-unix&SDL)
+TODO:
+TODO: GZip decompression
+TODO:
+TODO: flipping this might cause clipping
+TODO: Fix possible collision
+TODO C23: constexpr auto
+TODO C23: constexpr auto
+FIXME: there's no good way to tell if we're loading a preset or an empty instrument
+TODO: These kind of playback pipelines/graphs are repeated within other parts of the codebase that work with
+TODO" );
+TODO write a test to verify that 0x00 really changes the period
+FIXME: Temporarily used for MOS 8580 emulation.
+FIXME: Not yet using op-amp model.
+FIXME: Not yet using op-amp model.
+FIXME: Temporary code for MOS 8580, should use code above.
+FIXME: Subthreshold as function of Vgs, Vgd.
+FIXME: Determine whether this check is necessary.
+FIXME: Subthreshold as function of Vgs, Vgd.
+FIXME: Determine whether this check is necessary.
+FIXME: should be private?
+FIXME: Write test program to check the effect of 1 bits and whether
+TODO CMake 3.12: Use target_link_libraries() to propagate usage requirements directly to sid plugin
+TODO:  Make m_delayBuffer customizable?
+TODO: m_vibratoModel
+TODO:
+TODO: clean rewrite using layouts and all that...
+TODO CMake 3.19: Now that CONFIG generator expressions support testing for
+TODO: handle more special cases
+TODO:
+TODO
+TODO
+TODO
+TODO: display graphically in case of failure
+TODO: eval m_type
+TODO Talk about resonance
+TODO show waveforms, talk about distortions somewhere, etc
+TODO: add graphs to explain prp.rate and prp. depth
+todo di compilazione,
+TODO Talk about resonance
+TODO: add graphs to explain prp.rate and prp. depth
+TODO: Describe these 3 types (their differences).
+TODO: Difference between Volume and D/W?
+TODO: Add LFO pointing to delay?
+TODO: Barber is deactivated, since PLFOtype is only 0 or 1?
+TODO: I don't
+TODO: is this true?).
+TODO add a lengthy section on the formant filter setup
+TODO figure out the acceptable lower bound and codify it
+todo Rework, as optimization can be used when the new complex type is
+todo see if this should inherit LFO*/
+TODO think about making panning an external feature
+todo: implement the high part from lohidamp
+TODO the size of the unison buffer may be too small, though this has
+FIXME: Zyn should automatically handle creation of parent directory
+todo see if this object should have knowledge about the file
+todo upgrade from stdio to iostream*/
+todo see if this fits better in the constructor*/
+todo figure out what type is exactly meaning*/
+toDouble(const QString& str, bool* ok = nullptr)
+toDouble(str, &isOkay);
+toDouble(str, &isOkay);
+toDouble(str, ok);
+TODO review the respective code from yoshimi for this
+TODO make private*/
+todo see if this can be made to be dynamic*/
+todo synchronize this with a mutex*/
+TODO: do the right way by using Pinvertupdowncenter
+todo better description*/
+todo better description*/
+todo make this function send out a good error message if something goes
+TODO move recorder inside nio system
+todo see if the right pid is being sent
+todo see if this is having desired effect, if not then look at
+todo make this function send out a good error message if something goes
+todo Fix this reverse boolean logic.
+todo keep these numbers up to date*/
+todo TODO fix repeated allocation*/
+TODO: handle MSB/LSB controllers and RPNs and NRPNs */
+todo see if this can be a bool*/
+TODO
+todo remove this declaration if it is commented out*/
+TODO*/
+todo see if an enum would be better here*/
+TODO fix this spelling error [noisey commit]
+todo Test Saving/loading from file*/
+TODO finish
+TODO finish
+TODO test loading from scl and kbm files*/
+TODO]
+TODO]
+TODO see if there is a cleaner way of doing this without voiding
+TODO get this menu entry inserted at the right point
+TODO #todo put in a better location
+todo check this process for a small memory leak*/
+TODO: move to MixHelpers
+TODO: adjust pcm gain each platform here
+TODO: adjust pcm gain each platform here
+TODO: replace semaphore to mutex
+TODO: replace semaphore to mutex
+todo, use outsize and not assume the fixed frame size?
+FIXME: We need these coming from build system
+TODO : done like this just to avoid crash when input only or output only...
+FIXME macOS reports wait failures when closing down, due to aborted semaphore, ignore it
+TODO check concurrency with SetSyncCallback
+FIXME: delete the descriptor */
+FIXME? this code does nothing, but jack1 has it like this too..
+TODO: make this work with multiple clients per app
+TODO
+TODO this should be done once for all clients in the process, when a shared notification channel
+TODO
+TODO
+TODO : if failure, thread exist... need to restart ?
+TODO : we need here to get the actual timebase master to eventually release it from its duty (see JackNetDriver)
+TODO, we need to :
+TODO : get the actual timebase master
+TODO: get a value from the server
+TODO : since midi buffers now uses up to BUFFER_SIZE_MAX frames,
+TODO : check if any timebase callback has been called (and if it's conditional or not) and set correct value...
+TODO
+TODO: some kind of signal should be used instead */
+TODO: move that in reworked JackServerGlobals::Init()
+TODO: move that in reworked JackServerGlobals::Destroy()
+TODO: We are still dropping 2 packets.
+TODO: this is a hack. But i don't want to change the packet header.
+TODO: this is a hack. But i don't want to change the packet header, either
+TODO: fix wrapping case... need to pass
+TODO: kill API not available !!");
+FIXME: these need to be retrieved from common headers */
+TODO : does not compile yet on OSX
+todo;
+todo;
+TODO: take into account possible warping
+todo = event.size;
+todo>0; ++i) {
+todo < vec[i].len ? todo : vec[i].len;
+todo -= done;
+todo = 0;
+todo += port->next_event.size;
+todo) {
+todo = %d at %ld", (int)port->todo, (long)proc->cur_time);
+todo && port->next_event.time && port->next_event.time < proc->next_time) {
+todo && port->base.is_ready) {
+todo;
+todo -= res;
+todo) {
+FIXME: assert (frame_offset < info->nframes*2);
+TODO: deal with big sysex'es (they are silently dropped for now)
+FIXME: return -1; */
+FIXME: return -1; */
+todo hardware monitoring
+TODO : better error handling
+TODO : better error handling
+TODO: check how to setup this on ASIO
+TODO: check how to setup this on ASIO
+TODO: check how to setup this on ASIO
+TODO: check how to setup this on ASIO
+TODO : solve WIN32 thread Kill issue
+TODO : use a time out for notifications
+TODO : solve WIN32 thread Kill issue
+TODO KF6: discuss enabling AUTOUIC and note porting requirements. autouic
+FIXME: Apple heavily modifies GCC, so checking the
+FIXME: this is included in _GNU_SOURCE in glibc; do other libc
+FIXME: Is this actually necessary to have here?
+TODO: Deal with QT_NO_EXCEPTIONS for non-gnu compilers?
+FIXME: are exceptions disabled by default for Intel?
+FIXME: someone needs to have a closer look at the Intel compiler options
+FIXME: do we really want this?
+FIXME: why are these needed?  The commit log is unhelpful
+FIXME: do our export macros not deal with this properly?
+TODO: find a nice way to set an option default
+TODO MOVE TO KXMLGUI
+TODO extra args?
+TODO: properly find each tag file
+TODO: complete list of Qt modules
+TODO: GCC will not link pthread library if enabled ASan
+TODO: the generated code ideally would emit a warning if some consumer used a value
+TODO: MSVC seems to have issues with __declspec(deprecated) being used as enumerator attribute
+TODO: improve API dox, allow control over module name if target name != output name
+TODO: wariant with DEPRECATED_BASE_VERSION
+TODO: test DEPRECATED_WARNINGS_SINCE
+TODO
+TODO: Port to Qt5, if needed
+TODO
+TODO: move a lot of stuff to src directory
+TODO: tolower)
+TODO: make this colored like in zyn
+TODO: ??
+TODO: specialization for only one reader
+TODO: std::vector?
+TODO: auto mlock for all allocating functions?
+TODO: should new not throw this?
+TODO: make constexpr if size is
+TODO: might be (size >> 1 + 1), not sure
+TODO: redundant to ref->buf?
+TODO: inefficient xor
+TODO: are template args required here?
+TODO: only include header with ringbuffer_*_base?
+TODO: relaxed?
+TODO: relaxed?
+TODO: consume?
+TODO: relaxed?
+TODO: consume?
+TODO: inefficient xor:
+TODO: comfortable function for that
+TODO - this is the C++11 way for attributes, should work
+TODO: use iterator
+TODO: into common files
+TODO
+TODO*/
+FIXME: Can hang sometimes (due to too many messages?)
+TODO: Once backend can be changed without restarting LMMS, add a button to start/stop
+TODO: save state if supported by plugin
+TODO: load state if supported by plugin
+TODO: might be better in the LMMS core
+TODO: manage a global list of blocked plugins outside of the code
+TODO: write midi data to jack port
+TODO check why we need this signal, is there a better solution?
+TODO
+TODO: distict between temporary removal (e.g. LADSPA controls
+TODO C++26: Use std::sub_sat(size, 1)
+TODO:
+TODO! common cleaner func
+toDouble();
+TODO: careful: we must prevent saved scales
+TODO: careful: we must prevent saved scales
+TODO: careful: we must prevent saved scales
+TODO: careful: we must prevent saved scales
+TODO: If C++11 is allowed, should change the type of
+TODO: In the future, more per-note parameters which can be automated are planned. Perhaps velocity, panning, and/or some other plugin-specific parameter.
+TODO should we assume that NoteVector is always sorted correctly,
+ToDo( 0 ),
+TODO: handle the range check by Microtuner, and if the key becomes "not mapped", save the current frequency
+todo = framesThisPeriod;
+ToDo to bigger value than m_releaseFramesDone
+ToDo = m_releaseFramesDone + 2 * Engine::audioEngine()->framesPerPeriod();
+todo -= framesBeforeReleaseThisPeriod;
+todo && m_releaseFramesDone < m_releaseFramesToDo )
+ToDo - m_releaseFramesDone >= todo )
+todo;
+ToDo;
+ToDo() == 0 )
+ToDo - m_releaseFramesDone;
+ToDo()-m_totalFramesPlayed;
+ToDo = std::max<f_cnt_t>(0, actualReleaseFramesToDo());
+ToDo() const
+TODO: Mingw compilers currently do not support std::thread. There are some 3rd-party workarounds available,
+todo fill this out
+todo write isWhite inline function and replace throughout
+TODO: These kind of playback pipelines/graphs are repeated within other parts of the codebase that work with
+TODO: start- and end-frame
+TODO: Ideally, this code should be iterating over the major formats, but some important extensions such as
+toDouble();
+TODO
+TODO: Implement
+todo If we stepped through this list last to first, and the list was in ascending order by Clip time, once we hit
+TODO: Currently when rescaling the timeMap values to fit the new range of values (newMin and newMax)
+TODO comment: For now I'm discarding the discrete jumps during the rescaling
+TODO: Clip::~Clip should not be responsible for removing the Clip from the Track.
+TODO journal whole Song or group of clips instead of one journal entry for each track
+TODO -- thumbnail for all selected
+TODO: Fix m_clip->setJournalling() consistency
+TODO if this option is ever added to the GUI, rename it to legacysepattern
+TODO Warning! This might cause problems if ClipView::paintTextLabel changes
+todo move this horizontal line drawing code into the same loop as the value ticks?
+TODO: Get this out of paint event
+TODO: Move this method up so it's closer to the other mouse events
+TODO: Avoid repeated code from cloneTrack and clearTrack in TrackOperationsWidget somehow
+TODO: Use style sheet
+TODO
+todo display velocity for MIDI-based instruments
+TODO */
+TODO convert this into a proper separate action so that it doesn't require
+TODO: Get this out of paint event
+TODO Could also be rendered in system font size...
+TODO Move to helper? Does not seem to be provided by Qt.
+TODO As of writing SlicerT is the only resizable instrument. Is this code specific to SlicerT?
+TODO Expand extraSpace in terms of specific widget sizes or replace with QLayout::setSizeConstraint.
+TODO This is only needed if the sub window is implemented with LMMS' own SubWindow class.
+todo fill this out
+todo write isWhite inline function and replace throughout
+TODO: check the scan codes for ',' = c, 'L' = c#, '.' = d, ':' = d#,
+TODO: Simplify by moving remaining platforms into else block or split into dedicated headers
+TODO: not actually used by anything?
+TODO: Replace the final subtract with initialising x to width / 2.
+TODO, handle by making this a model for the Dialog "view"
+toDouble();
+FIXME: This is identical to SampleTrackView::createMixerMenu
+FIXME: This is identical to InstrumentTrackView::createMixerMenu
+TODO -- Need to draw the hovericon either way, or ghost the Clips
+TODO: ^^ Maybe use a predefined icon instead of the button they happened to select
+TODO: size, background? */
+TODO: call setWaveToUser
+TODO!!
+TODO Make the threshold configurable in the settings?
+TODO[pg]: Display a dialog with list of controllers currently in the song
+TODO: Eventually let the user pick from available controller types
+TODO is this even needed?
+TODO: don't insert instead of removing, order changed
+TODO: Restrict to visible selection
+TODO: We should do this work outside the event thread
+TODO: this can be removed once we do this outside the event thread
+TODO
+TODO: MIDI clip: 1.08
+TODO: MIDI clip: 1.05
+TODO: MIDI clip: 1.03
+TODO: Remove??
+TODO: check if the plugin has the UI extension
+TODO: hide UI if required
+TODO: Close tools
+TODO: somehow make this work on any setWidget
+TODO: Only use one of these
+TODO: Only use one of these
+TODO: get current visibility for these and indicate in menu?
+TODO: Handle error
+toDouble()); break;	// sixth non-comment line = base freq
+TODO It seems that this is not really used/needed?
+TODO: Handle with an upgrade method
+TODO CMake 3.20: Use cmake_path
+TODO CMake 3.12: Propagate usage requirements by linking to lmmsobjs
+TODO: Is Linux VST support on OpenBSD possible?
+TODO CMake 3.19: Now that CONFIG generator expressions support testing for
+todo CMake 3.13: use add_compile_options/add_link_options instead

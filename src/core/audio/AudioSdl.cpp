@@ -48,7 +48,7 @@ AudioSdl::AudioSdl(bool& _success_ful, AudioEngine* _audioEngine)
 
 	if( SDL_Init( SDL_INIT_AUDIO | SDL_INIT_NOPARACHUTE ) < 0 )
 	{
-		qCritical( "Couldn't initialize SDL: %s\n", SDL_GetError() );
+		std::fprintf(stderr, "Couldn't initialize SDL: %s\n", SDL_GetError());
 		return;
 	}
 
@@ -79,7 +79,7 @@ AudioSdl::AudioSdl(bool& _success_ful, AudioEngine* _audioEngine)
 	}
 
 	if (m_outputDevice == 0) {
-		qCritical( "Couldn't open SDL-audio: %s\n", SDL_GetError() );
+		std::fprintf(stderr, "Couldn't open SDL-audio: %s\n", SDL_GetError());
 		return;
 	}
 
@@ -108,7 +108,7 @@ AudioSdl::AudioSdl(bool& _success_ful, AudioEngine* _audioEngine)
 		m_supportsCapture = true;
 	} else {
 		m_supportsCapture = false;
-		qWarning ( "Couldn't open SDL capture device: %s\n", SDL_GetError ());
+		std::fprintf(stderr, "Couldn't open SDL capture device: %s\n", SDL_GetError());
 	}
 }
 

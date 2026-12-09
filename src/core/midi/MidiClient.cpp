@@ -52,8 +52,21 @@ void MidiClient::noteOffAll()
 
 
 
+void MidiClient::flushMidiQueue()
+{
+	// Clear any pending timestamped MIDI events to prevent hung notes
+	// during sudden playback stops or device reconfiguration
+	while (!m_timestampedEvents.empty())
+	{
+		m_timestampedEvents.pop();
+	}
+}
+
+
+
 MidiClient::~MidiClient()
 {
+	flushMidiQueue();
 	noteOffAll();
 	for (MidiPort* port : m_midiPorts)
 	{
@@ -267,9 +280,17 @@ void MidiClientRaw::processParsedEvent()
 
 
 
-void MidiClientRaw::processOutEvent(const MidiEvent& event, const TimePos&, const MidiPort* port)
+void MidiClientRaw::processOutEvent(const MidiEvent& event, const TimePos& time, const MidiPort* port)
 {
-	// TODO: also evaluate _time and queue event if necessary
+	// Evaluate timestamp for sample-accurate MIDI output
+	// Queue events with their timestamps to prevent timing jitter
+	if (time.isValid())
+	{
+		m_timestampedEvents.push({event, time, port});
+		return;
+	}
+
+	// Immediate event (no timestamp) - send directly
 	switch (event.type())
 	{
 		case MidiNoteOn:

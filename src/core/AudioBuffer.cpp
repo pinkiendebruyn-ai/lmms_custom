@@ -62,7 +62,6 @@ AudioBuffer::AudioBuffer(f_cnt_t frames, ch_cnt_t channels,
 	std::pmr::memory_resource* bufferResource)
 	: m_sourceBuffer{bufferResource}
 	, m_accessBuffer{bufferResource}
-	, m_interleavedBuffer{bufferResource}
 	, m_frames{frames}
 	, m_silenceTrackingEnabled{ConfigManager::inst()->value("ui", "disableautoquit", "1").toInt() == 0}
 {
@@ -80,6 +79,8 @@ AudioBuffer::AudioBuffer(f_cnt_t frames, ch_cnt_t channels,
 
 void AudioBuffer::allocateInterleavedBuffer()
 {
+	// DEPRECATED: Core DSP path is planar-only.
+	// This method exists only for backward compatibility with effect APIs.
 	m_interleavedBuffer.resize(2 * m_frames);
 }
 
@@ -88,6 +89,8 @@ auto AudioBuffer::allocationSize(f_cnt_t frames, ch_cnt_t channels, bool withInt
 	auto bytes = frames * channels * sizeof(float) // for m_sourceBuffer
 		+ channels * sizeof(float*); // for m_accessBuffer
 
+	// DEPRECATED: Interleaved buffer is legacy. Core DSP path is planar-only.
+	// New code should pass false for withInterleavedBuffer.
 	if (withInterleavedBuffer)
 	{
 		bytes += frames * 2 * sizeof(float); // for m_interleavedBuffer
@@ -131,7 +134,10 @@ auto AudioBuffer::addGroup(ch_cnt_t channels) -> ChannelGroup*
 		// since it only has a fixed amount of space
 		m_accessBuffer.clear();
 		m_sourceBuffer.clear();
-		m_interleavedBuffer.clear();
+		if (usesInterleavedBuffer)
+		{
+			m_interleavedBuffer.clear();
+		}
 	}
 
 	// Next, resize the buffers. The order here is important so no padding bytes
@@ -223,7 +229,8 @@ auto AudioBuffer::sanitize(const ChannelFlags& channels, ch_cnt_t upperBound) ->
 
 	if (changesMade && hasInterleavedBuffer() && (channels[0] || channels[1]))
 	{
-		// Keep the temporary interleaved buffer in sync
+		// DEPRECATED: Keep legacy interleaved buffer in sync for effect APIs.
+		// Core DSP path is planar-only.
 		toInterleaved(groupBuffers(0), interleavedBuffer());
 	}
 
@@ -246,7 +253,8 @@ auto AudioBuffer::sanitizeAll() -> bool
 
 	if (changesMade && hasInterleavedBuffer())
 	{
-		// Keep the temporary interleaved buffer in sync
+		// DEPRECATED: Keep legacy interleaved buffer in sync for effect APIs.
+		// Core DSP path is planar-only.
 		toInterleaved(groupBuffers(0), interleavedBuffer());
 	}
 
@@ -333,7 +341,8 @@ void AudioBuffer::silenceChannels(const ChannelFlags& channels, ch_cnt_t upperBo
 
 	if (hasInterleavedBuffer() && (needSilenced[0] || needSilenced[1]))
 	{
-		// Keep the temporary interleaved buffer in sync
+		// DEPRECATED: Keep legacy interleaved buffer in sync for effect APIs.
+		// Core DSP path is planar-only.
 		toInterleaved(groupBuffers(0), interleavedBuffer());
 	}
 
@@ -343,7 +352,11 @@ void AudioBuffer::silenceChannels(const ChannelFlags& channels, ch_cnt_t upperBo
 void AudioBuffer::silenceAllChannels()
 {
 	std::ranges::fill(m_sourceBuffer, 0);
-	std::ranges::fill(m_interleavedBuffer, 0);
+	if (hasInterleavedBuffer())
+	{
+		// DEPRECATED: Keep legacy interleaved buffer in sync for effect APIs.
+		std::ranges::fill(m_interleavedBuffer, 0);
+	}
 
 	m_silenceFlags.set();
 }
