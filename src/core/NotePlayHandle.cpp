@@ -590,7 +590,7 @@ void NotePlayHandle::resize( const bpm_t _new_tempo )
 
 
 NotePlayHandle ** NotePlayHandleManager::s_available;
-QReadWriteLock NotePlayHandleManager::s_mutex;
+std::mutex NotePlayHandleManager::s_mutex;
 std::atomic_int NotePlayHandleManager::s_availableIndex;
 int NotePlayHandleManager::s_size;
 
@@ -622,14 +622,13 @@ NotePlayHandle * NotePlayHandleManager::acquire( InstrumentTrack* instrumentTrac
 	if (idx < 0)
 	{
 		s_availableIndex.fetch_add(1);
-		s_mutex.lock();
+		std::lock_guard<std::mutex> lock(s_mutex);
 		idx = s_availableIndex.fetch_sub(1);
 		if (idx < 0)
 		{
 			extend(NPH_CACHE_INCREMENT);
 			idx = s_availableIndex.fetch_sub(1);
 		}
-		s_mutex.unlock();
 	}
 
 	NotePlayHandle * nph = s_available[idx];
