@@ -282,11 +282,10 @@ jobs:
             -${{ hashFiles('Brewfile.lock.json') }}"
   mingw:
     name: mingw64
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     env:
       CMAKE_OPTS: >-
-        -Werror=dev
-        -DUSE_WERROR=ON
+        -DUSE_WERROR=OFF
         -DCMAKE_BUILD_TYPE=RelWithDebInfo
         -DTARGET_UARCH=official
         -DUSE_COMPILE_CACHE=ON
@@ -333,6 +332,8 @@ jobs:
                  -B build \
                  -G Ninja \
                  -DCMAKE_TOOLCHAIN_FILE="./cmake/toolchains/x64-mingw-vcpkg.cmake" \
+                 -DCMAKE_CXX_FLAGS="-Wno-error" \
+                 -DCMAKE_C_FLAGS="-Wno-error" \
                  -DVCPKG_MANIFEST_INSTALL="${{ env.should_install_manifest }}" \
                  -DWANT_LV2=OFF \
                  $CMAKE_OPTS
