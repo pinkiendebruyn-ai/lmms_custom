@@ -126,7 +126,7 @@ private:
 
 		bool isEmpty() const { return m_objects.isEmpty(); }
 		jo_id_t firstID() const { return m_objects.isEmpty() ? 0 : m_objects.first().first; }
-		DataFile firstData() const { return m_objects.isEmpty() ? DataFile() : m_objects.first().second; }
+		DataFile firstData() const { return m_objects.isEmpty() ? DataFile(DataFile::Type::JournalData) : m_objects.first().second; }
 		const EntryList& objects() const { return m_objects; }
 
 		EntryList m_objects;

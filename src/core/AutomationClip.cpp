@@ -1005,25 +1005,21 @@ void AutomationClip::resolveAllIDs()
 						}
 						else
 						{
-							// Use high-precision double to avoid stepping artifacts
-							// near automated parameter transition limits
-							double const inVal = INVAL(nit);
-							double const outVal = OUTVAL(pit);
-							double const tolerance = 1e-6;
-							if (std::fabs(inVal - outVal) > tolerance)
+							// FIXME: Remove this block once the automation system gets fixed
+							// This is a temporary fix for https://github.com/LMMS/lmms/issues/3781
+							o = Engine::projectJournal()->journallingObject(ProjectJournal::idFromSave(id));
+							if( o && dynamic_cast<AutomatableModel *>( o ) )
 							{
-								o = Engine::projectJournal()->journallingObject(id);
+								a->addObject( dynamic_cast<AutomatableModel *>( o ), false );
+							}
+							else
+							{
+								// FIXME: Remove this block once the automation system gets fixed
+								// This is a temporary fix for https://github.com/LMMS/lmms/issues/4781
+								o = Engine::projectJournal()->journallingObject(ProjectJournal::idToSave(id));
 								if( o && dynamic_cast<AutomatableModel *>( o ) )
 								{
 									a->addObject( dynamic_cast<AutomatableModel *>( o ), false );
-								}
-								else
-								{
-									o = Engine::projectJournal()->journallingObject(ProjectJournal::idFromSave(id));
-									if( o && dynamic_cast<AutomatableModel *>( o ) )
-									{
-										a->addObject( dynamic_cast<AutomatableModel *>( o ), false );
-									}
 								}
 							}
 						}
