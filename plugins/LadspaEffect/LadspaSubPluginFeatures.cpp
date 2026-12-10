@@ -51,6 +51,7 @@ QString LadspaSubPluginFeatures::displayName(const Plugin::Descriptor::SubPlugin
 {
 	const ladspa_key_t & lkey = subPluginKeyToLadspaKey(&k);
 	Ladspa2LMMS * lm = Engine::getLADSPAManager();
+	if (!lm) { return QString(); }
 	return lm->getName(lkey);
 }
 
@@ -62,6 +63,7 @@ void LadspaSubPluginFeatures::fillDescriptionWidget( QWidget * _parent,
 {
 	const ladspa_key_t & lkey = subPluginKeyToLadspaKey( _key );
 	Ladspa2LMMS * lm = Engine::getLADSPAManager();
+	if (!lm) { return; }
 	const auto ldesc = lm->getDescription(lkey);
 
 	// HACK: Markup inside translation strings due to RTL not being handled correctly.
@@ -108,6 +110,7 @@ void LadspaSubPluginFeatures::listSubPluginKeys(
 						const Plugin::Descriptor * _desc, KeyList & _kl ) const
 {
 	Ladspa2LMMS * lm = Engine::getLADSPAManager();
+	if (!lm) { return; }
 
 	l_sortable_plugin_t plugins;
 	switch( m_type )

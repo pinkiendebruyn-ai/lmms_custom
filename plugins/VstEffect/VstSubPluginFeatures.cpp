@@ -77,7 +77,7 @@ void VstSubPluginFeatures::addPluginsFromDir( QStringList* filenames, QString pa
 						   QDir::Dirs, QDir::Name );
 	for( int i = 0; i < dirs.size(); i++ )
 	{
-		if( dirs.at( i )[0] != '.' )
+		if( !dirs.at( i ).isEmpty() && dirs.at( i )[0] != '.' )
 		{
 			addPluginsFromDir( filenames, path+QDir::separator() + dirs.at( i ) );
 		}

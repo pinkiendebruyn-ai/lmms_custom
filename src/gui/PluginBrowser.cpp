@@ -25,6 +25,7 @@
 #include "PluginBrowser.h"
 
 #include <QHeaderView>
+#include <cstdio>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -141,6 +142,7 @@ void PluginBrowser::onFilterChanged( const QString & filter )
 
 void PluginBrowser::addPlugins()
 {
+	std::fprintf(stderr, "PluginBrowser::addPlugins start\n"); std::fflush(stderr);
 	// Add a root node to the plugin tree with the specified `label` and return it
 	const auto addRoot = [this](auto label)
 	{
@@ -166,7 +168,9 @@ void PluginBrowser::addPlugins()
 	std::sort(descs.begin(), descs.end(),
 		[](auto d1, auto d2)
 		{
-			return qstricmp(d1->displayName, d2->displayName) < 0;
+			const char* n1 = (d1 && d1->displayName) ? d1->displayName : "";
+	const char* n2 = (d2 && d2->displayName) ? d2->displayName : "";
+	return qstricmp(n1, n2) < 0;
 		}
 	);
 
@@ -177,11 +181,12 @@ void PluginBrowser::addPlugins()
 	// Add all of the descriptors to the tree
 	for (const auto desc : descs)
 	{
+		if (!desc) { continue; }
 		if (desc->subPluginFeatures)
 		{
 			// Fetch and sort all subplugins for this plugin descriptor
 			auto subPluginKeys = Plugin::Descriptor::SubPluginFeatures::KeyList{};
-			desc->subPluginFeatures->listSubPluginKeys(desc, subPluginKeys);
+			if (desc->subPluginFeatures) { desc->subPluginFeatures->listSubPluginKeys(desc, subPluginKeys); }
 			std::sort(subPluginKeys.begin(), subPluginKeys.end(),
 				[](const auto& l, const auto& r)
 				{
@@ -190,7 +195,7 @@ void PluginBrowser::addPlugins()
 			);
 
 			// Create a root node for this plugin and add the subplugins under it
-			const auto root = addRoot(desc->displayName);
+			const auto root = addRoot(desc->displayName ? desc->displayName : "Unknown");
 			for (const auto& key : subPluginKeys) { addPlugin(key, root); }
 		}
 		else
@@ -207,15 +212,22 @@ PluginDescWidget::PluginDescWidget(const PluginKey &_pk,
 							QWidget * _parent ) :
 	QWidget( _parent ),
 	m_pluginKey( _pk ),
-	m_logo( _pk.logo()->pixmap() ),
+	m_logo( (_pk.logo() != nullptr) ? _pk.logo()->pixmap() : QPixmap() ),
 	m_mouseOver( false )
 {
 	setFixedHeight( DEFAULT_HEIGHT );
 	setMouseTracking( true );
 	setCursor( Qt::PointingHandCursor );
-	setToolTip(_pk.desc->subPluginFeatures
-		? _pk.description()
-		: tr(_pk.desc->description));
+	if (_pk.desc != nullptr)
+	{
+		setToolTip(_pk.desc->subPluginFeatures
+			? _pk.description()
+			: tr(_pk.desc->description ? _pk.desc->description : ""));
+	}
+	else
+	{
+		setToolTip(QString());
+	}
 }
 
 
