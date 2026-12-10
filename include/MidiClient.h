@@ -111,7 +111,7 @@ public:
 	static MidiClient * openMidiClient();
 
 	void noteOffAll();
-	void flushMidiQueue();
+	virtual void flushMidiQueue();
 
 protected:
 	std::vector<MidiPort *> m_midiPorts;
@@ -149,6 +149,14 @@ private:
 	// this does MIDI-event-process
 	void processParsedEvent();
 	void processOutEvent( const MidiEvent& event, const TimePos& time, const MidiPort* port ) override;
+
+	void flushMidiQueue() override
+	{
+		while (!m_timestampedEvents.empty())
+		{
+			m_timestampedEvents.pop();
+		}
+	}
 
 	// small helper function returning length of a certain event - this
 	// is necessary for parsing raw-MIDI-data

@@ -54,12 +54,7 @@ void MidiClient::noteOffAll()
 
 void MidiClient::flushMidiQueue()
 {
-	// Clear any pending timestamped MIDI events to prevent hung notes
-	// during sudden playback stops or device reconfiguration
-	while (!m_timestampedEvents.empty())
-	{
-		m_timestampedEvents.pop();
-	}
+	// Base class has no timestamped event queue; MidiClientRaw overrides this.
 }
 
 
@@ -284,7 +279,7 @@ void MidiClientRaw::processOutEvent(const MidiEvent& event, const TimePos& time,
 {
 	// Evaluate timestamp for sample-accurate MIDI output
 	// Queue events with their timestamps to prevent timing jitter
-	if (time.isValid())
+	if (time.getTicks() >= 0)
 	{
 		m_timestampedEvents.push({event, time, port});
 		return;
