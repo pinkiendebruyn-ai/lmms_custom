@@ -23,6 +23,7 @@
  */
 
 #include "PluginFactory.h"
+#include <cstdio>
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -166,6 +167,7 @@ void PluginFactory::discoverPlugins()
 
 	for (const QFileInfo& file : files)
 	{
+		std::fprintf(stderr, "PluginFactory: loading %s\n", file.absoluteFilePath().toUtf8().constData()); std::fflush(stderr);
 		auto library = std::make_shared<QLibrary>(file.absoluteFilePath());
 		if (! library->load()) {
 			m_errors[file.baseName()] = library->errorString();
@@ -227,7 +229,8 @@ void PluginFactory::discoverPlugins()
 			{
 				Plugin::Descriptor::SubPluginFeatures::KeyList
 					subPluginKeys;
-				info.descriptor->subPluginFeatures->listSubPluginKeys(
+				std::fprintf(stderr, "PluginFactory: subplugins %s\n", file.baseName().toUtf8().constData()); std::fflush(stderr);
+			info.descriptor->subPluginFeatures->listSubPluginKeys(
 					info.descriptor,
 					subPluginKeys);
 				for(const Plugin::Descriptor::SubPluginFeatures::Key& key
@@ -237,7 +240,7 @@ void PluginFactory::discoverPlugins()
 				}
 			}
 
-			descriptors.insert(info.descriptor->type, info.descriptor);
+			if (info.descriptor) { descriptors.insert(info.descriptor->type, info.descriptor); }
 		}
 	}
 

@@ -166,7 +166,9 @@ void PluginBrowser::addPlugins()
 	// Fetch and sort all instrument plugin descriptors
 	auto pf = getPluginFactory();
 	if (!pf) { std::fprintf(stderr, "PluginBrowser: no PluginFactory\n"); std::fflush(stderr); return; }
+	std::fprintf(stderr, "PluginBrowser: fetching descriptors\n"); std::fflush(stderr);
 	auto descs = pf->descriptors(Plugin::Type::Instrument);
+	std::fprintf(stderr, "PluginBrowser: got %d descriptors\n", (int)descs.size()); std::fflush(stderr);
 	std::sort(descs.begin(), descs.end(),
 		[](auto d1, auto d2)
 		{
