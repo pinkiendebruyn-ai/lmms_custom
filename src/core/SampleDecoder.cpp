@@ -25,6 +25,7 @@
 #include <string>
 
 #include "SampleDecoder.h"
+#include "IoHelper.h"
 
 #include <sndfile.h>
 
@@ -70,7 +71,7 @@ auto decodeSampleSF(const std::string& audioFile) -> std::optional<SampleDecoder
 	auto sfInfo = SF_INFO{};
 
 #if defined(_WIN32) || defined(_WIN64)
-	int fd = _wopen(audioFile.c_str(), _O_RDONLY | _O_BINARY);
+	int fd = _wopen(lmms::toWString(audioFile).get(), _O_RDONLY | _O_BINARY);
 #else
 	int fd = open(audioFile.c_str(), O_RDONLY);
 #endif
