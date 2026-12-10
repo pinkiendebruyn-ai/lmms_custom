@@ -290,12 +290,15 @@ void FileBrowser::reloadTree()
 	case Type::Favorites:
 		for (auto& path : paths)
 		{
+			if (path.isEmpty()) { continue; }
 			while (path.endsWith('/') || path.endsWith('\\') || path.endsWith("."))
 			{
 				path.chop(1);
 			}
+			if (path.isEmpty()) { continue; }
 
 			auto info = QFileInfo{PathUtil::toAbsolute(path)};
+			if (!info.exists()) { continue; }
 
 			if (info.isDir())
 			{
@@ -313,6 +316,7 @@ void FileBrowser::reloadTree()
 	case Type::Normal:
 		for (const auto& path : paths)
 		{
+			if (path.isEmpty()) { continue; }
 			addItems(path);
 		}
 		break;
@@ -370,6 +374,7 @@ void FileBrowser::addItems(const QString & path )
 {
 	if( m_dirsAsItems )
 	{
+		if (path.isEmpty() || !QDir(path).isReadable()) { return; }
 		m_fileBrowserTreeWidget->addTopLevelItem( new Directory( path, QString(), m_filter ) );
 		return;
 	}

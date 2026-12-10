@@ -262,6 +262,7 @@ void PluginFactory::discoverPlugins()
 			if (info.descriptor && info.descriptor->name)
 			{
 				descriptors.insert(info.descriptor->type, info.descriptor);
+				std::fprintf(stderr, "PluginFactory: registered %s\n", info.descriptor->name); std::fflush(stderr);
 			}
 		}
 	}
