@@ -90,6 +90,7 @@ MainWindow::MainWindow() :
 {
 	std::fprintf(stderr, "MainWindow: constructor start\n"); std::fflush(stderr);
 	setAttribute( Qt::WA_DeleteOnClose );
+	std::fprintf(stderr, "MainWindow: after setAttribute\n"); std::fflush(stderr);
 
 	auto main_widget = new QWidget(this);
 	auto vbox = new QVBoxLayout(main_widget);
@@ -102,15 +103,20 @@ MainWindow::MainWindow() :
 	hbox->setContentsMargins(0, 0, 0, 0);
 
 	auto sideBar = new SideBar(Qt::Vertical, w);
+	std::fprintf(stderr, "MainWindow: after sideBar\n"); std::fflush(stderr);
 
 	auto splitter = new QSplitter(Qt::Horizontal, w);
+	std::fprintf(stderr, "MainWindow: after splitter\n"); std::fflush(stderr);
 	splitter->setChildrenCollapsible( false );
 
 	ConfigManager* confMgr = ConfigManager::inst();
 	bool sideBarOnRight = confMgr->value("ui", "sidebaronright").toInt();
 
+	std::fprintf(stderr, "MainWindow: before plugin browser\n"); std::fflush(stderr);
 	emit initProgress(tr("Preparing plugin browser"));
 	sideBar->appendTab( new PluginBrowser( splitter ) );
+	std::fprintf(stderr, "MainWindow: after plugin browser\n"); std::fflush(stderr);
+	std::fprintf(stderr, "MainWindow: before file browsers\n"); std::fflush(stderr);
 	emit initProgress(tr("Preparing file browsers"));
 
 	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Favorites, ConfigManager::inst()->favoriteItems().join("*"), FileItem::defaultFilters(), "My Favorites",
@@ -157,7 +163,9 @@ MainWindow::MainWindow() :
 	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal, root_paths.join("*"), FileItem::defaultFilters(), title,
 		embed::getIconPixmap("computer").transformed(QTransform().rotate(90)), splitter, dirs_as_items));
 
+	std::fprintf(stderr, "MainWindow: before MovableQMdiArea\n"); std::fflush(stderr);
 	m_workspace = new MovableQMdiArea(splitter);
+	std::fprintf(stderr, "MainWindow: after MovableQMdiArea\n"); std::fflush(stderr);
 
 	// Load background
 	emit initProgress(tr("Loading background picture"));
@@ -203,7 +211,9 @@ MainWindow::MainWindow() :
 
 	vbox->addWidget( m_toolBar );
 	vbox->addWidget( w );
+	std::fprintf(stderr, "MainWindow: before setCentralWidget\n"); std::fflush(stderr);
 	setCentralWidget( main_widget );
+	std::fprintf(stderr, "MainWindow: after setCentralWidget\n"); std::fflush(stderr);
 
 	m_updateTimer.start( 1000 / 60, this );  // 60 fps
 
