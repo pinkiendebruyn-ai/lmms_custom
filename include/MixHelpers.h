@@ -55,6 +55,9 @@ void multiply(SampleFrame* dst, float coeff, int frames);
 /*! \brief Add samples from src multiplied by coeffSrc to dst */
 void addMultiplied( SampleFrame* dst, const SampleFrame* src, float coeffSrc, int frames );
 
+/*! \brief Add samples from src to dst with channels swapped and multiplied by coeffSrc */
+void addSwappedMultiplied( SampleFrame* dst, const SampleFrame* src, float coeffSrc, int frames );
+
 /*! \brief Add samples from planar src multiplied by coeffSrc to planar dst */
 void addMultiplied(PlanarBufferView<sample_t> dst, PlanarBufferView<const sample_t> src, float coeffSrc, int frames);
 

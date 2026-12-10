@@ -341,7 +341,7 @@ jobs:
           should_install_manifest:
             ${{ steps.cache-deps.outputs.cache-hit == 'true' && 'NO' || 'YES' }}
       - name: Build
-        run: cmake --build build
+        run: cmake --build build -- -k 0
       - name: Package
         run: cmake --build build --target package
       - name: Upload artifacts
