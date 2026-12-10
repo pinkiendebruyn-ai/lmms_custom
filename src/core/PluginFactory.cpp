@@ -56,8 +56,11 @@ std::unique_ptr<PluginFactory> PluginFactory::s_instance;
 
 PluginFactory::PluginFactory()
 {
+	std::fprintf(stderr, "PluginFactory: constructor start\n"); std::fflush(stderr);
 	setupSearchPaths();
+	std::fprintf(stderr, "PluginFactory: setupSearchPaths done\n"); std::fflush(stderr);
 	discoverPlugins();
+	std::fprintf(stderr, "PluginFactory: discoverPlugins done\n"); std::fflush(stderr);
 }
 
 void PluginFactory::setupSearchPaths()
@@ -144,6 +147,7 @@ QString PluginFactory::errorString(QString pluginName) const
 
 void PluginFactory::discoverPlugins()
 {
+	std::fprintf(stderr, "PluginFactory::discoverPlugins start\n"); std::fflush(stderr);
 	DescriptorMap descriptors;
 	PluginInfoList pluginInfos;
 	m_pluginByExt.clear();
@@ -151,6 +155,7 @@ void PluginFactory::discoverPlugins()
 	QSet<QFileInfo> files;
 	for (const QString& searchPath : QDir::searchPaths("plugins"))
 	{
+		std::fprintf(stderr, "PluginFactory: scanning %s\n", searchPath.toUtf8().constData()); std::fflush(stderr);
 		auto discoveredPluginList = QDir(searchPath).entryInfoList(nameFilters);
 		files.unite(QSet<QFileInfo>(discoveredPluginList.begin(), discoveredPluginList.end()));
 	}
