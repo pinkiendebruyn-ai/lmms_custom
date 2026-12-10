@@ -167,6 +167,7 @@ void PluginFactory::discoverPlugins()
 	// all libraries twice we ensure that libZynAddSubFxCore is found.
 	for (const QFileInfo& file : files)
 	{
+		std::fprintf(stderr, "PluginFactory: preloading %s\n", file.absoluteFilePath().toUtf8().constData()); std::fflush(stderr);
 		QLibrary(file.absoluteFilePath()).load();
 	}
 
@@ -245,7 +246,10 @@ void PluginFactory::discoverPlugins()
 				}
 			}
 
-			if (info.descriptor) { descriptors.insert(info.descriptor->type, info.descriptor); }
+			if (info.descriptor && info.descriptor->name)
+			{
+				descriptors.insert(info.descriptor->type, info.descriptor);
+			}
 		}
 	}
 
