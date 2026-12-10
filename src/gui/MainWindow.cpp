@@ -23,6 +23,7 @@
  */
 
 #include "MainWindow.h"
+#include <cstdio>
 
 #include <QApplication>
 #include <QCloseEvent>
@@ -87,6 +88,7 @@ MainWindow::MainWindow() :
 	m_metronomeToggle( 0 ),
 	m_session( SessionState::Normal )
 {
+	std::fprintf(stderr, "MainWindow: constructor start\n"); std::fflush(stderr);
 	setAttribute( Qt::WA_DeleteOnClose );
 
 	auto main_widget = new QWidget(this);
