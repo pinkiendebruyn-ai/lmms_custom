@@ -92,8 +92,16 @@ public:
 	{
 		return m_content;
 	}
+	const QDomElement& content() const
+	{
+		return m_content;
+	}
 
 	QDomElement& head()
+	{
+		return m_head;
+	}
+	const QDomElement& head() const
 	{
 		return m_head;
 	}
