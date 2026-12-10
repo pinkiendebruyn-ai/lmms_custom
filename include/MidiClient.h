@@ -30,6 +30,7 @@
 #include <queue>
 
 #include "MidiEvent.h"
+#include "TimePos.h"
 
 class QObject;
 
@@ -38,7 +39,6 @@ namespace lmms
 {
 
 class MidiPort;
-class TimePos;
 
 
 // base-class for all MIDI-clients

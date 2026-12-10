@@ -71,7 +71,7 @@ void LinkedModelGroupView::modelChanged(LinkedModelGroup *group)
 		}
 		else
 		{
-			itr->second->setModel(minf.m_model);
+			itr->second->setModel(&minf.m_model.get());
 		}
 	});
 

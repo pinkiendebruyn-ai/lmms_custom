@@ -60,7 +60,7 @@ InstrumentTrack::InstrumentTrack(TrackContainer* tc) :
 	m_hasAutoMidiDev(false),
 	m_volumeModel(DefaultVolume, MinVolume, MaxVolume, 0.1f, this, tr("Volume")),
 	m_panningModel(DefaultPanning, PanningLeft, PanningRight, 0.1f, this, tr("Panning")),
-	m_audioBusHandle(tr("unnamed_track"), true, &m_volumeModel, &m_panningModel, &m_mutedModel),
+	m_audioBusHandle(tr("unnamed_track").toStdString(), true, &m_volumeModel, &m_panningModel, &m_mutedModel),
 	m_pitchModel(0, MinPitchDefault, MaxPitchDefault, 1, this, tr("Pitch")),
 	m_pitchRangeModel(1, 1, 60, this, tr("Pitch range")),
 	m_mixerChannelModel(0, 0, 0, this, tr("Mixer channel")),
@@ -613,7 +613,7 @@ void InstrumentTrack::setName(const QString& new_name)
 {
 	Track::setName(new_name);
 	m_midiPort.setName(name());
-	m_audioBusHandle.setName(name());
+	m_audioBusHandle.setName(name().toStdString());
 }
 
 

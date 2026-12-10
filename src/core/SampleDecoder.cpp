@@ -26,6 +26,8 @@
 
 #include "SampleDecoder.h"
 
+#include <sndfile.h>
+
 #include <cstdio>
 #include <cstring>
 

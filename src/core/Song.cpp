@@ -43,6 +43,7 @@
 #include "GuiApplication.h"
 #include "ExportFilter.h"
 #include "InstrumentTrack.h"
+#include "JournallingObject.h"
 #include "Keymap.h"
 #include "NotePlayHandle.h"
 #include "MidiClip.h"
@@ -779,7 +780,7 @@ void Song::stopExport()
 void Song::insertBar()
 {
 	m_tracksMutex.lockForRead();
-	QList<Track*> modifiedTracks;
+	QList<JournallingObject*> modifiedTracks;
 	for (Track* track: tracks())
 	{
 		if (track->numOfClips() > 0) { modifiedTracks.append(track); }
@@ -801,7 +802,7 @@ void Song::insertBar()
 void Song::removeBar()
 {
 	m_tracksMutex.lockForRead();
-	QList<Track*> modifiedTracks;
+	QList<JournallingObject*> modifiedTracks;
 	for (Track* track: tracks())
 	{
 		if (track->numOfClips() > 0) { modifiedTracks.append(track); }
