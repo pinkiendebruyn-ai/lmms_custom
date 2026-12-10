@@ -31,6 +31,7 @@
 #include <QLibrary>
 #include <QRegularExpression>
 #include <memory>
+#include <algorithm>
 #include "lmmsconfig.h"
 
 #include "ConfigManager.h"
@@ -163,15 +164,26 @@ void PluginFactory::discoverPlugins()
 	// Apply any plugin filters from environment LMMS_EXCLUDE_PLUGINS
 	filterPlugins(files);
 
+	// Sort for deterministic loading order (QSet iteration is randomized).
+	QList<QFileInfo> sortedFiles(files.begin(), files.end());
+	std::sort(sortedFiles.begin(), sortedFiles.end(),
+		[](const QFileInfo& a, const QFileInfo& b) { return a.absoluteFilePath() < b.absoluteFilePath(); });
+
 	// Cheap dependency handling: zynaddsubfx needs ZynAddSubFxCore. By loading
 	// all libraries twice we ensure that libZynAddSubFxCore is found.
-	for (const QFileInfo& file : files)
+	// Keep the libraries alive for the duration of discovery so they are not
+	// unloaded (and their static state destroyed) before the second pass.
+	std::vector<std::shared_ptr<QLibrary>> preloaded;
+	preloaded.reserve(sortedFiles.size());
+	for (const QFileInfo& file : sortedFiles)
 	{
 		std::fprintf(stderr, "PluginFactory: preloading %s\n", file.absoluteFilePath().toUtf8().constData()); std::fflush(stderr);
-		QLibrary(file.absoluteFilePath()).load();
+		auto library = std::make_shared<QLibrary>(file.absoluteFilePath());
+		library->load();
+		preloaded.push_back(library);
 	}
 
-	for (const QFileInfo& file : files)
+	for (const QFileInfo& file : sortedFiles)
 	{
 		std::fprintf(stderr, "PluginFactory: loading %s\n", file.absoluteFilePath().toUtf8().constData()); std::fflush(stderr);
 		auto library = std::make_shared<QLibrary>(file.absoluteFilePath());
@@ -180,6 +192,7 @@ void PluginFactory::discoverPlugins()
 			qWarning("%s", library->errorString().toLocal8Bit().data());
 			continue;
 		}
+		std::fprintf(stderr, "PluginFactory: loaded %s\n", file.baseName().toUtf8().constData()); std::fflush(stderr);
 
 		Plugin::Descriptor* pluginDescriptor = nullptr;
 		if (library->resolve("lmms_plugin_main"))
