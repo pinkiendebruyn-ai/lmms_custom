@@ -164,7 +164,9 @@ void PluginBrowser::addPlugins()
 	m_descTree->clear();
 
 	// Fetch and sort all instrument plugin descriptors
-	auto descs = getPluginFactory()->descriptors(Plugin::Type::Instrument);
+	auto pf = getPluginFactory();
+	if (!pf) { std::fprintf(stderr, "PluginBrowser: no PluginFactory\n"); std::fflush(stderr); return; }
+	auto descs = pf->descriptors(Plugin::Type::Instrument);
 	std::sort(descs.begin(), descs.end(),
 		[](auto d1, auto d2)
 		{
@@ -182,6 +184,7 @@ void PluginBrowser::addPlugins()
 	for (const auto desc : descs)
 	{
 		if (!desc) { continue; }
+		std::fprintf(stderr, "PluginBrowser: loading %s\n", (desc->name ? desc->name : "<null>")); std::fflush(stderr);
 		if (desc->subPluginFeatures)
 		{
 			// Fetch and sort all subplugins for this plugin descriptor
