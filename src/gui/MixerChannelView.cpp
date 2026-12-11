@@ -129,6 +129,31 @@ MixerChannelView::MixerChannelView(QWidget* parent, MixerView* mixerView, int ch
 	m_soloButton->setCheckable(true);
 	m_soloButton->setModel(&mixerChannel->m_soloModel);
 
+	m_hpfButton = new AutomatableButton(this, tr("HPF"));
+	m_hpfButton->setObjectName("btn-hpf");
+	m_hpfButton->setToolTip(tr("80 Hz high-pass filter"));
+	m_hpfButton->setCheckable(true);
+	m_hpfButton->setModel(&mixerChannel->m_hpfModel);
+
+	m_monoButton = new AutomatableButton(this, tr("MONO"));
+	m_monoButton->setObjectName("btn-mono");
+	m_monoButton->setToolTip(tr("Sum to mono"));
+	m_monoButton->setCheckable(true);
+	m_monoButton->setModel(&mixerChannel->m_monoModel);
+
+	m_phaseButton = new AutomatableButton(this, tr("Ø"));
+	m_phaseButton->setObjectName("btn-phase");
+	m_phaseButton->setToolTip(tr("Invert phase"));
+	m_phaseButton->setCheckable(true);
+	m_phaseButton->setModel(&mixerChannel->m_phaseInvertModel);
+
+	auto quickStripLayout = new QHBoxLayout();
+	quickStripLayout->setContentsMargins(0, 2, 0, 2);
+	quickStripLayout->setSpacing(2);
+	quickStripLayout->addWidget(m_hpfButton, 0, Qt::AlignHCenter);
+	quickStripLayout->addWidget(m_monoButton, 0, Qt::AlignHCenter);
+	quickStripLayout->addWidget(m_phaseButton, 0, Qt::AlignHCenter);
+
 	auto soloMuteLayout = new QVBoxLayout();
 	soloMuteLayout->setContentsMargins(0, 2, 0, 2);
 	soloMuteLayout->setSpacing(2);
@@ -153,6 +178,7 @@ MixerChannelView::MixerChannelView(QWidget* parent, MixerView* mixerView, int ch
 	mainLayout->addWidget(m_channelNumberLcd, 0, Qt::AlignHCenter);
 	mainLayout->addWidget(m_renameLineEditView, 0, Qt::AlignHCenter);
 	mainLayout->addLayout(soloMuteLayout);
+	mainLayout->addLayout(quickStripLayout);
 	mainLayout->addWidget(m_peakIndicator);
 	mainLayout->addWidget(m_fader, 1, Qt::AlignHCenter);
 

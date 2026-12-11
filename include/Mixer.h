@@ -61,7 +61,16 @@ public:
 	bool m_muteBeforeSolo;
 	BoolModel m_muteModel;
 	BoolModel m_soloModel;
+	BoolModel m_hpfModel;
+	BoolModel m_monoModel;
+	BoolModel m_phaseInvertModel;
 	FloatModel m_volumeModel;
+
+	// 2nd-order Butterworth 80 Hz high-pass filter state
+	float m_hpfZ1L = 0.0f;
+	float m_hpfZ2L = 0.0f;
+	float m_hpfZ1R = 0.0f;
+	float m_hpfZ2R = 0.0f;
 	QString m_name;
 	QMutex m_lock;
 	bool m_queued; // are we queued up for rendering yet?

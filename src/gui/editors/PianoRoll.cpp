@@ -37,6 +37,14 @@
 #include <QMargins>
 #include <QMessageBox>
 #include <QPainter>
+#include <QRandomGenerator>
+#include <QDialog>
+#include <QComboBox>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QPushButton>
+#include <QLabel>
+#include <QSpinBox>
 #include <QShortcut>
 #include <QPointer>
 #include <QPushButton>
@@ -773,6 +781,164 @@ void PianoRoll::fitNoteLengths(bool fill)
 	update();
 	getGUI()->songEditor()->update();
 	Engine::getSong()->setModified();
+}
+
+
+void PianoRoll::generateRiff()
+{
+	if (!hasValidMidiClip()) { return; }
+
+	m_midiClip->addJournalCheckPoint();
+
+	QDialog dlg(this);
+	dlg.setWindowTitle(tr("Multi-Genre Riff Generator"));
+	QVBoxLayout* v = new QVBoxLayout(&dlg);
+	QComboBox* genre = new QComboBox(&dlg);
+	genre->addItems(QStringList{
+		tr("303 Acid Bassline"), tr("Rave/Trance Arp"), tr("Breakcore Snare Roll"),
+		tr("Deep House Bass"), tr("Trap 808 & Hats"), tr("Synthwave Bass"),
+		tr("Melodic Chords"), tr("Ambient Broken Arp")});
+	v->addWidget(new QLabel(tr("Genre/Style:"), &dlg));
+	v->addWidget(genre);
+	QComboBox* lenBox = new QComboBox(&dlg);
+	lenBox->addItems(QStringList{tr("1 Bar"), tr("2 Bars"), tr("4 Bars")});
+	v->addWidget(new QLabel(tr("Length:"), &dlg));
+	v->addWidget(lenBox);
+	QPushButton* randBtn = new QPushButton(tr("Randomize / Seed"), &dlg);
+	v->addWidget(randBtn);
+	QPushButton* genBtn = new QPushButton(tr("Generate"), &dlg);
+	v->addWidget(genBtn);
+	dlg.setLayout(v);
+
+	int seed = QRandomGenerator::global()->bounded(100000);
+	auto build = [&]() {
+		m_midiClip->clear();
+		const int bars = (lenBox->currentIndex() == 0) ? 1 : (lenBox->currentIndex() == 1 ? 2 : 4);
+		const int ticksPerBar = TimePos::ticksPerBar();
+		const int totalTicks = bars * ticksPerBar;
+		const int rootKey = m_markedSemiTone;
+		const int q = quantization() > 0 ? quantization() : ticksPerBar / 16;
+		// simple scale intervals (natural minor)
+		const std::vector<int> scale = {0, 2, 3, 5, 7, 8, 10};
+		auto scaleNote = [&](int degree, int octave) {
+			int idx = ((degree % 7) + 7) % 7;
+			int oct = degree / 7;
+			return rootKey + 12 * (octave + oct) + scale[idx];
+		};
+		const int g = genre->currentIndex();
+		QRandomGenerator rng(seed);
+		if (g == 0) // 303 acid
+		{
+			for (int t = 0; t < totalTicks; t += q)
+			{
+				if (rng.bounded(100) < 70)
+				{
+					int oct = rng.bounded(2);
+					Note n(scaleNote(0, oct), TimePos(t), TimePos(q));
+					n.setVolume(rng.bounded(2) == 0 ? MaxVolume : (MinVolume + (MaxVolume-MinVolume)/3));
+					m_midiClip->addNote(n, false);
+				}
+			}
+		}
+		else if (g == 1) // rave arp
+		{
+			for (int t = 0; t < totalTicks; t += q)
+			{
+				int deg = (t / q) % 7;
+				Note n(scaleNote(deg, 1), TimePos(t), TimePos(q));
+				n.setVolume((t % (q*4) == 0) ? MaxVolume : MinVolume + (MaxVolume-MinVolume)/2);
+				m_midiClip->addNote(n, false);
+			}
+		}
+		else if (g == 2) // breakcore snare roll
+		{
+			for (int t = 0; t < totalTicks; t += q/2)
+			{
+				if (rng.bounded(100) < 60)
+				{
+					Note n(38, TimePos(t), TimePos(q/2));
+					n.setVolume(rng.bounded(100) < 30 ? MaxVolume : MinVolume + (MaxVolume-MinVolume)/4);
+					m_midiClip->addNote(n, false);
+				}
+			}
+		}
+		else if (g == 3) // deep house
+		{
+			for (int t = 0; t < totalTicks; t += q*2)
+			{
+				if (rng.bounded(100) < 80)
+				{
+					Note n(scaleNote(0, 0), TimePos(t), TimePos(q));
+					n.setVolume(MaxVolume - 10);
+					m_midiClip->addNote(n, false);
+				}
+			}
+		}
+		else if (g == 4) // trap
+		{
+			for (int t = 0; t < totalTicks; t += q)
+			{
+				if (t % (q*4) == 0)
+				{
+					Note n(scaleNote(0, 0), TimePos(t), TimePos(q*2));
+					n.setVolume(MaxVolume);
+					m_midiClip->addNote(n, false);
+				}
+				if (rng.bounded(100) < 40)
+				{
+					Note n(42, TimePos(t), TimePos(q/2));
+					n.setVolume(MinVolume + (MaxVolume-MinVolume)/2);
+					m_midiClip->addNote(n, false);
+				}
+			}
+		}
+		else if (g == 5) // synthwave
+		{
+			for (int t = 0; t < totalTicks; t += q)
+			{
+				int oct = (t / (q*4)) % 2;
+				Note n(scaleNote(0, oct), TimePos(t), TimePos(q));
+				n.setVolume(MaxVolume - 5);
+				m_midiClip->addNote(n, false);
+			}
+		}
+		else if (g == 6) // chords
+		{
+			const int chordLen = ticksPerBar;
+			for (int bar = 0; bar < bars; ++bar)
+			{
+				int degs[4] = {0, 5, 2, 6};
+				int d = degs[bar % 4];
+				for (int i = 0; i < 3; ++i)
+				{
+					Note n(scaleNote(d + (i*2), 1), TimePos(bar * ticksPerBar), TimePos(chordLen));
+					n.setVolume(MaxVolume - 20);
+					m_midiClip->addNote(n, false);
+				}
+			}
+		}
+		else // ambient
+		{
+			for (int t = 0; t < totalTicks; t += q*2)
+			{
+				if (rng.bounded(100) < 50)
+				{
+					int deg = rng.bounded(7);
+					Note n(scaleNote(deg, 2), TimePos(t), TimePos(q*2));
+					n.setVolume(MinVolume + rng.bounded(MaxVolume - MinVolume));
+					m_midiClip->addNote(n, false);
+				}
+			}
+		}
+		updateVelocityGraph();
+		update();
+	};
+
+	QObject::connect(randBtn, &QPushButton::clicked, [&]() { seed = QRandomGenerator::global()->bounded(100000); build(); });
+	QObject::connect(genBtn, &QPushButton::clicked, [&]() { build(); dlg.accept(); });
+
+	build();
+	dlg.exec();
 }
 
 
@@ -5354,7 +5520,12 @@ PianoRollWindow::PianoRollWindow() :
 	connect(reverseAction, &QAction::triggered, [this](){ m_editor->reverseNotes(); });
 	reverseAction->setShortcut(keySequence(Qt::SHIFT, Qt::Key_R));
 
+	auto riffAction = new QAction(embed::getIconPixmap("arp_free"), tr("Generate Riff (Ctrl+Shift+G)"), noteToolsButton);
+	connect(riffAction, &QAction::triggered, [this](){ m_editor->generateRiff(); });
+	riffAction->setShortcut(keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_G));
+
 	noteToolsButton->addAction(glueAction);
+	noteToolsButton->addAction(riffAction);
 	noteToolsButton->addAction(knifeAction);
 	noteToolsButton->addAction(strumAction);
 	noteToolsButton->addAction(fillAction);

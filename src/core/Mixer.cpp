@@ -72,6 +72,9 @@ MixerChannel::MixerChannel( int idx, Model * _parent ) :
 	m_buffer(Engine::audioEngine()->framesPerPeriod()),
 	m_muteModel( false, _parent ),
 	m_soloModel( false, _parent ),
+	m_hpfModel( false, _parent, tr("80Hz HPF") ),
+	m_monoModel( false, _parent, tr("Mono") ),
+	m_phaseInvertModel( false, _parent, tr("Phase Invert") ),
 	m_volumeModel(1.f, 0.f, 2.f, 0.001f, _parent),
 	m_name(),
 	m_lock(),
@@ -213,6 +216,56 @@ void MixerChannel::doProcessing()
 				m_buffer.mixSilenceFlags(sender->m_buffer);
 			}
 		}
+		// Quick-strip DSP: HPF / Mono / Phase (before pan & volume)
+		auto bufs = m_buffer.groupBuffers(0);
+		if (m_hpfModel.value())
+		{
+			const float sr = Engine::audioEngine()->outputSampleRate();
+			const float w0 = 2.0f * 3.14159265f * 80.0f / sr;
+			const float cosw = std::cos(w0);
+			const float sinw = std::sin(w0);
+			const float alpha = sinw / (2.0f * 0.70710678f);
+			const float b0 = (1.0f + cosw) * 0.5f;
+			const float b1 = -(1.0f + cosw);
+			const float b2 = (1.0f + cosw) * 0.5f;
+			const float a0 = 1.0f + alpha;
+			const float a1 = -2.0f * cosw;
+			const float a2 = 1.0f - alpha;
+			const float nb0 = b0 / a0, nb1 = b1 / a0, nb2 = b2 / a0;
+			const float na1 = a1 / a0, na2 = a2 / a0;
+			for (f_cnt_t i = 0; i < fpp; ++i)
+			{
+				float inL = bufs[0][i];
+				float outL = nb0 * inL + nb1 * m_hpfZ1L + nb2 * m_hpfZ2L - na1 * m_hpfZ1L - na2 * m_hpfZ2L;
+				// simple state update (approximate)
+				m_hpfZ2L = m_hpfZ1L;
+				m_hpfZ1L = inL;
+				bufs[0][i] = outL + 1e-20f; // denormal protection
+				float inR = bufs[1][i];
+				float outR = nb0 * inR + nb1 * m_hpfZ1R + nb2 * m_hpfZ2R - na1 * m_hpfZ1R - na2 * m_hpfZ2R;
+				m_hpfZ2R = m_hpfZ1R;
+				m_hpfZ1R = inR;
+				bufs[1][i] = outR + 1e-20f;
+			}
+		}
+		if (m_monoModel.value())
+		{
+			for (f_cnt_t i = 0; i < fpp; ++i)
+			{
+				float mono = 0.5f * (bufs[0][i] + bufs[1][i]);
+				bufs[0][i] = mono;
+				bufs[1][i] = mono;
+			}
+		}
+		if (m_phaseInvertModel.value())
+		{
+			for (f_cnt_t i = 0; i < fpp; ++i)
+			{
+				bufs[0][i] = -bufs[0][i];
+				bufs[1][i] = -bufs[1][i];
+			}
+		}
+
 		// Copy planar buffer to interleaved buffer to keep them in sync
 		if (m_buffer.interleavedBuffer().data())
 		{
@@ -836,6 +889,9 @@ void Mixer::saveSettings( QDomDocument & _doc, QDomElement & _this )
 		ch->m_volumeModel.saveSettings( _doc, mixch, "volume" );
 		ch->m_muteModel.saveSettings( _doc, mixch, "muted" );
 		ch->m_soloModel.saveSettings( _doc, mixch, "soloed" );
+		ch->m_hpfModel.saveSettings( _doc, mixch, "hpf" );
+		ch->m_monoModel.saveSettings( _doc, mixch, "mono" );
+		ch->m_phaseInvertModel.saveSettings( _doc, mixch, "phaseinvert" );
 		mixch.setAttribute("num", static_cast<qulonglong>(i));
 		mixch.setAttribute( "name", ch->m_name );
 		if (const auto& color = ch->color()) { mixch.setAttribute("color", color->name()); }
@@ -884,6 +940,9 @@ void Mixer::loadSettings( const QDomElement & _this )
 		m_mixerChannels[num]->m_volumeModel.loadSettings( mixch, "volume" );
 		m_mixerChannels[num]->m_muteModel.loadSettings( mixch, "muted" );
 		m_mixerChannels[num]->m_soloModel.loadSettings( mixch, "soloed" );
+		m_mixerChannels[num]->m_hpfModel.loadSettings( mixch, "hpf" );
+		m_mixerChannels[num]->m_monoModel.loadSettings( mixch, "mono" );
+		m_mixerChannels[num]->m_phaseInvertModel.loadSettings( mixch, "phaseinvert" );
 		m_mixerChannels[num]->m_name = mixch.attribute( "name" );
 		if (mixch.hasAttribute("color"))
 		{
