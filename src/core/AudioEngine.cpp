@@ -780,6 +780,22 @@ std::unique_ptr<AudioDevice> AudioEngine::tryAudioDevices()
 	//	return dev;
 	//}
 
+#ifdef LMMS_BUILD_WIN32
+#ifdef LMMS_HAVE_SDL
+	// On Windows, always try SDL as a last resort before falling back to dummy
+	if (dev_name != AudioSdl::name())
+	{
+		success_ful = false;
+		dev.reset(new AudioSdl(success_ful, this));
+		if (success_ful)
+		{
+			m_audioDevName = AudioSdl::name();
+			return dev;
+		}
+	}
+#endif
+#endif
+
 	if( dev_name != AudioDummy::name() )
 	{
 		printf( "No audio-driver working - falling back to dummy-audio-"

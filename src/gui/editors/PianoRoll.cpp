@@ -37,6 +37,7 @@
 #include <QMargins>
 #include <QMessageBox>
 #include <QPainter>
+#include <QShortcut>
 #include <QPointer>
 #include <QPushButton>
 #include <QScrollBar>

@@ -95,7 +95,6 @@ SongEditor::SongEditor( Song * song ) :
 					 : DEFAULT_SETTINGS_WIDGET_WIDTH + TRACK_OP_WIDTH),
 	m_selectRegion(false)
 {
-	std::fprintf(stderr, "SongEditor: constructor start\n"); std::fflush(stderr);
 	// Set up timeline
 	m_timeLine = new TimeLineWidget(m_trackHeadWidth, 32, pixelsPerBar(),
 		m_song->getTimeline(Song::PlayMode::Song),
@@ -920,7 +919,6 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	m_crtlAction( nullptr ),
 	m_snapSizeLabel( new QLabel( m_toolBar ) )
 {
-	std::fprintf(stderr, "SongEditorWindow: constructor start\n"); std::fflush(stderr);
 	setWindowTitle( tr( "Song-Editor" ) );
 	setWindowIcon( embed::getIconPixmap( "songeditor" ) );
 

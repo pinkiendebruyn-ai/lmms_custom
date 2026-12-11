@@ -57,11 +57,8 @@ std::unique_ptr<PluginFactory> PluginFactory::s_instance;
 
 PluginFactory::PluginFactory()
 {
-	std::fprintf(stderr, "PluginFactory: constructor start\n"); std::fflush(stderr);
 	setupSearchPaths();
-	std::fprintf(stderr, "PluginFactory: setupSearchPaths done\n"); std::fflush(stderr);
 	discoverPlugins();
-	std::fprintf(stderr, "PluginFactory: discoverPlugins done\n"); std::fflush(stderr);
 }
 
 void PluginFactory::setupSearchPaths()
@@ -148,7 +145,6 @@ QString PluginFactory::errorString(QString pluginName) const
 
 void PluginFactory::discoverPlugins()
 {
-	std::fprintf(stderr, "PluginFactory::discoverPlugins start\n"); std::fflush(stderr);
 	DescriptorMap descriptors;
 	PluginInfoList pluginInfos;
 	m_pluginByExt.clear();
@@ -156,7 +152,6 @@ void PluginFactory::discoverPlugins()
 	QSet<QFileInfo> files;
 	for (const QString& searchPath : QDir::searchPaths("plugins"))
 	{
-		std::fprintf(stderr, "PluginFactory: scanning %s\n", searchPath.toUtf8().constData()); std::fflush(stderr);
 		auto discoveredPluginList = QDir(searchPath).entryInfoList(nameFilters);
 		files.unite(QSet<QFileInfo>(discoveredPluginList.begin(), discoveredPluginList.end()));
 	}
@@ -177,14 +172,12 @@ void PluginFactory::discoverPlugins()
 
 	for (const QFileInfo& file : sortedFiles)
 	{
-		std::fprintf(stderr, "PluginFactory: loading %s\n", file.absoluteFilePath().toUtf8().constData()); std::fflush(stderr);
 		auto library = std::make_shared<QLibrary>(file.absoluteFilePath());
 		if (! library->load()) {
 			m_errors[file.baseName()] = library->errorString();
 			qWarning("%s", library->errorString().toLocal8Bit().data());
 			continue;
 		}
-		std::fprintf(stderr, "PluginFactory: loaded %s\n", file.baseName().toUtf8().constData()); std::fflush(stderr);
 
 		Plugin::Descriptor* pluginDescriptor = nullptr;
 		if (library->resolve("lmms_plugin_main"))
@@ -240,7 +233,6 @@ void PluginFactory::discoverPlugins()
 			{
 				Plugin::Descriptor::SubPluginFeatures::KeyList
 					subPluginKeys;
-				std::fprintf(stderr, "PluginFactory: subplugins %s\n", file.baseName().toUtf8().constData()); std::fflush(stderr);
 			info.descriptor->subPluginFeatures->listSubPluginKeys(
 					info.descriptor,
 					subPluginKeys);
@@ -254,7 +246,6 @@ void PluginFactory::discoverPlugins()
 			if (info.descriptor && info.descriptor->name)
 			{
 				descriptors.insert(info.descriptor->type, info.descriptor);
-				std::fprintf(stderr, "PluginFactory: registered %s\n", info.descriptor->name); std::fflush(stderr);
 			}
 		}
 	}
