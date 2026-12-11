@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(subtightener SubTightener.cpp SubTightenerControls.cpp SubTightenerControlDialog.cpp MOCFILES SubTightenerControls.h SubTightenerControlDialog.h EMBEDDED_RESOURCES artwork.svg)
