@@ -816,7 +816,7 @@ void PianoRoll::generateRiff()
 		const int bars = (lenBox->currentIndex() == 0) ? 1 : (lenBox->currentIndex() == 1 ? 2 : 4);
 		const int ticksPerBar = TimePos::ticksPerBar();
 		const int totalTicks = bars * ticksPerBar;
-		const int rootKey = m_markedSemiTone;
+		const int rootKey = m_markedSemiTones.isEmpty() ? 60 : m_markedSemiTones.first();
 		const int q = quantization() > 0 ? quantization() : ticksPerBar / 16;
 		// simple scale intervals (natural minor)
 		const std::vector<int> scale = {0, 2, 3, 5, 7, 8, 10};
@@ -3874,8 +3874,7 @@ void PianoRoll::paintEvent(QPaintEvent * pe )
 			width() - m_whiteKeyWidth,
 			height() - PR_TOP_MARGIN);
 
-		const int topKey = qBound(0, m_startKey + m_pianoKeysVisible - 1, NumKeys - 1);
-		const int bottomKey = topKey - m_pianoKeysVisible;
+			const int bottomKey = topKey - m_pianoKeysVisible;
 
 		QPolygonF editHandles;
 
@@ -4891,7 +4890,6 @@ void PianoRoll::updateVelocityGraph()
 		return;
 	}
 
-	const int topKey = qBound(0, m_startKey + m_pianoKeysVisible - 1, NumKeys - 1);
 	const int editTop = noteEditTop();
 	const int editBottom = noteEditBottom();
 	const int editLeftPos = noteEditLeft();

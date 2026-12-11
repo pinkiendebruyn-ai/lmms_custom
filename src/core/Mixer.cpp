@@ -23,6 +23,7 @@
  */
 
 #include "Mixer.h"
+#include <QObject>
 
 #include <QDomElement>
 
@@ -72,9 +73,9 @@ MixerChannel::MixerChannel( int idx, Model * _parent ) :
 	m_buffer(Engine::audioEngine()->framesPerPeriod()),
 	m_muteModel( false, _parent ),
 	m_soloModel( false, _parent ),
-	m_hpfModel( false, _parent, tr("80Hz HPF") ),
-	m_monoModel( false, _parent, tr("Mono") ),
-	m_phaseInvertModel( false, _parent, tr("Phase Invert") ),
+	m_hpfModel( false, _parent, QObject::tr("80Hz HPF") ),
+	m_monoModel( false, _parent, QObject::tr("Mono") ),
+	m_phaseInvertModel( false, _parent, QObject::tr("Phase Invert") ),
 	m_volumeModel(1.f, 0.f, 2.f, 0.001f, _parent),
 	m_name(),
 	m_lock(),
