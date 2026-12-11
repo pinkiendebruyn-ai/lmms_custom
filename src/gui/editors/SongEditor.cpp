@@ -23,6 +23,9 @@
  */
 
 #include "SongEditor.h"
+#include "InstrumentTrack.h"
+#include "SampleTrack.h"
+#include "Mixer.h"
 
 #include <cmath>
 #include <cstdio>

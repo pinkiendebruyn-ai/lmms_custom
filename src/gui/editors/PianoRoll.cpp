@@ -1004,7 +1004,7 @@ void PianoRoll::swingHumanize()
 			int timingVar = rng.bounded(humAmt * 2 + 1) - humAmt;
 			copy.setPos(copy.pos() + timingVar);
 			int velVar = rng.bounded(humAmt * 2 + 1) - humAmt;
-			int newVol = qBound(MinVolume, copy.getVolume() + velVar, MaxVolume);
+			int newVol = qBound<int>(MinVolume, static_cast<int>(copy.getVolume()) + velVar, MaxVolume);
 			copy.setVolume(newVol);
 			m_midiClip->addNote(copy, false);
 		}
