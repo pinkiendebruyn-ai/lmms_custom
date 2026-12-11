@@ -1162,14 +1162,15 @@ void SongEditorWindow::autoRouteAndColorTracks()
 		InstrumentTrack* it = dynamic_cast<InstrumentTrack*>(t);
 		SampleTrack* st = dynamic_cast<SampleTrack*>(t);
 		if (!it && !st) { continue; }
-		MixerChannel* ch = Engine::mixer()->mixerChannel(t->mixerChannelModel()->value());
+		IntModel* chanModel = it ? it->mixerChannelModel() : (st ? st->mixerChannelModel() : nullptr);
+		if (!chanModel) { continue; }
+		MixerChannel* ch = Engine::mixer()->mixerChannel(chanModel->value());
 		if (!ch) { continue; }
 		// if routed to master (0), create/assign dedicated channel
-		if (t->mixerChannelModel()->value() == 0)
+		if (chanModel->value() == 0)
 		{
-			int num = Engine::mixer()->numChannels();
-			Engine::mixer()->allocateChannelsTo(num + 1);
-			t->mixerChannelModel()->setValue(num);
+			int num = Engine::mixer()->createChannel();
+			chanModel->setValue(num);
 			ch = Engine::mixer()->mixerChannel(num);
 			if (ch) { ch->m_name = t->name(); }
 		}
