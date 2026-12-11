@@ -190,6 +190,7 @@ public:
 
 	SongEditor* m_editor;
 	void syncEditMode();
+	void autoRouteAndColorTracks();
 
 protected:
 	void resizeEvent( QResizeEvent * event ) override;

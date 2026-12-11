@@ -23,6 +23,7 @@
  */
 
 #include "AudioEngine.h"
+#include "VisualizerBridge.h"
 
 #include "MixHelpers.h"
 
@@ -143,6 +144,7 @@ AudioEngine::~AudioEngine()
 
 void AudioEngine::initDevices()
 {
+	VisualizerBridge::init();
 	bool success_ful = false;
 	if( m_renderOnly ) {
 		m_audioDev = std::make_shared<AudioDummy>( success_ful, this );

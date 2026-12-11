@@ -360,6 +360,11 @@ PianoRoll::PianoRoll() :
 	connect( &m_quantizeModel, SIGNAL(dataChanged()),
 					this, SLOT(quantizeChanged()));
 
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Q), this, SLOT(quantizeNotes()));
+	new QShortcut(QKeySequence(Qt::Key_G), this, SLOT(toggleGhostNotes()));
+	new QShortcut(QKeySequence(Qt::Key_L), this, SLOT(toggleScaleLock()));
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S), this, SLOT(swingHumanize()));
+
 	// Set up note length model
 	m_noteLenModel.addItem( tr( "Last note" ),
 					std::make_unique<PixmapLoader>( "edit_draw" ) );
@@ -940,6 +945,79 @@ void PianoRoll::generateRiff()
 	build();
 	dlg.exec();
 }
+
+void PianoRoll::toggleGhostNotes()
+{
+	m_ghostNotesEnabled = !m_ghostNotesEnabled;
+	update();
+}
+
+void PianoRoll::toggleScaleLock()
+{
+	m_scaleLockEnabled = !m_scaleLockEnabled;
+}
+
+void PianoRoll::swingHumanize()
+{
+	if (!hasValidMidiClip()) { return; }
+	m_midiClip->addJournalCheckPoint();
+
+	NoteVector notes = getSelectedNotes();
+	if (notes.empty())
+	{
+		for (Note* n : m_midiClip->notes()) { notes.push_back(n); }
+	}
+
+	QDialog dlg(this);
+	dlg.setWindowTitle(tr("Swing / Humanize"));
+	QVBoxLayout* v = new QVBoxLayout(&dlg);
+	QSlider* swing = new QSlider(Qt::Horizontal, &dlg);
+	swing->setRange(0, 75);
+	v->addWidget(new QLabel(tr("Swing %"), &dlg));
+	v->addWidget(swing);
+	QSlider* hum = new QSlider(Qt::Horizontal, &dlg);
+	hum->setRange(1, 10);
+	v->addWidget(new QLabel(tr("Humanize"), &dlg));
+	v->addWidget(hum);
+	QPushButton* apply = new QPushButton(tr("Apply"), &dlg);
+	v->addWidget(apply);
+	dlg.setLayout(v);
+
+	QObject::connect(apply, &QPushButton::clicked, [&]() {
+		const int swingPct = swing->value();
+		const int humAmt = hum->value();
+		QRandomGenerator rng(QRandomGenerator::global()->bounded(999999));
+		for (Note* n : notes)
+		{
+			Note copy(*n);
+			m_midiClip->removeNote(n);
+			if (swingPct > 0)
+			{
+				// delay off-beat 16th notes
+				int ticks = copy.pos();
+				int q = quantization();
+				if (q > 0 && (ticks / q) % 2 == 1)
+				{
+					copy.setPos(ticks + (q * swingPct / 100));
+				}
+			}
+			int timingVar = rng.bounded(humAmt * 2 + 1) - humAmt;
+			copy.setPos(copy.pos() + timingVar);
+			int velVar = rng.bounded(humAmt * 2 + 1) - humAmt;
+			int newVol = qBound(MinVolume, copy.getVolume() + velVar, MaxVolume);
+			copy.setVolume(newVol);
+			m_midiClip->addNote(copy, false);
+		}
+		updateVelocityGraph();
+		update();
+		getGUI()->songEditor()->update();
+		Engine::getSong()->setModified();
+		dlg.accept();
+	});
+
+	dlg.exec();
+}
+
 
 
 void PianoRoll::constrainNoteLengths(bool constrainMax)

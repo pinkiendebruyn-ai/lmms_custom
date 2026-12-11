@@ -235,6 +235,10 @@ protected slots:
 	void keyChanged();
 	void quantizeNotes(QuantizeAction mode = QuantizeAction::Both);
 	void generateRiff();
+	void swingHumanize();
+	void toggleGhostNotes();
+	void toggleScaleLock();
+	void generateRiff();
 
 	void updateSemiToneMarkerMenu();
 
@@ -544,6 +548,8 @@ private:
 	QColor m_backgroundShade;
 	QColor m_outOfBoundsShade;
 	bool m_showVelocityGraph = false;
+	bool m_ghostNotesEnabled = false;
+	bool m_scaleLockEnabled = false;
 	QPolygonF m_velocityGraph;
 	/* white key properties */
 	int m_whiteKeyWidth;

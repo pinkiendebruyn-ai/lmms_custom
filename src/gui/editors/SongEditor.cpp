@@ -955,6 +955,10 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	trackActionsToolBar->addAction( m_addSampleTrackAction );
 	trackActionsToolBar->addAction( m_addAutomationTrackAction );
 
+	auto autoRouteAction = new QAction(tr("Auto-Route & Color Tracks"), this);
+	connect(autoRouteAction, &QAction::triggered, this, &SongEditorWindow::autoRouteAndColorTracks);
+	trackActionsToolBar->addAction(autoRouteAction);
+
 
 	// Edit actions
 	DropToolBar *editActionsToolBar = addDropToolBarToTop(tr("Edit actions"));
@@ -1145,6 +1149,43 @@ void SongEditorWindow::adjustUiAfterProjectLoad()
 	m_editor->scrolled(0);
 }
 
+
+
+void SongEditorWindow::autoRouteAndColorTracks()
+{
+	auto song = Engine::getSong();
+	for (Track* t : song->tracks())
+	{
+		InstrumentTrack* it = dynamic_cast<InstrumentTrack*>(t);
+		SampleTrack* st = dynamic_cast<SampleTrack*>(t);
+		if (!it && !st) { continue; }
+		MixerChannel* ch = Engine::mixer()->mixerChannel(t->mixerChannelModel()->value());
+		if (!ch) { continue; }
+		// if routed to master (0), create/assign dedicated channel
+		if (t->mixerChannelModel()->value() == 0)
+		{
+			int num = Engine::mixer()->numChannels();
+			Engine::mixer()->allocateChannelsTo(num + 1);
+			t->mixerChannelModel()->setValue(num);
+			ch = Engine::mixer()->mixerChannel(num);
+			if (ch) { ch->m_name = t->name(); }
+		}
+		QString name = t->name().toLower();
+		QColor color;
+		if (name.contains("kick") || name.contains("drum") || name.contains("perc"))
+			color = QColor(220, 80, 60);
+		else if (name.contains("bass") || name.contains("sub") || name.contains("303"))
+			color = QColor(140, 60, 200);
+		else if (name.contains("lead") || name.contains("arp") || name.contains("synth"))
+			color = QColor(60, 180, 220);
+		else if (name.contains("pad") || name.contains("fx") || name.contains("vox"))
+			color = QColor(80, 200, 120);
+		else
+			color = QColor(200, 200, 80);
+		if (ch) { ch->setColor(color); }
+		t->setColor(std::optional<QColor>(color));
+	}
+}
 
 } // namespace lmms::gui
 

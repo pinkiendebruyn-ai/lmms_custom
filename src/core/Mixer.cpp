@@ -23,6 +23,7 @@
  */
 
 #include "Mixer.h"
+#include "VisualizerBridge.h"
 #include <QObject>
 
 #include <QDomElement>
@@ -816,6 +817,23 @@ void Mixer::masterMix( SampleFrame* _buf )
 		? 1.0f
 		: m_mixerChannels[0]->m_volumeModel.value();
 	MixHelpers::multiply(_buf, v, fpp);
+
+	// Visualizer telemetry
+	{
+		float peakL = 0.0f, peakR = 0.0f, rmsL = 0.0f, rmsR = 0.0f;
+		auto* left = planar.bufferPtr(0);
+		auto* right = planar.bufferPtr(1);
+		for (int i = 0; i < fpp; ++i)
+		{
+			peakL = std::max(peakL, std::fabs(left[i]));
+			peakR = std::max(peakR, std::fabs(right[i]));
+			rmsL += left[i] * left[i];
+			rmsR += right[i] * right[i];
+		}
+		rmsL = std::sqrt(rmsL / (fpp > 0 ? fpp : 1));
+		rmsR = std::sqrt(rmsR / (fpp > 0 ? fpp : 1));
+		VisualizerBridge::update(peakL, peakR, rmsL, rmsR, Engine::getSong()->getTempo(), 0);
+	}
 
 	// clear all channel buffers and
 	// reset channel process state
