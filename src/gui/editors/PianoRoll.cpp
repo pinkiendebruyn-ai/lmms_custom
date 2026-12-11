@@ -3874,6 +3874,7 @@ void PianoRoll::paintEvent(QPaintEvent * pe )
 			width() - m_whiteKeyWidth,
 			height() - PR_TOP_MARGIN);
 
+			const int topKey = qBound(0, m_startKey + m_pianoKeysVisible - 1, NumKeys - 1);
 			const int bottomKey = topKey - m_pianoKeysVisible;
 
 		QPolygonF editHandles;
