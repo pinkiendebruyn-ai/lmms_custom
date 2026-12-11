@@ -79,7 +79,7 @@ MixerChannel::MixerChannel( int idx, Model * _parent ) :
 	m_dependenciesMet(0),
 	m_channelIndex(idx)
 {
-	// Core DSP path is planar-only - no interleaved buffer allocation here
+	m_buffer.allocateInterleavedBuffer();
 }
 
 
@@ -214,7 +214,10 @@ void MixerChannel::doProcessing()
 			}
 		}
 		// Copy planar buffer to interleaved buffer to keep them in sync
-		toInterleaved(m_buffer.groupBuffers(0), m_buffer.interleavedBuffer());
+		if (m_buffer.interleavedBuffer().data())
+		{
+			toInterleaved(m_buffer.groupBuffers(0), m_buffer.interleavedBuffer());
+		}
 
 
 		const float v = m_volumeModel.value();
@@ -648,6 +651,7 @@ FloatModel * Mixer::channelSendModel( mix_ch_t fromChannel, mix_ch_t toChannel )
 
 void Mixer::mixToChannel(AudioBusHandle* busHandle, mix_ch_t dest)
 {
+	if (!busHandle) { return; }
 	const auto channel = m_mixerChannels[dest];
 	if (!channel->m_muteModel.value())
 	{
@@ -657,7 +661,10 @@ void Mixer::mixToChannel(AudioBusHandle* busHandle, mix_ch_t dest)
 		MixHelpers::add(channel->m_buffer.groupBuffers(0), buffer.groupBuffers(0));
 
 		// Copy the planar buffer to the temporary interleaved buffer so they stay in sync
-		toInterleaved(channel->m_buffer.groupBuffers(0), channel->m_buffer.interleavedBuffer());
+		if (channel->m_buffer.interleavedBuffer().data())
+		{
+			toInterleaved(channel->m_buffer.groupBuffers(0), channel->m_buffer.interleavedBuffer());
+		}
 
 		channel->m_buffer.mixSilenceFlags(buffer);
 		channel->m_buffer.updateAllSilenceFlags();
