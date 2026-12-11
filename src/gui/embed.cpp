@@ -65,7 +65,8 @@ auto loadSvgPixmap(const QString& resourceName, int width, int height) -> QPixma
 	if (width > 0 && height > 0) { svgSize.scale(width, height, Qt::IgnoreAspectRatio); }
 
 	// Scale the svg
-	qreal devicePixelRatio = QGuiApplication::primaryScreen()->devicePixelRatio();
+	const auto* screen = QGuiApplication::primaryScreen();
+	qreal devicePixelRatio = screen ? screen->devicePixelRatio() : 1.0;
 	svgSize *= devicePixelRatio;
 
 	QImage image(svgSize, QImage::Format_ARGB32);

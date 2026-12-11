@@ -164,24 +164,16 @@ void PluginFactory::discoverPlugins()
 	// Apply any plugin filters from environment LMMS_EXCLUDE_PLUGINS
 	filterPlugins(files);
 
-	// Sort for deterministic loading order (QSet iteration is randomized).
+	// Sort for deterministic loading order (QSet iteration is randomized),
+	// loading dependency libraries (e.g. ZynAddSubFxCore) first.
 	QList<QFileInfo> sortedFiles(files.begin(), files.end());
 	std::sort(sortedFiles.begin(), sortedFiles.end(),
-		[](const QFileInfo& a, const QFileInfo& b) { return a.absoluteFilePath() < b.absoluteFilePath(); });
-
-	// Cheap dependency handling: zynaddsubfx needs ZynAddSubFxCore. By loading
-	// all libraries twice we ensure that libZynAddSubFxCore is found.
-	// Keep the libraries alive for the duration of discovery so they are not
-	// unloaded (and their static state destroyed) before the second pass.
-	std::vector<std::shared_ptr<QLibrary>> preloaded;
-	preloaded.reserve(sortedFiles.size());
-	for (const QFileInfo& file : sortedFiles)
-	{
-		std::fprintf(stderr, "PluginFactory: preloading %s\n", file.absoluteFilePath().toUtf8().constData()); std::fflush(stderr);
-		auto library = std::make_shared<QLibrary>(file.absoluteFilePath());
-		library->load();
-		preloaded.push_back(library);
-	}
+		[](const QFileInfo& a, const QFileInfo& b) {
+			const bool aCore = a.baseName().contains("Core", Qt::CaseInsensitive);
+			const bool bCore = b.baseName().contains("Core", Qt::CaseInsensitive);
+			if (aCore != bCore) { return aCore; }
+			return a.absoluteFilePath() < b.absoluteFilePath();
+		});
 
 	for (const QFileInfo& file : sortedFiles)
 	{
