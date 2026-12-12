@@ -1219,7 +1219,7 @@ void SongEditorWindow::exportStems()
 			Engine::mixer()->mixerChannel(i)->m_soloModel.setValue(i == ch);
 		}
 		QString outPath = dir + QString("/%1_stem.wav").arg(ch);
-		OutputSettings os(Engine::audioEngine()->sampleRate(), 0, OutputSettings::BitDepth::Depth24Bit);
+		OutputSettings os(Engine::audioEngine()->outputSampleRate(), 0, OutputSettings::BitDepth::Depth24Bit);
 		ProjectRenderer renderer(os, ProjectRenderer::ExportFileFormat::Wave, outPath);
 		renderer.startProcessing();
 		renderer.wait();
