@@ -152,6 +152,7 @@ public:
 
 	void setXOffset(const int x);
 	void addArrangementMarker(const TimePos& pos, const QString& label);
+	const auto& arrangementMarkers() const { return m_arrangementMarkers; }
 
 	void addToolButtons(QToolBar* _tool_bar );
 
@@ -232,6 +233,7 @@ private:
 	float m_ppb;
 	float m_snapSize = 1.f;
 	Timeline* m_timeline;
+	QList<ArrangementMarker> m_arrangementMarkers;
 	// Leftmost position visible in parent editor
 	const TimePos & m_begin;
 

@@ -472,8 +472,6 @@ TimeLineWidget::AutoScrollState TimeLineWidget::defaultAutoScrollState()
 }
 
 
-} // namespace lmms::gui
-
 void TimeLineWidget::addArrangementMarker(const TimePos& pos, const QString& label)
 {
 	ArrangementMarker m;
@@ -482,4 +480,6 @@ void TimeLineWidget::addArrangementMarker(const TimePos& pos, const QString& lab
 	m_arrangementMarkers.append(m);
 	update();
 }
+
+} // namespace lmms::gui
 
