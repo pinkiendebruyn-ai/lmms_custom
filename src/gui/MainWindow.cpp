@@ -26,6 +26,7 @@
 #include <cstdio>
 
 #include <QApplication>
+#include <QVBoxLayout>
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QRegularExpression>
@@ -210,6 +211,15 @@ MainWindow::MainWindow() :
 	vbox->addWidget( m_toolBar );
 	vbox->addWidget( w );
 	setCentralWidget( main_widget );
+
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_H), this, [this]() {
+		QDialog dlg(this);
+		dlg.setWindowTitle(tr("Project Health Inspector"));
+		QVBoxLayout* v = new QVBoxLayout(&dlg);
+		v->addWidget(new QLabel(tr("Project Health Inspector"), &dlg));
+		v->addWidget(new QLabel(tr("Channels: %1").arg(Engine::mixer()->numChannels()), &dlg));
+		dlg.exec();
+	});
 
 	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V), this, [this]() {
 		QString path = Engine::getSong()->projectFileName();

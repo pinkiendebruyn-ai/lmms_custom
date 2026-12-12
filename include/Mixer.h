@@ -196,6 +196,7 @@ public:
 	// add a new channel to the mixer.
 	// returns the index of the channel that was just added
 	int createChannel();
+	int createGroupBus(const QString& name);
 
 	// delete a channel from the mixer.
 	void deleteChannel(int index);

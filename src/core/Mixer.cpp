@@ -322,6 +322,15 @@ Mixer::~Mixer()
 
 
 
+int Mixer::createGroupBus(const QString& name)
+{
+	int idx = createChannel();
+	if (idx >= 0 && idx < (int)m_mixerChannels.size()) {
+		m_mixerChannels[idx]->m_name = name;
+	}
+	return idx;
+}
+
 int Mixer::createChannel()
 {
 	const int index = m_mixerChannels.size();

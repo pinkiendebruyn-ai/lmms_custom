@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(convolutionreverb ConvolutionReverb.cpp ConvolutionReverbControls.cpp ConvolutionReverbControlDialog.cpp MOCFILES ConvolutionReverbControls.h ConvolutionReverbControlDialog.h EMBEDDED_RESOURCES artwork.svg)

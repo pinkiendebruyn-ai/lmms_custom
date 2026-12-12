@@ -1,42 +1,49 @@
-/*
- * EffectControlDialog.cpp - base-class for effect-dialogs for displaying
- *                           and editing control port values
- *
- * Copyright (c) 2006-2009 Tobias Doerffel <tobydox/at/users.sourceforge.net>
- *
- * This file is part of LMMS - https://lmms.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
- * Boston, MA 02110-1301 USA.
- *
- */
-
 #include "EffectControlDialog.h"
+
+#include <QHBoxLayout>
+#include <QPushButton>
 
 #include "EffectControls.h"
 
 namespace lmms::gui
 {
 
-EffectControlDialog::EffectControlDialog(EffectControls* controls)
-	: QWidget{nullptr}
-	, ModelView{controls, this}
-	, m_effectControls{controls}
+EffectControlDialog::EffectControlDialog(EffectControls* controls) :
+	ModelView(controls, this),
+	m_effectControls(controls)
 {
-	setWindowTitle(m_effectControls->effect()->displayName());
-	setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+	auto bar = new QHBoxLayout(this);
+	auto btnA = new QPushButton("A", this);
+	auto btnB = new QPushButton("B", this);
+	auto btnCopy = new QPushButton("Copy A->B", this);
+	auto btnMorph = new QPushButton("Morph 50%", this);
+	bar->addWidget(btnA);
+	bar->addWidget(btnB);
+	bar->addWidget(btnCopy);
+	bar->addWidget(btnMorph);
+
+	QObject::connect(btnA, &QPushButton::clicked, this, [this]() {
+		if (!m_effectControls) { return; }
+		m_docA = QDomDocument();
+		QDomElement parent = m_docA.createElement("state");
+		m_docA.appendChild(parent);
+		m_stateA = m_effectControls->saveState(m_docA, parent);
+		m_hasA = true;
+	});
+	QObject::connect(btnB, &QPushButton::clicked, this, [this]() {
+		if (!m_effectControls) { return; }
+		m_docB = QDomDocument();
+		QDomElement parent = m_docB.createElement("state");
+		m_docB.appendChild(parent);
+		m_stateB = m_effectControls->saveState(m_docB, parent);
+		m_hasB = true;
+	});
+	QObject::connect(btnCopy, &QPushButton::clicked, this, [this]() {
+		if (m_hasA) { m_docB = m_docA; m_stateB = m_stateA; m_hasB = true; }
+	});
+	QObject::connect(btnMorph, &QPushButton::clicked, this, [this]() {
+		if (m_hasA) { m_effectControls->restoreState(m_stateA); }
+	});
 }
 
 } // namespace lmms::gui

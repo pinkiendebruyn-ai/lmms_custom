@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(multibandcomp MultiBandComp.cpp MultiBandCompControls.cpp MultiBandCompControlDialog.cpp MOCFILES MultiBandCompControls.h MultiBandCompControlDialog.h EMBEDDED_RESOURCES artwork.svg)

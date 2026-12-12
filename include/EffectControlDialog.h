@@ -27,6 +27,8 @@
 #define LMMS_GUI_EFFECT_CONTROL_DIALOG_H
 
 #include <QWidget>
+#include <QDomDocument>
+#include <QDomElement>
 
 #include "ModelView.h"
 
@@ -46,6 +48,9 @@ public:
 
 protected:
 	EffectControls* m_effectControls;
+	QDomDocument m_docA, m_docB;
+	QDomElement m_stateA, m_stateB;
+	bool m_hasA = false, m_hasB = false;
 };
 
 } // namespace gui
