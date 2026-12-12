@@ -8,6 +8,8 @@
 namespace lmms
 {
 
+namespace gui { class PolyFMView; }
+
 class NotePlayHandle;
 
 class PolyFM : public Instrument

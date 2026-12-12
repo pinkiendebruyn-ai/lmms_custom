@@ -28,7 +28,7 @@ Plugin::Descriptor PLUGIN_EXPORT polyfm_plugin_descriptor =
 }
 
 PolyFM::PolyFM(InstrumentTrack* _instrument_track) :
-	Instrument(_instrument_track),
+	Instrument(_instrument_track, &polyfm_plugin_descriptor),
 	m_volumeModel(1.0f, 0.0f, 2.0f, 0.001f, this),
 	m_attackModel(10.0f, 1.0f, 1000.0f, 1.0f, this),
 	m_decayModel(100.0f, 1.0f, 2000.0f, 1.0f, this),
@@ -41,11 +41,11 @@ void PolyFM::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 {
 	const f_cnt_t fpp = Engine::audioEngine()->framesPerPeriod();
 	const float sr = Engine::audioEngine()->outputSampleRate();
-	float* phasePtr = reinterpret_cast<float*>(_n->pluginData());
-	if (!phasePtr) { phasePtr = new float(0.0f); _n->setPluginData(phasePtr); }
+	float* phasePtr = reinterpret_cast<float*>(_n->m_pluginData);
+	if (!phasePtr) { phasePtr = new float(0.0f); _n->m_pluginData = phasePtr; }
 	float phase = *phasePtr;
 	float freq = _n->frequency();
-	float vol = _n->volume() / 127.0f * m_volumeModel.value();
+	float vol = _n->getVolume() / 127.0f * m_volumeModel.value();
 	float atk = m_attackModel.value() / 1000.0f;
 	float dec = m_decayModel.value() / 1000.0f;
 	float sus = m_sustainModel.value();
