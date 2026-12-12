@@ -2321,7 +2321,7 @@ void AutomationEditorWindow::updateEditTanButton()
 void AutomationEditorWindow::generateCurveLFO()
 {
 	if (!m_editor || !m_editor->validClip()) { return; }
-	AutomationClip* clip = m_editor->currentClip();
+	auto* clip = const_cast<AutomationClip*>(m_editor->currentClip());
 	if (!clip) { return; }
 	clip->addJournalCheckPoint();
 
@@ -2374,7 +2374,8 @@ void AutomationEditorWindow::generateCurveLFO()
 			float out = minV + (maxV - minV) * (mn->value()/100.0f + (mx->value()/100.0f - mn->value()/100.0f) * val);
 			clip->putValue(TimePos(t), out);
 		}
-		clip->update();
+		emit clip->dataChanged();
+		m_editor->update();
 		dlg.accept();
 	});
 	dlg.exec();

@@ -1260,7 +1260,7 @@ void SongEditorWindow::freezeSelectedTrack()
 	}
 
 	// render to file
-	QString dir = Engine::configManager()->workingDir() + "samples/frozen/";
+	QString dir = ConfigManager::inst()->workingDir() + "samples/frozen/";
 	QDir().mkpath(dir);
 	QString outPath = dir + target->name() + "_frozen.wav";
 	OutputSettings os(Engine::audioEngine()->outputSampleRate(), 0, OutputSettings::BitDepth::Depth24Bit);
