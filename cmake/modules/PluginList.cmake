@@ -68,6 +68,8 @@ SET(LMMS_PLUGIN_LIST
 	SubTightener
 	MasterStrip
 	AcidShaper
+	TransientShaper
+	StereoImager
 	SlicerT
 	SpectrumAnalyzer
 	StereoEnhancer

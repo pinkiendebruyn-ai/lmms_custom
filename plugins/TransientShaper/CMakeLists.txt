@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(transientshaper TransientShaper.cpp TransientShaperControls.cpp TransientShaperControlDialog.cpp MOCFILES TransientShaperControls.h TransientShaperControlDialog.h EMBEDDED_RESOURCES artwork.svg)

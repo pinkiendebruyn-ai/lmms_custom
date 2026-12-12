@@ -32,6 +32,7 @@
 #include "ThreadableJob.h"
 
 #include <atomic>
+#include <array>
 #include <optional>
 #include <QColor>
 
@@ -224,6 +225,11 @@ public:
 	{
 		return m_mixerChannels.size();
 	}
+
+	// Master metering telemetry
+	std::atomic<float> m_shortTermLufs{0.0f};
+	std::atomic<float> m_phaseCorrelation{1.0f};
+	std::array<std::atomic<float>, 16> m_spectrumBands{};
 
 	MixerRouteVector m_mixerRoutes;
 

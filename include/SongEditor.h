@@ -191,6 +191,7 @@ public:
 	SongEditor* m_editor;
 	void syncEditMode();
 	void autoRouteAndColorTracks();
+	void exportStems();
 
 protected:
 	void resizeEvent( QResizeEvent * event ) override;

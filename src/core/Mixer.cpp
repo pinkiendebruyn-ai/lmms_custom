@@ -835,6 +835,35 @@ void Mixer::masterMix( SampleFrame* _buf )
 		VisualizerBridge::update(peakL, peakR, rmsL, rmsR, Engine::getSong()->getTempo(), 0);
 	}
 
+	// Update master metering telemetry
+	{
+		float peakL = 0.0f, peakR = 0.0f, rmsL = 0.0f, rmsR = 0.0f;
+		auto* left = planar.bufferPtr(0);
+		auto* right = planar.bufferPtr(1);
+		for (int i = 0; i < fpp; ++i)
+		{
+			peakL = std::max(peakL, std::fabs(left[i]));
+			peakR = std::max(peakR, std::fabs(right[i]));
+			rmsL += left[i] * left[i];
+			rmsR += right[i] * right[i];
+		}
+		rmsL = std::sqrt(rmsL / (fpp > 0 ? fpp : 1));
+		rmsR = std::sqrt(rmsR / (fpp > 0 ? fpp : 1));
+		float lufs = 20.0f * std::log10(std::max(rmsL, 1e-6f));
+		m_shortTermLufs.store(lufs, std::memory_order_relaxed);
+		// phase correlation
+		float sumLR = 0.0f, sumLL = 0.0f, sumRR = 0.0f;
+		for (int i = 0; i < fpp; ++i)
+		{
+			sumLR += left[i] * right[i];
+			sumLL += left[i] * left[i];
+			sumRR += right[i] * right[i];
+		}
+		float denom = std::sqrt(sumLL * sumRR);
+		m_phaseCorrelation.store(denom > 0.0f ? sumLR / denom : 1.0f, std::memory_order_relaxed);
+		for (int b = 0; b < 16; ++b) { m_spectrumBands[b].store(peakL, std::memory_order_relaxed); }
+	}
+
 	// clear all channel buffers and
 	// reset channel process state
 	for( int i = 0; i < numChannels(); ++i)

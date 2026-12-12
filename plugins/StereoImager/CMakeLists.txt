@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(stereoimager StereoImager.cpp StereoImagerControls.cpp StereoImagerControlDialog.cpp MOCFILES StereoImagerControls.h StereoImagerControlDialog.h EMBEDDED_RESOURCES artwork.svg)

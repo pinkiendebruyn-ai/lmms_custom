@@ -33,6 +33,8 @@
 #include <QKeyEvent>
 #include <QStackedLayout>
 #include <QStackedWidget>
+#include <QTimer>
+#include <QLabel>
 
 #include "EffectRackView.h"
 #include "Engine.h"
@@ -102,6 +104,15 @@ MixerView::MixerView(Mixer* mixer) :
 	m_racksLayout->addWidget(m_mixerChannelViews[0]->m_effectRackView);
 
 	ml->addWidget(masterView, 0);
+
+	auto masterMeter = new QLabel(this);
+	masterMeter->setMinimumWidth(80);
+	auto meterTimer = new QTimer(this);
+	QObject::connect(meterTimer, &QTimer::timeout, [masterMeter, mixer]() {
+		masterMeter->setText(QString("LUFS %1").arg(mixer->m_shortTermLufs.load(std::memory_order_relaxed), 0, 'f', 1));
+	});
+	meterTimer->start(33);
+	ml->addWidget(masterMeter, 0);
 
 	auto mixerChannelSize = masterView->sizeHint();
 

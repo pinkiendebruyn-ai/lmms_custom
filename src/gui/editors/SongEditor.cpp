@@ -26,11 +26,16 @@
 #include "InstrumentTrack.h"
 #include "SampleTrack.h"
 #include "Mixer.h"
+#include "ProjectRenderer.h"
+#include "OutputSettings.h"
 
 #include <cmath>
+#include <vector>
 #include <cstdio>
 
 #include <QAction>
+#include <QMessageBox>
+#include <QFileDialog>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QMdiArea>
@@ -962,6 +967,10 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	connect(autoRouteAction, &QAction::triggered, this, &SongEditorWindow::autoRouteAndColorTracks);
 	trackActionsToolBar->addAction(autoRouteAction);
 
+	auto exportStemsAction = new QAction(tr("Export Stems (WAV)..."), this);
+	connect(exportStemsAction, &QAction::triggered, this, &SongEditorWindow::exportStems);
+	trackActionsToolBar->addAction(exportStemsAction);
+
 
 	// Edit actions
 	DropToolBar *editActionsToolBar = addDropToolBarToTop(tr("Edit actions"));
@@ -1189,6 +1198,38 @@ void SongEditorWindow::autoRouteAndColorTracks()
 		if (ch) { ch->setColor(color); }
 		t->setColor(std::optional<QColor>(color));
 	}
+}
+
+
+void SongEditorWindow::exportStems()
+{
+	QString dir = QFileDialog::getExistingDirectory(this, tr("Select output directory"));
+	if (dir.isEmpty()) { return; }
+	int numCh = Engine::mixer()->numChannels();
+	// save original mute states
+	std::vector<bool> muted(numCh), soloed(numCh);
+	for (int i = 0; i < numCh; ++i) {
+		muted[i] = Engine::mixer()->mixerChannel(i)->m_muteModel.value();
+		soloed[i] = Engine::mixer()->mixerChannel(i)->m_soloModel.value();
+	}
+	for (int ch = 1; ch < numCh; ++ch) {
+		// solo this channel
+		for (int i = 0; i < numCh; ++i) {
+			Engine::mixer()->mixerChannel(i)->m_muteModel.setValue(i != ch);
+			Engine::mixer()->mixerChannel(i)->m_soloModel.setValue(i == ch);
+		}
+		QString outPath = dir + QString("/%1_stem.wav").arg(ch);
+		OutputSettings os(Engine::audioEngine()->sampleRate(), 0, OutputSettings::BitDepth::Depth24Bit);
+		ProjectRenderer renderer(os, ProjectRenderer::ExportFileFormat::Wave, outPath);
+		renderer.startProcessing();
+		renderer.wait();
+	}
+	// restore
+	for (int i = 0; i < numCh; ++i) {
+		Engine::mixer()->mixerChannel(i)->m_muteModel.setValue(muted[i]);
+		Engine::mixer()->mixerChannel(i)->m_soloModel.setValue(soloed[i]);
+	}
+	QMessageBox::information(this, tr("Stem Export"), tr("Stem export complete."));
 }
 
 } // namespace lmms::gui
