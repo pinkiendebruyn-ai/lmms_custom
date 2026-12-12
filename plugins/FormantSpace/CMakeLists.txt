@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(formantspace FormantSpace.cpp FormantSpaceControls.cpp FormantSpaceControlDialog.cpp MOCFILES FormantSpaceControls.h FormantSpaceControlDialog.h EMBEDDED_RESOURCES artwork.svg)

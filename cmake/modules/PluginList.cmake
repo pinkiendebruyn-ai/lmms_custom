@@ -54,6 +54,7 @@ SET(LMMS_PLUGIN_LIST
 	# Nes  # disabled for faster builds
 	OpulenZ
 	Organic
+	WaveMorph
 	PolyFM
 	Oscilloscope
 	# FreeBoy  # disabled for faster builds
@@ -65,6 +66,7 @@ SET(LMMS_PLUGIN_LIST
 	# Sfxr  # disabled for faster builds
 	# Sid  # disabled for faster builds
 	SlewDistortion
+	FormantSpace
 	TapeDelay
 	RavePump
 	SubTightener

@@ -1210,3 +1210,8 @@ lmms--gui--LmmsPalette {
 	qproperty-highlight: #262b30;
 	qproperty-highlightedText: #d1d8e4;
 }
+
+/* Crisp window borders */
+QMainWindow, QSplitter::handle, QTabWidget::pane { border: 2px solid #3b424c; }
+SubWindow { border: 2px solid #3b424c; }
+QSplitter::handle:hover { background: #38bdf8; }

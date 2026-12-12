@@ -26,6 +26,9 @@
 #include <cstdio>
 
 #include <QApplication>
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QRegularExpression>
 #include <QDialog>
 #include <QLineEdit>
 #include <QListWidget>
@@ -207,6 +210,27 @@ MainWindow::MainWindow() :
 	vbox->addWidget( m_toolBar );
 	vbox->addWidget( w );
 	setCentralWidget( main_widget );
+
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V), this, [this]() {
+		QString path = Engine::getSong()->projectFileName();
+		if (path.isEmpty()) {
+			path = QFileDialog::getSaveFileName(this, tr("Save Project As"));
+			if (path.isEmpty()) { return; }
+		}
+		QFileInfo fi(path);
+		QString dir = fi.absolutePath();
+		QString base = fi.completeBaseName();
+		// strip existing version suffix
+		QRegularExpression re("_v(\\d{3})$");
+		QRegularExpressionMatch m = re.match(base);
+		if (m.hasMatch()) { base = base.left(base.length() - m.captured(0).length()); }
+		// find next version
+		int v = 1;
+		while (QFile::exists(dir + "/" + base + QString("_v%1").arg(v,3,10,QChar('0')) + "." + fi.suffix())) { ++v; }
+		QString newPath = dir + "/" + base + QString("_v%1").arg(v,3,10,QChar('0')) + "." + fi.suffix();
+		Engine::getSong()->saveProjectFile(newPath);
+		QMessageBox::information(this, tr("Versioned Snapshot"), tr("Saved %1").arg(QFileInfo(newPath).fileName()));
+	});
 
 	new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this, [this]() {
 		QDialog dlg(this);
