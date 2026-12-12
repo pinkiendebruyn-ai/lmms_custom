@@ -221,6 +221,19 @@ void TimeLineWidget::paintEvent( QPaintEvent * )
 		p.drawPixmap(markerX(m_timeline->pos()) - (marker.width() / 2),
 			height() - marker.height(), marker);
 	}
+
+	// Draw arrangement markers
+	p.setClipping(false);
+	p.setOpacity(1.0);
+	for (const auto& m : m_arrangementMarkers)
+	{
+		int x = markerX(m.pos);
+		if (x < m_xOffset || x > width()) { continue; }
+		p.setBrush(m.color);
+		p.setPen(Qt::black);
+		p.drawRect(x - 6, 0, 12, 12);
+		p.drawText(x + 8, 12, m.label);
+	}
 }
 
 auto TimeLineWidget::getClickedTime(const int xPosition) const -> TimePos
@@ -460,3 +473,13 @@ TimeLineWidget::AutoScrollState TimeLineWidget::defaultAutoScrollState()
 
 
 } // namespace lmms::gui
+
+void TimeLineWidget::addArrangementMarker(const TimePos& pos, const QString& label)
+{
+	ArrangementMarker m;
+	m.pos = pos;
+	m.label = label;
+	m_arrangementMarkers.append(m);
+	update();
+}
+

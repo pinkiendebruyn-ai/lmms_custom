@@ -50,6 +50,13 @@ class TextFloat;
 
 
 
+struct ArrangementMarker
+{
+	TimePos pos;
+	QString label;
+	QColor color = Qt::yellow;
+};
+
 class TimeLineWidget : public QWidget
 {
 	Q_OBJECT
@@ -144,6 +151,7 @@ public:
 	}
 
 	void setXOffset(const int x);
+	void addArrangementMarker(const TimePos& pos, const QString& label);
 
 	void addToolButtons(QToolBar* _tool_bar );
 

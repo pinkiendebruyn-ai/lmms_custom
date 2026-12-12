@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(polyfm PolyFM.cpp PolyFM.h MOCFILES PolyFM.h EMBEDDED_RESOURCES *.png)
