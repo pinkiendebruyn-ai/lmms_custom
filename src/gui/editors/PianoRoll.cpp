@@ -1027,6 +1027,12 @@ void PianoRoll::stampChord()
 	if (!hasValidMidiClip()) { return; }
 	m_midiClip->addJournalCheckPoint();
 
+	TimePos stampPos(0);
+	{
+		int relTicks = Engine::getSong()->getPlayPos(Song::PlayMode::Song).getTicks() - m_midiClip->startPosition().getTicks();
+		if (relTicks > 0) { stampPos = TimePos(relTicks); }
+	}
+
 	QDialog dlg(this);
 	dlg.setWindowTitle(tr("Chord & Voicing Stamper"));
 	QVBoxLayout* v = new QVBoxLayout(&dlg);
@@ -1111,12 +1117,12 @@ void PianoRoll::stampChord()
 		}
 		int root = rootMidi + octSpin->value()*12;
 		for (int interval : iv) {
-			Note n(root + interval, m_midiClip->pos(), TimePos(durTicks));
+			Note n(root + interval, stampPos, TimePos(durTicks));
 			n.setVolume(MaxVolume - 10);
 			m_midiClip->addNote(n, false);
 		}
 		if (addBass) {
-			Note n(root - 12, m_midiClip->pos(), TimePos(durTicks));
+			Note n(root - 12, stampPos, TimePos(durTicks));
 			n.setVolume(MaxVolume - 5);
 			m_midiClip->addNote(n, false);
 		}
@@ -1140,7 +1146,6 @@ void PianoRoll::stampChord()
 			for (int bar = 0; bar < 4; ++bar) {
 				int d = degs[progIdx][bar];
 				int chordRoot = rootMidi + (d * 2); // rough
-				m_midiClip->pos(); // no-op
 				// set clip pos by adding notes at bar offset
 				// We'll temporarily use durTicks and offset
 				// Use Note pos offset
