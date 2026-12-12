@@ -23,6 +23,7 @@
  */
 
 #include "MainWindow.h"
+#include "SessionView.h"
 #include "Mixer.h"
 #include <cstdio>
 
@@ -212,6 +213,11 @@ MainWindow::MainWindow() :
 	vbox->addWidget( m_toolBar );
 	vbox->addWidget( w );
 	setCentralWidget( main_widget );
+
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S), this, [this]() {
+		auto* sv = new lmms::gui::SessionView(this);
+		sv->show();
+	});
 
 	new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_H), this, [this]() {
 		QDialog dlg(this);

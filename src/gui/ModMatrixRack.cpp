@@ -1,0 +1,8 @@
+#include "ModMatrixRack.h"
+
+#include <QVBoxLayout>
+#include <QLabel>
+
+namespace lmms::gui
+{
+}
