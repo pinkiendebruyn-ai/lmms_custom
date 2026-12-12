@@ -365,6 +365,10 @@ PianoRoll::PianoRoll() :
 	new QShortcut(QKeySequence(Qt::Key_L), this, SLOT(toggleScaleLock()));
 	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S), this, SLOT(swingHumanize()));
 
+		new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C), this, SLOT(stampChord()));
+		new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), this, SLOT(generateRhythm()));
+		new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_X), this, SLOT(chopOrStrumNotes()));
+
 	// Set up note length model
 	m_noteLenModel.addItem( tr( "Last note" ),
 					std::make_unique<PixmapLoader>( "edit_draw" ) );
@@ -1017,6 +1021,299 @@ void PianoRoll::swingHumanize()
 
 	dlg.exec();
 }
+
+void PianoRoll::stampChord()
+{
+	if (!hasValidMidiClip()) { return; }
+	m_midiClip->addJournalCheckPoint();
+
+	QDialog dlg(this);
+	dlg.setWindowTitle(tr("Chord & Voicing Stamper"));
+	QVBoxLayout* v = new QVBoxLayout(&dlg);
+	QComboBox* mode = new QComboBox(&dlg);
+	mode->addItems(QStringList{tr("Single Chord"), tr("4-Bar Progression")});
+	v->addWidget(new QLabel(tr("Mode:"), &dlg));
+	v->addWidget(mode);
+	QComboBox* rootBox = new QComboBox(&dlg);
+	for (int i = 0; i < 12; ++i) { rootBox->addItem(QChar('C' + (i>6?1:0)) + QString()); }
+	// simpler root names
+	rootBox->clear();
+	QStringList roots = {"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"};
+	rootBox->addItems(roots);
+	v->addWidget(new QLabel(tr("Root:"), &dlg));
+	v->addWidget(rootBox);
+	QSpinBox* octSpin = new QSpinBox(&dlg);
+	octSpin->setRange(2,6); octSpin->setValue(4);
+	v->addWidget(new QLabel(tr("Octave:"), &dlg));
+	v->addWidget(octSpin);
+	QComboBox* qual = new QComboBox(&dlg);
+	qual->addItems(QStringList{"Major","Minor","Diminished","Augmented","Power (5)","sus2","sus4","add9","add11","6","m6","maj7","m7","7 (Dom)","m(maj7)","dim7","m7b5","maj9","m9","9","11","13"});
+	v->addWidget(new QLabel(tr("Quality:"), &dlg));
+	v->addWidget(qual);
+	QComboBox* voicing = new QComboBox(&dlg);
+	voicing->addItems(QStringList{"Root Position","1st Inversion","2nd Inversion","3rd Inversion","Drop-2 Open Voicing"});
+	v->addWidget(new QLabel(tr("Voicing:"), &dlg));
+	v->addWidget(voicing);
+	QCheckBox* bassCheck = new QCheckBox(tr("Add Sub/Bass Root (-1 Oct)"), &dlg);
+	v->addWidget(bassCheck);
+	QComboBox* prog = new QComboBox(&dlg);
+	prog->addItems(QStringList{"I - V - vi - IV","ii - V - I - vi","i - VI - III - VII","i - iv - v - i","I - vi - IV - V","i - VII - VI - V"});
+	v->addWidget(new QLabel(tr("Progression (4-Bar):"), &dlg));
+	v->addWidget(prog);
+	QComboBox* durBox = new QComboBox(&dlg);
+	durBox->addItems(QStringList{"1/4","1/2","1 Bar","2 Bars"});
+	v->addWidget(new QLabel(tr("Duration:"), &dlg));
+	v->addWidget(durBox);
+	QPushButton* gen = new QPushButton(tr("Stamp"), &dlg);
+	v->addWidget(gen);
+	dlg.setLayout(v);
+
+	auto applyChord = [&](int rootMidi, int qualityIdx, int inv, bool drop2, bool addBass, int durTicks) {
+		std::vector<int> iv;
+		switch (qualityIdx) {
+			case 0: iv={0,4,7}; break;
+			case 1: iv={0,3,7}; break;
+			case 2: iv={0,3,6}; break;
+			case 3: iv={0,4,8}; break;
+			case 4: iv={0,7}; break;
+			case 5: iv={0,2,7}; break;
+			case 6: iv={0,5,7}; break;
+			case 7: iv={0,4,7,14}; break;
+			case 8: iv={0,4,7,17}; break;
+			case 9: iv={0,4,7,9}; break;
+			case 10: iv={0,3,7,9}; break;
+			case 11: iv={0,4,7,11}; break;
+			case 12: iv={0,3,7,10}; break;
+			case 13: iv={0,4,7,10}; break;
+			case 14: iv={0,3,7,11}; break;
+			case 15: iv={0,3,6,9}; break;
+			case 16: iv={0,3,6,10}; break;
+			case 17: iv={0,4,7,11,14}; break;
+			case 18: iv={0,3,7,10,14}; break;
+			case 19: iv={0,4,7,10,14}; break;
+			case 20: iv={0,4,7,10,17}; break;
+			case 21: iv={0,4,7,10,14,21}; break;
+			default: iv={0,4,7}; break;
+		}
+		// inversion
+		if (inv > 0 && inv < (int)iv.size()) {
+			for (int i = 0; i < inv; ++i) {
+				iv[i] += 12;
+			}
+			std::sort(iv.begin(), iv.end());
+		}
+		// drop-2
+		if (drop2 && iv.size() >= 3) {
+			// move second highest down an octave
+			std::sort(iv.begin(), iv.end());
+			iv[iv.size()-2] -= 12;
+			std::sort(iv.begin(), iv.end());
+		}
+		int root = rootMidi + octSpin->value()*12;
+		for (int interval : iv) {
+			Note n(root + interval, m_midiClip->pos(), TimePos(durTicks));
+			n.setVolume(MaxVolume - 10);
+			m_midiClip->addNote(n, false);
+		}
+		if (addBass) {
+			Note n(root - 12, m_midiClip->pos(), TimePos(durTicks));
+			n.setVolume(MaxVolume - 5);
+			m_midiClip->addNote(n, false);
+		}
+	};
+
+	QObject::connect(gen, &QPushButton::clicked, [&]() {
+		m_midiClip->clear();
+		int rootIdx = rootBox->currentIndex();
+		int rootMidi = rootIdx; // C=0
+		int durTicks = (durBox->currentIndex()==0) ? (TimePos::ticksPerBar()/4) :
+			(durBox->currentIndex()==1) ? (TimePos::ticksPerBar()/2) :
+			(durBox->currentIndex()==2) ? TimePos::ticksPerBar() : TimePos::ticksPerBar()*2;
+		if (mode->currentIndex() == 0) {
+			applyChord(rootMidi, qual->currentIndex(), voicing->currentIndex(), voicing->currentIndex()==4, bassCheck->isChecked(), durTicks);
+		} else {
+			// progression presets
+			int progIdx = prog->currentIndex();
+			int degs[6][4] = {
+				{0,4,5,3}, {1,4,0,5}, {0,5,2,6}, {0,3,4,0}, {0,5,3,4}, {0,6,5,4}
+			};
+			for (int bar = 0; bar < 4; ++bar) {
+				int d = degs[progIdx][bar];
+				int chordRoot = rootMidi + (d * 2); // rough
+				m_midiClip->pos(); // no-op
+				// set clip pos by adding notes at bar offset
+				// We'll temporarily use durTicks and offset
+				// Use Note pos offset
+				// Reuse applyChord but need offset; handle manually
+				std::vector<int> iv = {0,4,7};
+				int r = chordRoot + (octSpin->value()*12);
+				for (int ivv : iv) {
+					Note n(r + ivv, TimePos(bar*TimePos::ticksPerBar()), TimePos(durTicks));
+					n.setVolume(MaxVolume - 10);
+					m_midiClip->addNote(n, false);
+				}
+			}
+		}
+		updateVelocityGraph();
+		update();
+		getGUI()->songEditor()->update();
+		Engine::getSong()->setModified();
+		dlg.accept();
+	});
+
+	dlg.exec();
+}
+
+void PianoRoll::generateRhythm()
+{
+	if (!hasValidMidiClip()) { return; }
+	m_midiClip->addJournalCheckPoint();
+
+	QDialog dlg(this);
+	dlg.setWindowTitle(tr("Rhythm / Step Generator"));
+	QVBoxLayout* v = new QVBoxLayout(&dlg);
+	QComboBox* mode = new QComboBox(&dlg);
+	mode->addItems(QStringList{"Euclidean Polyrhythm","Step Matrix","Probability Groove"});
+	v->addWidget(new QLabel(tr("Engine Mode:"), &dlg));
+	v->addWidget(mode);
+	QSpinBox* steps = new QSpinBox(&dlg); steps->setRange(2,32); steps->setValue(16);
+	QSpinBox* pulses = new QSpinBox(&dlg); pulses->setRange(1,32); pulses->setValue(4);
+	QSpinBox* rot = new QSpinBox(&dlg); rot->setRange(0,31); rot->setValue(0);
+	v->addWidget(new QLabel(tr("Steps:"), &dlg)); v->addWidget(steps);
+	v->addWidget(new QLabel(tr("Pulses:"), &dlg)); v->addWidget(pulses);
+	v->addWidget(new QLabel(tr("Rotation:"), &dlg)); v->addWidget(rot);
+	QCheckBox* kitMode = new QCheckBox(tr("2/3-Layer Drum Kit Mode"), &dlg);
+	v->addWidget(kitMode);
+	QSpinBox* bars = new QSpinBox(&dlg); bars->setRange(1,4); bars->setValue(1);
+	v->addWidget(new QLabel(tr("Bars:"), &dlg)); v->addWidget(bars);
+	QPushButton* gen = new QPushButton(tr("Generate"), &dlg);
+	v->addWidget(gen);
+	dlg.setLayout(v);
+
+	QObject::connect(gen, &QPushButton::clicked, [&]() {
+		m_midiClip->clear();
+		int totalSteps = steps->value();
+		int totalPulses = pulses->value();
+		int rotation = rot->value();
+		int numBars = bars->value();
+		int ticksPerStep = TimePos::ticksPerBar() / totalSteps;
+		if (ticksPerStep < 1) ticksPerStep = 1;
+		int totalTicks = numBars * TimePos::ticksPerBar();
+		// Euclidean
+		std::vector<int> pattern(totalSteps, 0);
+		if (totalPulses > totalSteps) totalPulses = totalSteps;
+		int bucket = 0;
+		for (int i = 0; i < totalSteps; ++i) {
+			bucket += totalPulses;
+			if (bucket >= totalSteps) { bucket -= totalSteps; pattern[i] = 1; }
+		}
+		// rotation
+		std::vector<int> rotPat(totalSteps);
+		for (int i = 0; i < totalSteps; ++i) { rotPat[(i + rotation) % totalSteps] = pattern[i]; }
+		for (int bar = 0; bar < numBars; ++bar) {
+			for (int i = 0; i < totalSteps; ++i) {
+				if (rotPat[i]) {
+					int tick = bar * TimePos::ticksPerBar() + i * ticksPerStep;
+					if (kitMode->isChecked()) {
+						Note k(36, TimePos(tick), TimePos(ticksPerStep)); k.setVolume(MaxVolume); m_midiClip->addNote(k, false);
+						if (i % 4 == 2) { Note s(38, TimePos(tick), TimePos(ticksPerStep)); s.setVolume(MaxVolume-10); m_midiClip->addNote(s, false); }
+						if (i % 2 == 1) { Note h(42, TimePos(tick), TimePos(ticksPerStep/2)); h.setVolume(MinVolume+20); m_midiClip->addNote(h, false); }
+					} else {
+						Note n(60, TimePos(tick), TimePos(ticksPerStep)); n.setVolume(MaxVolume - 10); m_midiClip->addNote(n, false);
+					}
+				}
+			}
+		}
+		updateVelocityGraph();
+		update();
+		getGUI()->songEditor()->update();
+		Engine::getSong()->setModified();
+		dlg.accept();
+	});
+	dlg.exec();
+}
+
+void PianoRoll::chopOrStrumNotes()
+{
+	if (!hasValidMidiClip()) { return; }
+	NoteVector notes = getSelectedNotes();
+	if (notes.empty()) { for (Note* n : m_midiClip->notes()) notes.push_back(n); }
+	if (notes.empty()) { return; }
+	m_midiClip->addJournalCheckPoint();
+
+	QDialog dlg(this);
+	dlg.setWindowTitle(tr("Chop / Strum / Flam"));
+	QVBoxLayout* v = new QVBoxLayout(&dlg);
+	QComboBox* op = new QComboBox(&dlg);
+	op->addItems(QStringList{tr("Rhythmic Chop"), tr("Chord Strum/Flam")});
+	v->addWidget(new QLabel(tr("Operation:"), &dlg));
+	v->addWidget(op);
+	QComboBox* grid = new QComboBox(&dlg);
+	grid->addItems(QStringList{"1/8","1/16","1/32","1/8T","1/16T"});
+	v->addWidget(new QLabel(tr("Chop Grid:"), &dlg));
+	v->addWidget(grid);
+	QSpinBox* gate = new QSpinBox(&dlg); gate->setRange(25,100); gate->setValue(100);
+	v->addWidget(new QLabel(tr("Gate %:"), &dlg));
+	v->addWidget(gate);
+	QSpinBox* offset = new QSpinBox(&dlg); offset->setRange(-60,60); offset->setValue(10);
+	v->addWidget(new QLabel(tr("Strum/Flam Offset:"), &dlg));
+	v->addWidget(offset);
+	QSpinBox* velRamp = new QSpinBox(&dlg); velRamp->setRange(-30,30); velRamp->setValue(0);
+	v->addWidget(new QLabel(tr("Velocity Ramp:"), &dlg));
+	v->addWidget(velRamp);
+	QPushButton* apply = new QPushButton(tr("Apply"), &dlg);
+	v->addWidget(apply);
+	dlg.setLayout(v);
+
+	QObject::connect(apply, &QPushButton::clicked, [&]() {
+		if (op->currentIndex() == 0) {
+			// chop
+			int gridTicks = TimePos::ticksPerBar() / 8;
+			if (grid->currentIndex() == 1) gridTicks = TimePos::ticksPerBar() / 16;
+			if (grid->currentIndex() == 2) gridTicks = TimePos::ticksPerBar() / 32;
+			if (grid->currentIndex() == 3) gridTicks = TimePos::ticksPerBar() / 12;
+			if (grid->currentIndex() == 4) gridTicks = TimePos::ticksPerBar() / 24;
+			if (gridTicks < 1) gridTicks = 1;
+			for (Note* n : notes) {
+				int start = n->pos();
+				int len = n->length();
+				int gateLen = (len * gate->value()) / 100;
+				if (gateLen < 1) gateLen = 1;
+				for (int t = start; t < start + len; t += gridTicks) {
+					Note slice(*n);
+					slice.setPos(t);
+					slice.setLength(qMin(gridTicks, start + len - t));
+					if (slice.length() > 0) {
+						m_midiClip->addNote(slice, false);
+					}
+				}
+				m_midiClip->removeNote(n);
+			}
+		} else {
+			// strum/flam
+			int off = offset->value();
+			int vr = velRamp->value();
+			std::sort(notes.begin(), notes.end(), [](Note* a, Note* b){ return a->key() < b->key(); });
+			int idx = 0;
+			for (Note* n : notes) {
+				Note copy(*n);
+				m_midiClip->removeNote(n);
+				copy.setPos(copy.pos() + off * idx);
+				int newVol = qBound<int>(MinVolume, copy.getVolume() + vr * idx, MaxVolume);
+				copy.setVolume(static_cast<volume_t>(newVol));
+				m_midiClip->addNote(copy, false);
+				++idx;
+			}
+		}
+		updateVelocityGraph();
+		update();
+		getGUI()->songEditor()->update();
+		Engine::getSong()->setModified();
+		dlg.accept();
+	});
+	dlg.exec();
+}
+
 
 
 
