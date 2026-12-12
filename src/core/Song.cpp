@@ -973,11 +973,26 @@ void Song::createNewProject()
 	m_oldFileName = "";
 	setProjectFileName("");
 
+	// Pre-populate 24 mixer channels
+	for (int i = 1; i <= 24; ++i) {
+		int idx = Engine::mixer()->createChannel();
+		MixerChannel* ch = Engine::mixer()->mixerChannel(idx);
+		if (ch) { ch->m_name = QString("Ch %1").arg(i); }
+	}
+
 	auto tripleOscTrack = Track::create(Track::Type::Instrument, this);
 	dynamic_cast<InstrumentTrack*>(tripleOscTrack)->loadInstrument("tripleoscillator");
+	tripleOscTrack->mixerChannelModel()->setValue(4);
 
 	auto kickerTrack = Track::create(Track::Type::Instrument, Engine::patternStore());
 	dynamic_cast<InstrumentTrack*>(kickerTrack)->loadInstrument("kicker");
+	kickerTrack->mixerChannelModel()->setValue(1);
+
+	auto clapTrack = Track::create(Track::Type::Sample, Engine::patternStore());
+	clapTrack->mixerChannelModel()->setValue(2);
+
+	auto hatTrack = Track::create(Track::Type::Sample, Engine::patternStore());
+	hatTrack->mixerChannelModel()->setValue(3);
 
 	Track::create( Track::Type::Sample, this );
 	Track::create( Track::Type::Pattern, this );

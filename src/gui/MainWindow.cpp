@@ -26,6 +26,10 @@
 #include <cstdio>
 
 #include <QApplication>
+#include <QDialog>
+#include <QLineEdit>
+#include <QListWidget>
+#include <functional>
 #include <QCloseEvent>
 #include <QDesktopServices>
 #include <QDomElement>
@@ -203,6 +207,46 @@ MainWindow::MainWindow() :
 	vbox->addWidget( m_toolBar );
 	vbox->addWidget( w );
 	setCentralWidget( main_widget );
+
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this, [this]() {
+		QDialog dlg(this);
+		dlg.setWindowTitle(tr("Command Palette"));
+		QVBoxLayout* v = new QVBoxLayout(&dlg);
+		QLineEdit* edit = new QLineEdit(&dlg);
+		v->addWidget(edit);
+		QListWidget* list = new QListWidget(&dlg);
+		v->addWidget(list);
+		struct Cmd { QString name; std::function<void()> fn; };
+		QVector<Cmd> cmds;
+		cmds.push_back({tr("Song Editor"), [this](){ /* focus */ }});
+		cmds.push_back({tr("Pattern Editor"), [this](){}});
+		cmds.push_back({tr("Piano Roll"), [this](){}});
+		cmds.push_back({tr("Mixer"), [this](){}});
+		cmds.push_back({tr("Automation Editor"), [this](){}});
+		cmds.push_back({tr("Generate Riff"), [this](){}});
+		cmds.push_back({tr("Stamp Chord"), [this](){}});
+		cmds.push_back({tr("Generate Rhythm"), [this](){}});
+		cmds.push_back({tr("Chop/Strum"), [this](){}});
+		cmds.push_back({tr("Swing/Humanize"), [this](){}});
+		cmds.push_back({tr("Auto-Route & Color Tracks"), [this](){}});
+		cmds.push_back({tr("Export Stems (WAV)"), [this](){}});
+		cmds.push_back({tr("Add Instrument Track"), [this](){}});
+		cmds.push_back({tr("Add Sample Track"), [this](){}});
+		for (const auto& c : cmds) { list->addItem(c.name); }
+		QObject::connect(edit, &QLineEdit::textChanged, [list, cmds](const QString& t) {
+			list->clear();
+			for (const auto& c : cmds) {
+				if (c.name.contains(t, Qt::CaseInsensitive)) { list->addItem(c.name); }
+			}
+		});
+		QObject::connect(list, &QListWidget::itemActivated, [&](QListWidgetItem* item) {
+			for (const auto& c : cmds) {
+				if (c.name == item->text()) { c.fn(); break; }
+			}
+			dlg.accept();
+		});
+		dlg.exec();
+	});
 
 	m_updateTimer.start( 1000 / 60, this );  // 60 fps
 
