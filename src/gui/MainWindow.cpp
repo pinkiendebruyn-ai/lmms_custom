@@ -23,6 +23,7 @@
  */
 
 #include "MainWindow.h"
+#include "Mixer.h"
 #include <cstdio>
 
 #include <QApplication>
