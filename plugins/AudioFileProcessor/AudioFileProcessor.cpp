@@ -23,6 +23,7 @@
  */
 
 #include "AudioFileProcessor.h"
+#include <cmath>
 #include "AudioFileProcessorView.h"
 
 #include "InstrumentTrack.h"
@@ -439,6 +440,25 @@ PLUGIN_EXPORT Plugin * lmms_plugin_main(Model * model, void *)
 }
 
 
+}
+
+
+
+void AudioFileProcessor::normalizeSample()
+{
+	const auto& buf = m_sample.data();
+	size_t sz = m_sample.sampleSize();
+	float peak = 0.0f;
+	for (size_t i = 0; i < sz; ++i)
+	{
+		peak = std::max(peak, std::fabs(buf[i][0]));
+		peak = std::max(peak, std::fabs(buf[i][1]));
+	}
+	if (peak > 0.0f)
+	{
+		float gain = 1.0f / peak;
+		m_ampModel.setValue(gain * 100.0f);
+	}
 }
 
 

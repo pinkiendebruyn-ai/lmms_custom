@@ -56,6 +56,10 @@ public:
 		return new PatternClip(*this);
 	}
 
+	int m_customStepCount = 0;
+	int customStepCount() const { return m_customStepCount; }
+	void setCustomStepCount(int v) { m_customStepCount = v; }
+
 private:
 	friend class PatternClipView;
 } ;

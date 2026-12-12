@@ -62,6 +62,7 @@ void PatternClip::saveSettings(QDomDocument& doc, QDomElement& element)
 	element.setAttribute("off", startTimeOffset());
 	element.setAttribute( "muted", isMuted() );
 	element.setAttribute("autoresize", QString::number(getAutoResize()));
+	element.setAttribute("customstepcount", QString::number(m_customStepCount));
 	if (const auto& c = color())
 	{
 		element.setAttribute("color", c->name());
@@ -80,6 +81,7 @@ void PatternClip::loadSettings(const QDomElement& element)
 	}
 	changeLength( element.attribute( "len" ).toInt() );
 	setAutoResize(element.attribute("autoresize", "1").toInt());
+	m_customStepCount = element.attribute("customstepcount", "0").toInt();
 	setStartTimeOffset(element.attribute("off").toInt());
 	if (static_cast<bool>(element.attribute("muted").toInt()) != isMuted())
 	{

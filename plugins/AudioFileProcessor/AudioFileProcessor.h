@@ -78,6 +78,7 @@ public:
 
 public slots:
 	void setAudioFile(const QString& _audio_file, bool _rename = true);
+	void normalizeSample();
 
 private slots:
 	void reverseModelChanged();
