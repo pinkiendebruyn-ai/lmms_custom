@@ -43,6 +43,7 @@
 #include "GuiApplication.h"
 #include "ExportFilter.h"
 #include "InstrumentTrack.h"
+#include "SampleTrack.h"
 #include "JournallingObject.h"
 #include "Keymap.h"
 #include "NotePlayHandle.h"
@@ -980,19 +981,17 @@ void Song::createNewProject()
 		if (ch) { ch->m_name = QString("Ch %1").arg(i); }
 	}
 
-	auto tripleOscTrack = Track::create(Track::Type::Instrument, this);
-	dynamic_cast<InstrumentTrack*>(tripleOscTrack)->loadInstrument("tripleoscillator");
-	tripleOscTrack->mixerChannelModel()->setValue(4);
+	auto* tripleOscTrack = dynamic_cast<InstrumentTrack*>(Track::create(Track::Type::Instrument, this));
+	if (tripleOscTrack) { tripleOscTrack->loadInstrument("tripleoscillator"); tripleOscTrack->mixerChannelModel()->setValue(4); }
 
-	auto kickerTrack = Track::create(Track::Type::Instrument, Engine::patternStore());
-	dynamic_cast<InstrumentTrack*>(kickerTrack)->loadInstrument("kicker");
-	kickerTrack->mixerChannelModel()->setValue(1);
+	auto* kickerTrack = dynamic_cast<InstrumentTrack*>(Track::create(Track::Type::Instrument, Engine::patternStore()));
+	if (kickerTrack) { kickerTrack->loadInstrument("kicker"); kickerTrack->mixerChannelModel()->setValue(1); }
 
-	auto clapTrack = Track::create(Track::Type::Sample, Engine::patternStore());
-	clapTrack->mixerChannelModel()->setValue(2);
+	auto* clapTrack = dynamic_cast<SampleTrack*>(Track::create(Track::Type::Sample, Engine::patternStore()));
+	if (clapTrack) { clapTrack->mixerChannelModel()->setValue(2); }
 
-	auto hatTrack = Track::create(Track::Type::Sample, Engine::patternStore());
-	hatTrack->mixerChannelModel()->setValue(3);
+	auto* hatTrack = dynamic_cast<SampleTrack*>(Track::create(Track::Type::Sample, Engine::patternStore()));
+	if (hatTrack) { hatTrack->mixerChannelModel()->setValue(3); }
 
 	Track::create( Track::Type::Sample, this );
 	Track::create( Track::Type::Pattern, this );
