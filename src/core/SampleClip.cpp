@@ -293,6 +293,10 @@ void SampleClip::saveSettings( QDomDocument & _doc, QDomElement & _this )
 	_this.setAttribute( "src", sampleFile() );
 	_this.setAttribute( "off", startTimeOffset() );
 	_this.setAttribute("autoresize", QString::number(getAutoResize()));
+	_this.setAttribute("fadein", QString::number(m_fadeInTicks));
+	_this.setAttribute("fadeout", QString::number(m_fadeOutTicks));
+	_this.setAttribute("clipgain", QString::number(m_clipGainDb));
+	_this.setAttribute("pitch", QString::number(m_pitchSemitones));
 	if( sampleFile() == "" )
 	{
 		QString s;
@@ -342,6 +346,10 @@ void SampleClip::loadSettings( const QDomElement & _this )
 	setMuted( _this.attribute( "muted" ).toInt() );
 	setStartTimeOffset( _this.attribute( "off" ).toInt() );
 	setAutoResize(_this.attribute("autoresize", "1").toInt());
+	m_fadeInTicks = _this.attribute("fadein", "0").toInt();
+	m_fadeOutTicks = _this.attribute("fadeout", "0").toInt();
+	m_clipGainDb = _this.attribute("clipgain", "0").toFloat();
+	m_pitchSemitones = _this.attribute("pitch", "0").toInt();
 
 	if (_this.hasAttribute("color"))
 	{

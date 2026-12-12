@@ -54,6 +54,8 @@ SET(LMMS_PLUGIN_LIST
 	# Nes  # disabled for faster builds
 	OpulenZ
 	Organic
+	DrumSynthPro
+	PluckString
 	WaveMorph
 	PolyFM
 	Oscilloscope

@@ -87,6 +87,11 @@ public:
 		return new SampleClip(*this);
 	}
 
+	int m_fadeInTicks = 0;
+	int m_fadeOutTicks = 0;
+	float m_clipGainDb = 0.0f;
+	int m_pitchSemitones = 0;
+
 public slots:
 	void setSampleFile(const QString& sf);
 	void toggleRecord();
