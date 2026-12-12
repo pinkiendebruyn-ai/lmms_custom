@@ -76,6 +76,7 @@ private:
 
 	QLabel* m_compressionLevelLabel = nullptr;
 	QComboBox* m_compressionLevelComboBox = nullptr;
+	QComboBox* m_loudnessComboBox = nullptr;
 
 	QGroupBox* m_fileFormatSettingsGroupBox = nullptr;
 	QFormLayout* m_fileFormatSettingsLayout = nullptr;

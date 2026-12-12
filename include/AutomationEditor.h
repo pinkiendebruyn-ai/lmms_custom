@@ -324,6 +324,7 @@ public:
 	~AutomationEditorWindow() override = default;
 
 	void setCurrentClip(AutomationClip* clip);
+	void generateCurveLFO();
 	void setGhostMidiClip(MidiClip* clip) { m_editor->setGhostMidiClip(clip); };
 	void setGhostSample(SampleClip* newSample) { m_editor->setGhostSample(newSample); };
 

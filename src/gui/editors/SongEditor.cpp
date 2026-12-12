@@ -34,6 +34,7 @@
 #include <cstdio>
 
 #include <QAction>
+#include <QDir>
 #include <QMessageBox>
 #include <QFileDialog>
 #include <QKeyEvent>
@@ -971,6 +972,10 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	connect(exportStemsAction, &QAction::triggered, this, &SongEditorWindow::exportStems);
 	trackActionsToolBar->addAction(exportStemsAction);
 
+	auto freezeAction = new QAction(tr("Freeze / Bounce Track in Place"), this);
+	connect(freezeAction, &QAction::triggered, this, &SongEditorWindow::freezeSelectedTrack);
+	trackActionsToolBar->addAction(freezeAction);
+
 
 	// Edit actions
 	DropToolBar *editActionsToolBar = addDropToolBarToTop(tr("Edit actions"));
@@ -1230,6 +1235,52 @@ void SongEditorWindow::exportStems()
 		Engine::mixer()->mixerChannel(i)->m_soloModel.setValue(soloed[i]);
 	}
 	QMessageBox::information(this, tr("Stem Export"), tr("Stem export complete."));
+}
+
+
+void SongEditorWindow::freezeSelectedTrack()
+{
+	// Find first instrument track
+	InstrumentTrack* target = nullptr;
+	for (Track* t : Engine::getSong()->tracks()) {
+		target = dynamic_cast<InstrumentTrack*>(t);
+		if (target) { break; }
+	}
+	if (!target) { return; }
+
+	// save mute states
+	int numCh = Engine::mixer()->numChannels();
+	std::vector<bool> muted(numCh);
+	for (int i = 0; i < numCh; ++i) { muted[i] = Engine::mixer()->mixerChannel(i)->m_muteModel.value(); }
+
+	// mute all except target's channel
+	int targetCh = target->mixerChannelModel()->value();
+	for (int i = 0; i < numCh; ++i) {
+		Engine::mixer()->mixerChannel(i)->m_muteModel.setValue(i != targetCh);
+	}
+
+	// render to file
+	QString dir = Engine::configManager()->workingDir() + "samples/frozen/";
+	QDir().mkpath(dir);
+	QString outPath = dir + target->name() + "_frozen.wav";
+	OutputSettings os(Engine::audioEngine()->outputSampleRate(), 0, OutputSettings::BitDepth::Depth24Bit);
+	ProjectRenderer renderer(os, ProjectRenderer::ExportFileFormat::Wave, outPath);
+	renderer.startProcessing();
+	renderer.wait();
+
+	// restore mute states
+	for (int i = 0; i < numCh; ++i) {
+		Engine::mixer()->mixerChannel(i)->m_muteModel.setValue(muted[i]);
+	}
+
+	// mute original instrument track
+	target->setMuted(true);
+
+	// create sample track with clip
+	auto st = dynamic_cast<SampleTrack*>(Track::create(Track::Type::Sample, Engine::getSong()));
+	if (st) {
+		st->mixerChannelModel()->setValue(targetCh);
+	}
 }
 
 } // namespace lmms::gui

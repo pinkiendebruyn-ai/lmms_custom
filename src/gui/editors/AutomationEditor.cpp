@@ -2044,6 +2044,11 @@ AutomationEditorWindow::AutomationEditorWindow() :
 	editActionsToolBar->addAction(m_flipXAction);
 	editActionsToolBar->addAction(m_flipYAction);
 
+	auto curveAction = new QAction(tr("Curve / LFO Generator (Ctrl+Shift+L)"), this);
+	curveAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_L));
+	connect(curveAction, &QAction::triggered, this, &AutomationEditorWindow::generateCurveLFO);
+	editActionsToolBar->addAction(curveAction);
+
 	// Interpolation actions
 	DropToolBar *interpolationActionsToolBar = addDropToolBarToTop(tr("Interpolation controls"));
 
@@ -2310,6 +2315,69 @@ void AutomationEditorWindow::updateEditTanButton()
 	auto progType = currentClip()->progressionType();
 	m_editTanAction->setEnabled(AutomationClip::supportsTangentEditing(progType));
 	if (!m_editTanAction->isEnabled() && m_editTanAction->isChecked()) { m_drawAction->trigger(); }
+}
+
+
+void AutomationEditorWindow::generateCurveLFO()
+{
+	if (!m_editor || !m_editor->validClip()) { return; }
+	AutomationClip* clip = m_editor->currentClip();
+	if (!clip) { return; }
+	clip->addJournalCheckPoint();
+
+	QDialog dlg(this);
+	dlg.setWindowTitle(tr("Curve / LFO Generator"));
+	QVBoxLayout* v = new QVBoxLayout(&dlg);
+	QComboBox* type = new QComboBox(&dlg);
+	type->addItems(QStringList{"Sine LFO","Triangle LFO","Saw Up","Saw Down","Square/Gate","Exp Rise","Exp Fall","Stepped Random"});
+	v->addWidget(new QLabel(tr("Waveform:"), &dlg));
+	v->addWidget(type);
+	QComboBox* rate = new QComboBox(&dlg);
+	rate->addItems(QStringList{"1/4","1/2","1 Bar","2 Bars","4 Bars"});
+	v->addWidget(new QLabel(tr("Rate:"), &dlg));
+	v->addWidget(rate);
+	QSpinBox* bars = new QSpinBox(&dlg); bars->setRange(1,8); bars->setValue(2);
+	v->addWidget(new QLabel(tr("Total Bars:"), &dlg));
+	v->addWidget(bars);
+	QSpinBox* mn = new QSpinBox(&dlg); mn->setRange(0,100); mn->setValue(0);
+	QSpinBox* mx = new QSpinBox(&dlg); mx->setRange(0,100); mx->setValue(100);
+	v->addWidget(new QLabel(tr("Min %:"), &dlg)); v->addWidget(mn);
+	v->addWidget(new QLabel(tr("Max %:"), &dlg)); v->addWidget(mx);
+	QPushButton* apply = new QPushButton(tr("Apply"), &dlg);
+	v->addWidget(apply);
+	dlg.setLayout(v);
+
+	QObject::connect(apply, &QPushButton::clicked, [&]() {
+		float minV = clip->getMin();
+		float maxV = clip->getMax();
+		int totalBars = bars->value();
+		int totalTicks = totalBars * TimePos::ticksPerBar();
+		int rateTicks = TimePos::ticksPerBar();
+		if (rate->currentIndex() == 0) rateTicks = TimePos::ticksPerBar()/4;
+		if (rate->currentIndex() == 1) rateTicks = TimePos::ticksPerBar()/2;
+		if (rate->currentIndex() == 2) rateTicks = TimePos::ticksPerBar();
+		if (rate->currentIndex() == 3) rateTicks = TimePos::ticksPerBar()*2;
+		if (rate->currentIndex() == 4) rateTicks = TimePos::ticksPerBar()*4;
+		QRandomGenerator rng(12345);
+		for (int t = 0; t <= totalTicks; t += (TimePos::ticksPerBar()/16)) {
+			float phase = (float)(t % (rateTicks > 0 ? rateTicks : 1)) / (float)(rateTicks > 0 ? rateTicks : 1);
+			float val = 0.0f;
+			int w = type->currentIndex();
+			if (w == 0) val = 0.5f + 0.5f * std::sin(phase * 6.2831853f);
+			else if (w == 1) val = (phase < 0.5f) ? (phase*2.0f) : (2.0f - phase*2.0f);
+			else if (w == 2) val = phase;
+			else if (w == 3) val = 1.0f - phase;
+			else if (w == 4) val = (phase < 0.5f) ? 1.0f : 0.0f;
+			else if (w == 5) val = phase * phase;
+			else if (w == 6) val = 1.0f - (1.0f - phase) * (1.0f - phase);
+			else val = (float)rng.bounded(100) / 100.0f;
+			float out = minV + (maxV - minV) * (mn->value()/100.0f + (mx->value()/100.0f - mn->value()/100.0f) * val);
+			clip->putValue(TimePos(t), out);
+		}
+		clip->update();
+		dlg.accept();
+	});
+	dlg.exec();
 }
 
 } // namespace lmms::gui

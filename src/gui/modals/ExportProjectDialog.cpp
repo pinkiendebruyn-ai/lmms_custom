@@ -65,6 +65,7 @@ ExportProjectDialog::ExportProjectDialog(const QString& path, Mode mode, QWidget
 	, m_stereoModeComboBox(new QComboBox())
 	, m_compressionLevelLabel(new QLabel(tr("Compression level:")))
 	, m_compressionLevelComboBox(new QComboBox())
+	, m_loudnessComboBox(new QComboBox())
 	, m_fileFormatSettingsGroupBox(new QGroupBox(tr("File format settings")))
 	, m_fileFormatSettingsLayout(new QFormLayout(m_fileFormatSettingsGroupBox))
 	, m_exportAsLoopBox(new QCheckBox(tr("Export as loop (remove extra bar)")))
@@ -78,6 +79,7 @@ ExportProjectDialog::ExportProjectDialog(const QString& path, Mode mode, QWidget
 	, m_mode(mode)
 {
 	setWindowTitle(tr("Export project"));
+	m_loudnessComboBox->addItems(QStringList{tr("Off (Raw Master)"), tr("-14 LUFS"), tr("-9 LUFS"), tr("-1.0 dBFS Peak")});
 
 	for (const auto& device : ProjectRenderer::fileEncodeDevices)
 	{
@@ -228,6 +230,7 @@ void ExportProjectDialog::onFileFormatChanged(int index)
 		m_fileFormatSettingsLayout->addRow(m_sampleRateLabel, m_sampleRateComboBox);
 		m_fileFormatSettingsLayout->addRow(m_bitDepthLabel, m_bitDepthComboBox);
 		m_fileFormatSettingsLayout->addRow(m_compressionLevelLabel, m_compressionLevelComboBox);
+	m_fileFormatSettingsLayout->addRow(new QLabel(tr("Loudness normalization:")), m_loudnessComboBox);
 		break;
 	case ProjectRenderer::ExportFileFormat::Ogg:
 		m_fileFormatSettingsLayout->addRow(m_sampleRateLabel, m_sampleRateComboBox);

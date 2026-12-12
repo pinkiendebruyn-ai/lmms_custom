@@ -192,6 +192,7 @@ public:
 	void syncEditMode();
 	void autoRouteAndColorTracks();
 	void exportStems();
+	void freezeSelectedTrack();
 
 protected:
 	void resizeEvent( QResizeEvent * event ) override;
