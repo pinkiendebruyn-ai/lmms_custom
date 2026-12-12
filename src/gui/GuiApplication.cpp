@@ -154,6 +154,7 @@ GuiApplication::GuiApplication()
 
 	s_instance = this;
 
+	std::fprintf(stderr, "GuiApplication: Preparing UI\n"); std::fflush(stderr);
 	displayInitProgress(tr("Preparing UI"));
 
 	m_mainWindow = new MainWindow;
@@ -161,34 +162,42 @@ GuiApplication::GuiApplication()
 	connect(m_mainWindow, SIGNAL(initProgress(const QString&)), 
 		this, SLOT(displayInitProgress(const QString&)));
 
+	std::fprintf(stderr, "GuiApplication: Preparing song editor\n"); std::fflush(stderr);
 	displayInitProgress(tr("Preparing song editor"));
 	m_songEditor = new SongEditorWindow(Engine::getSong());
 	connect(m_songEditor, SIGNAL(destroyed(QObject*)), this, SLOT(childDestroyed(QObject*)));
 
+	std::fprintf(stderr, "GuiApplication: Preparing mixer\n"); std::fflush(stderr);
 	displayInitProgress(tr("Preparing mixer"));
 	m_mixerView = new MixerView(Engine::mixer());
 	connect(m_mixerView, SIGNAL(destroyed(QObject*)), this, SLOT(childDestroyed(QObject*)));
 
+	std::fprintf(stderr, "GuiApplication: Preparing controller rack\n"); std::fflush(stderr);
 	displayInitProgress(tr("Preparing controller rack"));
 	m_controllerRackView = new ControllerRackView;
 	connect(m_controllerRackView, SIGNAL(destroyed(QObject*)), this, SLOT(childDestroyed(QObject*)));
 
+	std::fprintf(stderr, "GuiApplication: Preparing project notes\n"); std::fflush(stderr);
 	displayInitProgress(tr("Preparing project notes"));
 	m_projectNotes = new ProjectNotes;
 	connect(m_projectNotes, SIGNAL(destroyed(QObject*)), this, SLOT(childDestroyed(QObject*)));
 
+	std::fprintf(stderr, "GuiApplication: Preparing microtuner\n"); std::fflush(stderr);
 	displayInitProgress(tr("Preparing microtuner"));
 	m_microtunerConfig = new MicrotunerConfig;
 	connect(m_microtunerConfig, SIGNAL(destroyed(QObject*)), this, SLOT(childDestroyed(QObject*)));
 
+	std::fprintf(stderr, "GuiApplication: Preparing pattern editor\n"); std::fflush(stderr);
 	displayInitProgress(tr("Preparing pattern editor"));
 	m_patternEditor = new PatternEditorWindow(Engine::patternStore());
 	connect(m_patternEditor, SIGNAL(destroyed(QObject*)), this, SLOT(childDestroyed(QObject*)));
 
+	std::fprintf(stderr, "GuiApplication: Preparing piano roll\n"); std::fflush(stderr);
 	displayInitProgress(tr("Preparing piano roll"));
 	m_pianoRoll = new PianoRollWindow();
 	connect(m_pianoRoll, SIGNAL(destroyed(QObject*)), this, SLOT(childDestroyed(QObject*)));
 
+	std::fprintf(stderr, "GuiApplication: Preparing automation editor\n"); std::fflush(stderr);
 	displayInitProgress(tr("Preparing automation editor"));
 	m_automationEditor = new AutomationEditorWindow;
 	connect(m_automationEditor, SIGNAL(destroyed(QObject*)), this, SLOT(childDestroyed(QObject*)));
