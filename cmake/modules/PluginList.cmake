@@ -54,6 +54,9 @@ SET(LMMS_PLUGIN_LIST
 	# Nes  # disabled for faster builds
 	OpulenZ
 	Organic
+	SuperSawPro
+	GrainCloud
+	AnalogPoly
 	DrumSynthPro
 	PluckString
 	WaveMorph
