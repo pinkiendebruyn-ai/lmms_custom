@@ -57,3 +57,25 @@ If you are interested in LMMS, its programming, artwork, testing, writing demo s
 Information about what you can do and how can be found in the [wiki](https://github.com/LMMS/lmms/wiki).
 
 Before coding a new big feature, please _always_ [file an issue](https://github.com/LMMS/lmms/issues/new) for your idea and suggestions about your feature and about the intended implementation on GitHub, or ask in one of the tech channels on Discord and wait for replies! Maybe there are different ideas, improvements, or hints, or maybe your feature is not welcome/needed at the moment.
+
+LMMS Studio Edition (v1.4.0-studio)
+------------------------------------
+
+This fork ships a Studio Edition build with producer-focused upgrades:
+
+New native plugins:
+PolyFM, WaveMorph, DrumSynthPro, PluckString, RavePump, SubTightener, MasterStrip, AcidShaper, TransientShaper, StereoImager, TapeDelay, MultiBandComp, ConvolutionReverb.
+
+Studio keyboard shortcuts:
+- Ctrl+K: Command Palette
+- Ctrl+Alt+S: Live Session Clip Launcher
+- Ctrl+Alt+1/2/3: Workspace Docking/Tiling layouts
+- Ctrl+Shift+G: Piano Roll Riff Generator
+- Ctrl+Shift+C: Piano Roll Chord Stamper
+- Ctrl+Shift+R: Piano Roll Rhythm/Step Generator
+- Ctrl+Shift+X: Piano Roll Chop/Strum Tool
+- Ctrl+Shift+S: Piano Roll Swing & Humanize
+- Ctrl+Shift+Q: Piano Roll Quick Quantize
+- Ctrl+Shift+L: Automation LFO/Curve Generator
+- Ctrl+H: Project Health Inspector
+- Ctrl+Shift+V: Versioned Project Snapshot
