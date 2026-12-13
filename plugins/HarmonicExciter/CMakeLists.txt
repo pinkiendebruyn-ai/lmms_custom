@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(harmonicexciter HarmonicExciter.cpp HarmonicExciterControls.cpp HarmonicExciterControlDialog.cpp MOCFILES HarmonicExciterControls.h HarmonicExciterControlDialog.h EMBEDDED_RESOURCES artwork.svg)

@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(resonancetamer ResonanceTamer.cpp ResonanceTamerControls.cpp ResonanceTamerControlDialog.cpp MOCFILES ResonanceTamerControls.h ResonanceTamerControlDialog.h EMBEDDED_RESOURCES artwork.svg)

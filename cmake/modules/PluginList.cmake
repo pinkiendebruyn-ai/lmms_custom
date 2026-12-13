@@ -73,6 +73,10 @@ SET(LMMS_PLUGIN_LIST
 	# Sfxr  # disabled for faster builds
 	# Sid  # disabled for faster builds
 	SlewDistortion
+	ResonanceTamer
+	VocalTune
+	HarmonicExciter
+	GlitchTape
 	ModRack
 	AmpCabSim
 	MultiBandComp
