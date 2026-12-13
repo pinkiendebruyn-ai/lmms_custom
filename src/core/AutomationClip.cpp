@@ -574,7 +574,7 @@ float AutomationClip::valueAt( timeMap::const_iterator v, int offset ) const
 		float t = (float)offset / (float)(POS(nv) - POS(v));
 		if (t < 0.0f) t = 0.0f;
 		if (t > 1.0f) t = 1.0f;
-		float tension = v->second.tension();
+		float tension = v->tension();
 		if (tension > 0.0f)
 		{
 			t = std::pow(t, 1.0f + tension * 3.0f);
@@ -777,7 +777,7 @@ void AutomationClip::saveSettings( QDomDocument & _doc, QDomElement & _this )
 		element.setAttribute("inTan", INTAN(it));
 		element.setAttribute("outTan", OUTTAN(it));
 		element.setAttribute("lockedTan", static_cast<int>(LOCKEDTAN(it)));
-		element.setAttribute("tension", QString::number(it->second.tension()));
+		element.setAttribute("tension", QString::number(it->tension()));
 		_this.appendChild( element );
 	}
 
