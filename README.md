@@ -79,3 +79,16 @@ Studio keyboard shortcuts:
 - Ctrl+Shift+L: Automation LFO/Curve Generator
 - Ctrl+H: Project Health Inspector
 - Ctrl+Shift+V: Versioned Project Snapshot
+
+Linux x86_64 Installation (Studio Edition)
+-----------------------------------------
+
+Extract the release tarball and run LMMS:
+
+	mkdir -p ~/lmms-studio
+	tar -xzf lmms-studio-linux-x86_64.tar.gz -C ~/lmms-studio
+	~/lmms-studio/bin/lmms
+
+Runtime dependencies (Ubuntu/Debian):
+
+	sudo apt-get install -y libqt5widgets5 libqt5svg5 libqt5x11extras5 libsndfile1 libsamplerate0 libfftw3-double3 libfftw3-single3 libsdl2-2.0-0 libportaudio2 libfluidsynth3
