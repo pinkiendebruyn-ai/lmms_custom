@@ -112,6 +112,11 @@ public:
 	//! @param b Whether or not the tangents should be locked
 	inline void setLockedTangents(bool b) { m_lockedTangents = b; }
 
+	//! @brief Gets tension for linear segments
+	inline float tension() const { return m_tension; }
+	//! @brief Sets tension for linear segments
+	inline void setTension(float t) { m_tension = t; }
+
 	//! @brief Sets the clip this node belongs to
 	//! @param clip clip that m_clip will be set to
 	inline void setClip(AutomationClip* clip) { m_clip = clip; }
@@ -134,6 +139,7 @@ private:
 	//! If the tangents were edited manually, this will be true. That way the tangents from this node will not be
 	//! recalculated. It's set back to false if the tangents are reset.
 	bool m_lockedTangents;
+	float m_tension = 0.0f;
 };
 
 } // namespace lmms

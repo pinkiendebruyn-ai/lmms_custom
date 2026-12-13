@@ -571,11 +571,21 @@ float AutomationClip::valueAt( timeMap::const_iterator v, int offset ) const
 	else if( m_progressionType == ProgressionType::Linear )
 	{
 		auto const nv = std::next(v);
+		float t = (float)offset / (float)(POS(nv) - POS(v));
+		if (t < 0.0f) t = 0.0f;
+		if (t > 1.0f) t = 1.0f;
+		float tension = v->second.tension();
+		if (tension > 0.0f)
+		{
+			t = std::pow(t, 1.0f + tension * 3.0f);
+		}
+		else if (tension < 0.0f)
+		{
+			t = 1.0f - std::pow(1.0f - t, 1.0f - tension * 3.0f);
+		}
 		float slope =
-			(INVAL(nv) - OUTVAL(v))
-			/ (POS(nv) - POS(v));
-
-		return OUTVAL(v) + offset * slope;
+			(INVAL(nv) - OUTVAL(v));
+		return OUTVAL(v) + t * slope;
 	}
 	else /* ProgressionType::CubicHermite */
 	{
@@ -767,6 +777,7 @@ void AutomationClip::saveSettings( QDomDocument & _doc, QDomElement & _this )
 		element.setAttribute("inTan", INTAN(it));
 		element.setAttribute("outTan", OUTTAN(it));
 		element.setAttribute("lockedTan", static_cast<int>(LOCKEDTAN(it)));
+		element.setAttribute("tension", QString::number(it->second.tension()));
 		_this.appendChild( element );
 	}
 
@@ -826,10 +837,12 @@ void AutomationClip::loadSettings( const QDomElement & _this )
 				float inTan = LocaleHelper::toFloat(element.attribute("inTan"));
 				float outTan = LocaleHelper::toFloat(element.attribute("outTan"));
 				bool lockedTan = static_cast<bool>(element.attribute("lockedTan", "0").toInt());
+				float nodeTension = LocaleHelper::toFloat(element.attribute("tension", "0"));
 
 				m_timeMap[timeMapPos].setInTangent(inTan);
 				m_timeMap[timeMapPos].setOutTangent(outTan);
 				m_timeMap[timeMapPos].setLockedTangents(lockedTan);
+				m_timeMap[timeMapPos].setTension(nodeTension);
 			}
 			else
 			{

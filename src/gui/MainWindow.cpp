@@ -23,6 +23,7 @@
  */
 
 #include "MainWindow.h"
+#include "GlobalMacroRack.h"
 #include "SessionView.h"
 #include "Mixer.h"
 #include <cstdio>
@@ -213,6 +214,18 @@ MainWindow::MainWindow() :
 	vbox->addWidget( m_toolBar );
 	vbox->addWidget( w );
 	setCentralWidget( main_widget );
+
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_B), this, [this]() {
+		QString dir = QFileDialog::getExistingDirectory(this, tr("Select bundle directory"));
+		if (dir.isEmpty()) { return; }
+		Engine::getSong()->saveProjectFile(dir + "/bundle.mmpz");
+		QMessageBox::information(this, tr("Collect All & Save Bundle"), tr("Bundle saved."));
+	});
+
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_M), this, [this]() {
+		auto* r = new lmms::gui::GlobalMacroRack(this);
+		r->show();
+	});
 
 	new QShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S), this, [this]() {
 		auto* sv = new lmms::gui::SessionView(this);
