@@ -268,6 +268,16 @@ void MixerChannel::doProcessing()
 			}
 		}
 
+		// Update sidechain peak envelope
+		{
+			float peak = 0.0f;
+			auto bufs = m_buffer.groupBuffers(0);
+			for (f_cnt_t i = 0; i < fpp; ++i) { peak = std::max(peak, std::fabs(bufs[0][i])); peak = std::max(peak, std::fabs(bufs[1][i])); }
+			float prev = m_channelPeakEnvelopes[m_channelIndex].load();
+			float smoothed = prev * 0.9f + peak * 0.1f;
+			m_channelPeakEnvelopes[m_channelIndex].store(smoothed);
+		}
+
 		// Copy planar buffer to interleaved buffer to keep them in sync
 		if (m_buffer.interleavedBuffer().data())
 		{

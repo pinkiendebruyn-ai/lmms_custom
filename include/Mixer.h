@@ -232,6 +232,9 @@ public:
 	std::atomic<float> m_phaseCorrelation{1.0f};
 	std::array<std::atomic<float>, 16> m_spectrumBands{};
 
+	std::array<std::atomic<float>, 64> m_channelPeakEnvelopes{};
+	float sidechainLevel(int ch) const { return (ch>=0 && ch<64) ? m_channelPeakEnvelopes[ch].load() : 0.0f; }
+
 	MixerRouteVector m_mixerRoutes;
 
 private:

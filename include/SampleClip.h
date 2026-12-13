@@ -27,6 +27,7 @@
 
 #include <memory>
 #include "Clip.h"
+#include <vector>
 #include "Sample.h"
 
 namespace lmms
@@ -86,6 +87,10 @@ public:
 	{
 		return new SampleClip(*this);
 	}
+
+	bool m_preservePitchStretch = false;
+	float m_originalBpm = 0.0f;
+	std::vector<std::pair<int,int>> m_warpMarkers;
 
 	int m_fadeInTicks = 0;
 	int m_fadeOutTicks = 0;
