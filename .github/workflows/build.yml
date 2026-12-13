@@ -357,7 +357,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: lmms-windows-x86_64
-          archive: false
           path: build/lmms-*.exe
       - name: Trim ccache and print statistics
         run: |
