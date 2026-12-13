@@ -535,7 +535,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y --no-install-recommends             cmake ninja-build ccache qtbase5-dev qttools5-dev libqt5svg5-dev             libqt5x11extras5-dev libsndfile1-dev libsamplerate0-dev libfftw3-dev             libasound2-dev libpulse-dev libsdl2-dev portaudio19-dev libjack-jackd2-dev             libvorbis-dev libogg-dev libflac-dev libmp3lame-dev libmpg123-dev             libopus-dev libfluidsynth-dev
+          sudo apt-get install -y --no-install-recommends             cmake ninja-build ccache qtbase5-dev qttools5-dev libqt5svg5-dev             libqt5x11extras5-dev libsndfile1-dev libsamplerate0-dev libfftw3-dev             libasound2-dev libpulse-dev libsdl2-dev portaudio19-dev libjack-jackd2-dev             libvorbis-dev libogg-dev libflac-dev libmp3lame-dev libmpg123-dev             libopus-dev libfluidsynth-dev libxcb-util-dev libxcb-keysyms1-dev libxcb-icccm4-dev libx11-xcb-dev
       - name: Configure
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DWANT_LV2=OFF -DWANT_WEAKJACK=ON
