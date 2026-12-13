@@ -92,3 +92,19 @@ Extract the release tarball and run LMMS:
 Runtime dependencies (Ubuntu/Debian):
 
 	sudo apt-get install -y libqt5widgets5 libqt5svg5 libqt5x11extras5 libsndfile1 libsamplerate0 libfftw3-double3 libfftw3-single3 libsdl2-2.0-0 libportaudio2 libfluidsynth3
+
+LMMS Studio Edition (v1.6.0-studio)
+------------------------------------
+
+24 new native plugins:
+
+Synthesizers (9):
+PolyFM, WaveMorph, DrumSynthPro, PluckString, SuperSawPro, GrainCloud, AnalogPoly, AdditiveHarmonic, ChordPadEnsemble.
+
+Mixing/Mastering/Creative Effects (15):
+RavePump, SubTightener, MasterStrip, AcidShaper, TransientShaper, StereoImager, TapeDelay, MultiBandComp, ConvolutionReverb, ModRack, AmpCabSim, ResonanceTamer, VocalTune, HarmonicExciter, GlitchTape.
+
+v1.5.0/v1.6.0 workflow highlights:
+Bezier Automation Tension Handles, 8 Global Performance Macros, Collect All & Save Bundle, Smart Tempo-Synced Browser Preview + Auto BPM/Key Detection, Granular Warp Time-Stretch, Direct Audio Recording & Take Comping, True Audio Sidechain Keying, Visual Mixer Patchbay, Live Session Clip Launcher, Non-Destructive MIDI FX & Per-Track ModMatrix, Crisp Window Borders, Workspace Docking/Tiling, Arrangement Markers, Versioned Project Snapshots.
+
+Installation: see Windows 64-bit installer and Linux x86_64 tarball instructions above.
