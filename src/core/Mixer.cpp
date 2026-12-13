@@ -273,9 +273,7 @@ void MixerChannel::doProcessing()
 			float peak = 0.0f;
 			auto bufs = m_buffer.groupBuffers(0);
 			for (f_cnt_t i = 0; i < fpp; ++i) { peak = std::max(peak, std::fabs(bufs[0][i])); peak = std::max(peak, std::fabs(bufs[1][i])); }
-			float prev = m_channelPeakEnvelopes[m_channelIndex].load();
-			float smoothed = prev * 0.9f + peak * 0.1f;
-			m_channelPeakEnvelopes[m_channelIndex].store(smoothed);
+			Engine::mixer()->updateSidechainEnvelope(m_channelIndex, peak);
 		}
 
 		// Copy planar buffer to interleaved buffer to keep them in sync
@@ -755,6 +753,15 @@ void Mixer::prepareMasterMix()
 }
 
 
+
+void Mixer::updateSidechainEnvelope(mix_ch_t ch, float peak)
+{
+	if (ch >= 0 && ch < 64)
+	{
+		float prev = m_channelPeakEnvelopes[ch].load();
+		m_channelPeakEnvelopes[ch].store(prev * 0.9f + peak * 0.1f);
+	}
+}
 
 void Mixer::masterMix( SampleFrame* _buf )
 {

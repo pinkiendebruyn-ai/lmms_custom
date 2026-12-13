@@ -234,6 +234,7 @@ public:
 
 	std::array<std::atomic<float>, 64> m_channelPeakEnvelopes{};
 	float sidechainLevel(int ch) const { return (ch>=0 && ch<64) ? m_channelPeakEnvelopes[ch].load() : 0.0f; }
+	void updateSidechainEnvelope(mix_ch_t ch, float peak);
 
 	MixerRouteVector m_mixerRoutes;
 
