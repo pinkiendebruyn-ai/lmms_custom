@@ -54,6 +54,8 @@ SET(LMMS_PLUGIN_LIST
 	# Nes  # disabled for faster builds
 	OpulenZ
 	Organic
+	AdditiveHarmonic
+	ChordPadEnsemble
 	SuperSawPro
 	GrainCloud
 	AnalogPoly
@@ -71,6 +73,8 @@ SET(LMMS_PLUGIN_LIST
 	# Sfxr  # disabled for faster builds
 	# Sid  # disabled for faster builds
 	SlewDistortion
+	ModRack
+	AmpCabSim
 	MultiBandComp
 	ConvolutionReverb
 	FormantSpace
