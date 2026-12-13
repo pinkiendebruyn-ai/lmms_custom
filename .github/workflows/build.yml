@@ -4,6 +4,9 @@ name: build
   push:
     branches: [main]
     tags: ['v*']
+    paths-ignore:
+      - 'README.md'
+      - '*.md'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -542,7 +545,9 @@ jobs:
       - name: Build
         run: cmake --build build -j$(nproc) -- -k 0
       - name: Package
-        run: cd build && cpack -G TGZ || true
+        run: |
+          DESTDIR="$PWD/pkg" cmake --install build --prefix /usr
+          tar -czf build/lmms-studio-linux-x86_64.tar.gz -C pkg/usr .
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
