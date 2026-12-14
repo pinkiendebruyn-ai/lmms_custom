@@ -26,6 +26,7 @@ set(LMMS_SRCS
 	core/EnvelopeAndLfoParameters.cpp
 	core/fft_helpers.cpp
 	core/Mixer.cpp
+	core/FactoryPresetBank.cpp
 	core/SampleAnalyzer.cpp
 	core/MidiEffectChain.cpp
 	core/VisualizerBridge.cpp

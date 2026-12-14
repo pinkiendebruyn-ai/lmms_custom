@@ -2,8 +2,10 @@
 
 #include <QHBoxLayout>
 #include <QPushButton>
+#include <QComboBox>
 
 #include "EffectControls.h"
+#include "FactoryPresetBank.h"
 
 namespace lmms::gui
 {
@@ -44,6 +46,19 @@ EffectControlDialog::EffectControlDialog(EffectControls* controls) :
 	QObject::connect(btnMorph, &QPushButton::clicked, this, [this]() {
 		if (m_hasA) { m_effectControls->restoreState(m_stateA); }
 	});
+
+	auto presetBar = new QHBoxLayout();
+	auto prevBtn = new QPushButton("◀", this);
+	auto presetCombo = new QComboBox(this);
+	auto nextBtn = new QPushButton("▶", this);
+	auto randBtn = new QPushButton("🎲", this);
+	for (const auto& pr : FactoryPresetBank::presetsForPlugin(m_effectControls ? m_effectControls->effect()->descriptor().name : QString())) {
+		presetCombo->addItem(pr.name);
+	}
+	presetBar->addWidget(prevBtn);
+	presetBar->addWidget(presetCombo);
+	presetBar->addWidget(nextBtn);
+	presetBar->addWidget(randBtn);
 }
 
 } // namespace lmms::gui
