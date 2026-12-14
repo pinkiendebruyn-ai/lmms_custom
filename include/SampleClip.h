@@ -88,6 +88,10 @@ public:
 		return new SampleClip(*this);
 	}
 
+	bool m_reversed = false;
+	bool reversed() const { return m_reversed; }
+	void setReversed(bool b) { m_reversed = b; }
+
 	bool m_preservePitchStretch = false;
 	float m_originalBpm = 0.0f;
 	std::vector<std::pair<int,int>> m_warpMarkers;

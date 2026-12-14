@@ -363,6 +363,7 @@ PianoRoll::PianoRoll() :
 
 	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Q), this, SLOT(quantizeNotes()));
 	new QShortcut(QKeySequence(Qt::Key_G), this, SLOT(toggleGhostNotes()));
+	new QShortcut(QKeySequence(Qt::Key_F), this, SLOT(toggleFoldNotes()));
 	new QShortcut(QKeySequence(Qt::Key_L), this, SLOT(toggleScaleLock()));
 	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S), this, SLOT(swingHumanize()));
 
@@ -998,6 +999,12 @@ void PianoRoll::continueMelody()
 void PianoRoll::toggleGhostNotes()
 {
 	m_ghostNotesEnabled = !m_ghostNotesEnabled;
+	update();
+}
+
+void PianoRoll::toggleFoldNotes()
+{
+	m_foldNotes = !m_foldNotes;
 	update();
 }
 

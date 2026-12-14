@@ -241,6 +241,7 @@ protected slots:
 	void chopOrStrumNotes();
 	void swingHumanize();
 	void toggleGhostNotes();
+	void toggleFoldNotes();
 	void toggleScaleLock();
 
 	void updateSemiToneMarkerMenu();
