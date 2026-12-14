@@ -25,6 +25,7 @@ SET(LMMS_SRCS
 	gui/Lv2ViewBase.cpp
 	gui/MainApplication.cpp
 	gui/MainWindow.cpp
+	gui/TrackInspectorWidget.cpp
 	gui/GlobalMacroRack.cpp
 	gui/SessionView.cpp
 	gui/ModMatrixRack.cpp

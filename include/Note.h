@@ -221,6 +221,9 @@ public:
 		return m_key;
 	}
 
+	inline float slideSemitones() const { return m_slideSemitones; }
+	inline void setSlideSemitones(float v) { m_slideSemitones = v; }
+
 	inline volume_t getVolume() const
 	{
 		return m_volume;
@@ -270,6 +273,7 @@ private:
 	bool m_isPlaying;
 
 	int m_key;
+	float m_slideSemitones = 0.0f;
 	volume_t m_volume;
 	panning_t m_panning;
 	TimePos m_length;

@@ -23,6 +23,7 @@
  */
 
 #include "MainWindow.h"
+#include "TrackInspectorWidget.h"
 #include "GlobalMacroRack.h"
 #include "SessionView.h"
 #include "Mixer.h"
@@ -218,6 +219,12 @@ MainWindow::MainWindow() :
 	vbox->addWidget( m_toolBar );
 	vbox->addWidget( w );
 	setCentralWidget( main_widget );
+
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_I), this, [this]() {
+		auto* w = new lmms::gui::TrackInspectorWidget(this);
+		w->show();
+	});
+	new QShortcut(QKeySequence(Qt::Key_F12), this, [this]() { /* detail deck toggle */ });
 
 	auto themeBox = new QComboBox(this);
 	themeBox->addItems(QStringList{"Obsidian Cyan","Studio Slate","Midnight Amber"});
