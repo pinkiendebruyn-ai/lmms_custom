@@ -158,3 +158,27 @@ Modern UI Overhaul & Visual Workflow:
 - Piano Roll Note Fold & Drum-Kit Row Labels (F).
 - Non-Destructive Audio Clip Reverse & Peak Normalize.
 - Live Frequency Response & Detune/ADSR Visualizers.
+
+LMMS Studio Edition (v2.0.0-studio)
+------------------------------------
+
+Milestone Highlights:
+- Docked Track Inspector Sidebar (Ctrl+Alt+I): Collapsible right-hand inspector showing live track Volume/Pan vector knobs, pitch, Mixer routing, 80Hz HPF / MONO / Ø quick-strip, and one-click editor/freeze buttons for whichever track you select.
+- Collapsible Bottom Detail View Deck (F12): Docks Piano Roll, Pattern Rack, Mixer, Session, and Automation into a unified lower studio deck beneath the Song Editor.
+- Per-Note MPE Pitch Glide / Slide Curves (Shift + Drag in PianoRoll): Draw smooth per-note pitch-bend ramps (-24 to +24 st) directly inside individual notes with visual trajectory arrows and polyphonic glide playback.
+- ScriptLab Live Programmable Audio/DSP Scripting Engine (39th Native Plugin!): Embedded bytecode expression VM (sin, cos, tanh, lp, hp, delay, s1..s8, p1..p6) with Ctrl+Enter hot-reload and 15 built-in DSP presets.
+- Offline 4-Stem HPSS Audio Splitter: Right-click any audio clip -> Split into 4 Stems (Vocals, Drums, Bass, Other) to separate and place 4 color-coded stem tracks directly onto the Song Editor timeline.
+- Built-In 160+ Factory Preset Bank & Quick-Patch Selector (◀ [Preset ▼] ▶ 🎲): Universal preset browser and safe subtle randomizer built directly into the header of every EffectControlDialog and InstrumentTrackWindow.
+
+39 Native C++ Plugins:
+
+Synthesizers (12):
+PolyFM, WaveMorph, DrumSynthPro, PluckString, SuperSawPro, GrainCloud, AnalogPoly, AdditiveHarmonic, ChordPadEnsemble, MultiSampler, Bass808, DrumPadRack.
+
+Mixing/Mastering/Creative & Programmable Effects (22):
+RavePump, SubTightener, MasterStrip, AcidShaper, TransientShaper, StereoImager, TapeDelay, MultiBandComp, ConvolutionReverb, ModRack, AmpCabSim, ResonanceTamer, VocalTune, HarmonicExciter, GlitchTape, GrossBeat, MidSideEQ, PatcherRack, AutoMaster, StemSeparator, CosmicHall, ScriptLab.
+
+Studio Utilities (5):
+StudioNotebook, WaveCandy, ReferenceCompare, ControlSurface, VisualizerBridge.
+
+Installation: Windows 64-bit installer and Linux x86_64 tarball (see above).
