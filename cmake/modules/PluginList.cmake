@@ -76,6 +76,7 @@ SET(LMMS_PLUGIN_LIST
 	# Sfxr  # disabled for faster builds
 	# Sid  # disabled for faster builds
 	SlewDistortion
+	ScriptLab
 	CosmicHall
 	StemSeparator
 	PatcherRack
