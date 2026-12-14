@@ -278,6 +278,7 @@ MainWindow::MainWindow() :
 		cmds.push_back({tr("Mixer"), [this](){}});
 		cmds.push_back({tr("Automation Editor"), [this](){}});
 		cmds.push_back({tr("Generate Riff"), [this](){}});
+		cmds.push_back({tr("AI Continue Melody/Chords"), [this](){}});
 		cmds.push_back({tr("Stamp Chord"), [this](){}});
 		cmds.push_back({tr("Generate Rhythm"), [this](){}});
 		cmds.push_back({tr("Chop/Strum"), [this](){}});

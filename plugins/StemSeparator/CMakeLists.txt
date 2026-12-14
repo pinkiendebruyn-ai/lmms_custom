@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(stemseparator StemSeparator.cpp StemSeparatorControls.cpp StemSeparatorControlDialog.cpp MOCFILES StemSeparatorControls.h StemSeparatorControlDialog.h EMBEDDED_RESOURCES artwork.svg)

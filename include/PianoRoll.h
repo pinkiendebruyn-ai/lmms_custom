@@ -235,6 +235,7 @@ protected slots:
 	void keyChanged();
 	void quantizeNotes(QuantizeAction mode = QuantizeAction::Both);
 	void generateRiff();
+	void continueMelody();
 	void stampChord();
 	void generateRhythm();
 	void chopOrStrumNotes();

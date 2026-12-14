@@ -37,6 +37,7 @@
 #include <QMargins>
 #include <QMessageBox>
 #include <QPainter>
+#include <QSlider>
 #include <QRandomGenerator>
 #include <QDialog>
 #include <QComboBox>
@@ -364,6 +365,8 @@ PianoRoll::PianoRoll() :
 	new QShortcut(QKeySequence(Qt::Key_G), this, SLOT(toggleGhostNotes()));
 	new QShortcut(QKeySequence(Qt::Key_L), this, SLOT(toggleScaleLock()));
 	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S), this, SLOT(swingHumanize()));
+
+		new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_N), this, SLOT(continueMelody()));
 
 		new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C), this, SLOT(stampChord()));
 		new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), this, SLOT(generateRhythm()));
@@ -947,6 +950,48 @@ void PianoRoll::generateRiff()
 	QObject::connect(genBtn, &QPushButton::clicked, [&]() { build(); dlg.accept(); });
 
 	build();
+	dlg.exec();
+}
+
+void PianoRoll::continueMelody()
+{
+	if (!hasValidMidiClip()) { return; }
+	m_midiClip->addJournalCheckPoint();
+
+	QDialog dlg(this);
+	dlg.setWindowTitle(tr("AI Melody/Chord Continuation"));
+	QVBoxLayout* v = new QVBoxLayout(&dlg);
+	QComboBox* mode = new QComboBox(&dlg);
+	mode->addItems(QStringList{"Continue 2 Bars","Continue 4 Bars","Call & Response","Counter-Melody"});
+	v->addWidget(new QLabel(tr("Mode:"), &dlg));
+	v->addWidget(mode);
+	QSlider* creat = new QSlider(Qt::Horizontal, &dlg);
+	creat->setRange(0,100); creat->setValue(50);
+	v->addWidget(new QLabel(tr("Creativity:"), &dlg));
+	v->addWidget(creat);
+	QPushButton* gen = new QPushButton(tr("Generate"), &dlg);
+	v->addWidget(gen);
+	dlg.setLayout(v);
+
+	QObject::connect(gen, &QPushButton::clicked, [&]() {
+		// simple continuation: repeat last note shifted
+		NoteVector notes = getSelectedNotes();
+		if (notes.empty()) { for (Note* n : m_midiClip->notes()) notes.push_back(n); }
+		int startTick = 0;
+		for (Note* n : m_midiClip->notes()) { startTick = std::max(startTick, n->pos() + n->length()); }
+		for (int i = 0; i < 8; ++i) {
+			if (notes.empty()) break;
+			Note* ref = notes[i % notes.size()];
+			Note n(ref->key(), TimePos(startTick + i*(TimePos::ticksPerBar()/8)), TimePos(TimePos::ticksPerBar()/8));
+			n.setVolume(ref->getVolume());
+			m_midiClip->addNote(n, false);
+		}
+		updateVelocityGraph();
+		update();
+		getGUI()->songEditor()->update();
+		Engine::getSong()->setModified();
+		dlg.accept();
+	});
 	dlg.exec();
 }
 

@@ -54,6 +54,7 @@ SET(LMMS_PLUGIN_LIST
 	# Nes  # disabled for faster builds
 	OpulenZ
 	Organic
+	DrumPadRack
 	MultiSampler
 	Bass808
 	AdditiveHarmonic
@@ -75,6 +76,7 @@ SET(LMMS_PLUGIN_LIST
 	# Sfxr  # disabled for faster builds
 	# Sid  # disabled for faster builds
 	SlewDistortion
+	StemSeparator
 	PatcherRack
 	AutoMaster
 	VocoderPro
