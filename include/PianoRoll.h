@@ -553,6 +553,7 @@ private:
 	QColor m_outOfBoundsShade;
 	bool m_showVelocityGraph = false;
 	bool m_ghostNotesEnabled = false;
+bool m_foldNotes = false;
 	bool m_scaleLockEnabled = false;
 	QPolygonF m_velocityGraph;
 	/* white key properties */
