@@ -23,6 +23,7 @@
  */
 
 #include "SongEditor.h"
+#include "AutoArranger.h"
 #include "InstrumentTrack.h"
 #include "SampleTrack.h"
 #include "Mixer.h"
@@ -36,7 +37,12 @@
 #include <QAction>
 #include <QDir>
 #include <QMessageBox>
-#include <QFileDialog>
+#include <QDialog>
+#include <QFormLayout>
+#include <QComboBox>
+#include <QSpinBox>
+#include <QCheckBox>
+#include <QDialogButtonBox>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QMdiArea>
@@ -968,6 +974,11 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	connect(autoRouteAction, &QAction::triggered, this, &SongEditorWindow::autoRouteAndColorTracks);
 	trackActionsToolBar->addAction(autoRouteAction);
 
+	auto autoArrangeAction = new QAction(tr("Auto-Arrange Song (Ctrl+Alt+A)"), this);
+	autoArrangeAction->setShortcut(QKeySequence("Ctrl+Alt+A"));
+	connect(autoArrangeAction, &QAction::triggered, this, &SongEditorWindow::autoArrangeSong);
+	trackActionsToolBar->addAction(autoArrangeAction);
+
 	auto exportStemsAction = new QAction(tr("Export Stems (WAV)..."), this);
 	connect(exportStemsAction, &QAction::triggered, this, &SongEditorWindow::exportStems);
 	trackActionsToolBar->addAction(exportStemsAction);
@@ -1283,6 +1294,109 @@ void SongEditorWindow::freezeSelectedTrack()
 	}
 }
 
+
+void SongEditorWindow::autoArrangeSong()
+{
+	QDialog dlg(this);
+	dlg.setWindowTitle(tr("Auto-Arrange Song"));
+	QFormLayout* form = new QFormLayout(&dlg);
+
+	QComboBox* genreBox = new QComboBox(&dlg);
+	genreBox->addItems({"Rave","Acid Techno","Gabber","Jungle","Proto-Trance","Happy Hardcore","Minimal/Dub","Electro"});
+	form->addRow(tr("Genre Blueprint"), genreBox);
+
+	QComboBox* recombineBox = new QComboBox(&dlg);
+	recombineBox->addItem("None");
+	recombineBox->addItems({"Rave","Acid Techno","Gabber","Jungle","Proto-Trance","Happy Hardcore","Minimal/Dub","Electro"});
+	form->addRow(tr("Recombine With"), recombineBox);
+
+	QComboBox* eraBox = new QComboBox(&dlg);
+	eraBox->addItems({"Chicago Acid House (1988)","Belgian New Beat (1989)","Detroit First Wave (1989)","UK Breakbeat Hardcore (1992)","Belgian Hoover Rave (1992)","Early Jungle (1993)","Dutch Gabber (1997)","London Acid Techno (1997)","Euro Hoover Hard House (1998)","Goa Psytrance (1999)","Dutch Anthem Trance (2001)","Hard Trance (2002)","Nu-Skool Breaks (2003)","UK Garage 2-Step (2001)"});
+	form->addRow(tr("Era Preset"), eraBox);
+
+	QSpinBox* keyBox = new QSpinBox(&dlg);
+	keyBox->setRange(0,11);
+	form->addRow(tr("Root Key (0-11)"), keyBox);
+
+	QComboBox* scaleBox = new QComboBox(&dlg);
+	scaleBox->addItems({"Natural Minor","Dorian","Phrygian","Phrygian Dominant","Harmonic Minor","Hungarian Minor","Double Harmonic","Hirajoshi","Minor Pentatonic","Major","Whole-Half Diminished","Chromatic"});
+	form->addRow(tr("Scale"), scaleBox);
+
+	QComboBox* moodBox = new QComboBox(&dlg);
+	moodBox->addItems({"Dark","Euphoric","Serious","Playful"});
+	form->addRow(tr("Pad Mood"), moodBox);
+
+	QComboBox* structBox = new QComboBox(&dlg);
+	structBox->addItems({"Blueprint","Semi-Markov"});
+	form->addRow(tr("Structure Mode"), structBox);
+
+	QSpinBox* barsBox = new QSpinBox(&dlg);
+	barsBox->setRange(64,192);
+	barsBox->setValue(128);
+	form->addRow(tr("Total Bars"), barsBox);
+
+	QSpinBox* seedBox = new QSpinBox(&dlg);
+	seedBox->setRange(0, 999999);
+	seedBox->setValue(12345);
+	form->addRow(tr("Seed"), seedBox);
+
+	QCheckBox* composeEmptyBox = new QCheckBox(tr("Compose / Fill Empty Tracks"), &dlg);
+	composeEmptyBox->setChecked(true);
+	form->addRow(composeEmptyBox);
+	QCheckBox* composeFreshBox = new QCheckBox(tr("Compose Fresh Loop (Overwrite Existing Notes)"), &dlg);
+	form->addRow(composeFreshBox);
+	QCheckBox* callRespBox = new QCheckBox(tr("Call & Response + Breakdown Strip"), &dlg);
+	callRespBox->setChecked(true);
+	form->addRow(callRespBox);
+	QCheckBox* unmaskBox = new QCheckBox(tr("Pre-Drop Low-End Unmasking & Turnarounds"), &dlg);
+	unmaskBox->setChecked(true);
+	form->addRow(unmaskBox);
+	QCheckBox* climaxBox = new QCheckBox(tr("Climax +12st Octave Lift"), &dlg);
+	climaxBox->setChecked(true);
+	form->addRow(climaxBox);
+	QCheckBox* autoBox = new QCheckBox(tr("Inject Riser/Breakdown Automation"), &dlg);
+	autoBox->setChecked(true);
+	form->addRow(autoBox);
+	QCheckBox* bpmBox = new QCheckBox(tr("Apply Blueprint BPM"), &dlg);
+	bpmBox->setChecked(true);
+	form->addRow(bpmBox);
+
+	QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+	form->addRow(buttons);
+	connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+
+	if (dlg.exec() == QDialog::Accepted)
+	{
+		AutoArranger::Options opts;
+		static const AutoArranger::Genre genres[] = {AutoArranger::Genre::Rave, AutoArranger::Genre::AcidTechno, AutoArranger::Genre::Gabber, AutoArranger::Genre::Jungle, AutoArranger::Genre::ProtoTrance, AutoArranger::Genre::HappyHardcore, AutoArranger::Genre::MinimalDub, AutoArranger::Genre::Electro};
+		opts.genre = genres[genreBox->currentIndex()];
+		if (recombineBox->currentIndex() > 0)
+		{
+			opts.hasRecombine = true;
+			opts.recombineWith = genres[recombineBox->currentIndex() - 1];
+		}
+		static const AutoArranger::EraPreset eras[] = {AutoArranger::EraPreset::ChicagoAcidHouse1988, AutoArranger::EraPreset::BelgianNewBeat1989, AutoArranger::EraPreset::DetroitFirstWave1989, AutoArranger::EraPreset::UkBreakbeatHardcore1992, AutoArranger::EraPreset::BelgianHooverRave1992, AutoArranger::EraPreset::EarlyJungle1993, AutoArranger::EraPreset::DutchGabber1997, AutoArranger::EraPreset::LondonAcidTechno1997, AutoArranger::EraPreset::EuroHooverHardHouse1998, AutoArranger::EraPreset::GoaPsytrance1999, AutoArranger::EraPreset::DutchAnthemTrance2001, AutoArranger::EraPreset::HardTrance2002, AutoArranger::EraPreset::NuSkoolBreaks2003, AutoArranger::EraPreset::UkGarage2Step2001};
+		opts.era = eras[eraBox->currentIndex()];
+		opts.rootKey = keyBox->value();
+		static const AutoArranger::ScaleType scales[] = {AutoArranger::ScaleType::NaturalMinor, AutoArranger::ScaleType::Dorian, AutoArranger::ScaleType::Phrygian, AutoArranger::ScaleType::PhrygianDominant, AutoArranger::ScaleType::HarmonicMinor, AutoArranger::ScaleType::HungarianMinor, AutoArranger::ScaleType::DoubleHarmonic, AutoArranger::ScaleType::Hirajoshi, AutoArranger::ScaleType::MinorPentatonic, AutoArranger::ScaleType::Major, AutoArranger::ScaleType::WholeHalfDiminished, AutoArranger::ScaleType::Chromatic};
+		opts.scale = scales[scaleBox->currentIndex()];
+		static const AutoArranger::PadMood moods[] = {AutoArranger::PadMood::Dark, AutoArranger::PadMood::Euphoric, AutoArranger::PadMood::Serious, AutoArranger::PadMood::Playful};
+		opts.padMood = moods[moodBox->currentIndex()];
+		opts.structure = (structBox->currentIndex() == 0) ? AutoArranger::StructureMode::Blueprint : AutoArranger::StructureMode::SemiMarkov;
+		opts.totalBars = barsBox->value();
+		opts.seed = static_cast<unsigned>(seedBox->value());
+		opts.composeEmpty = composeEmptyBox->isChecked();
+		opts.composeFresh = composeFreshBox->isChecked();
+		opts.callAndResponse = callRespBox->isChecked();
+		opts.breakdownStrip = callRespBox->isChecked();
+		opts.preDropUnmask = unmaskBox->isChecked();
+		opts.climaxOctaveLift = climaxBox->isChecked();
+		opts.injectAutomation = autoBox->isChecked();
+		opts.applyBpm = bpmBox->isChecked();
+		AutoArranger::arrangeCurrentSong(opts);
+	}
+}
 
 void SongEditorWindow::conformMidiClipsToChordTrack()
 {

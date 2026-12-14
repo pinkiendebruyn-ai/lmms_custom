@@ -10,6 +10,7 @@ set(LMMS_SRCS
 	core/AutomatableModel.cpp
 	core/AutomationClip.cpp
 	core/AutomationNode.cpp
+	core/AutoArranger.cpp
 	core/BandLimitedWave.cpp
 	core/base64.cpp
 	core/BufferManager.cpp
