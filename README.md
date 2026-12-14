@@ -35,6 +35,8 @@ LMMS is an open-source cross-platform digital audio workstation designed for mus
 Features
 ---------
 
+See [USER_MANUAL.md](USER_MANUAL.md) for the full reference manual.
+
 * Song-Editor for arranging melodies, samples, patterns, and automation
 * Pattern-Editor for creating beats and patterns
 * An easy-to-use Piano-Roll for editing patterns and melodies
