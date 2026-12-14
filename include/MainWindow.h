@@ -52,6 +52,8 @@ class MainWindow : public QMainWindow
 {
 	Q_OBJECT
 public:
+	static QColor studioAccentColor();
+	static void applyStudioTheme(int themeIndex);
 	QMdiArea* workspace()
 	{
 		return static_cast<QMdiArea*>(m_workspace);

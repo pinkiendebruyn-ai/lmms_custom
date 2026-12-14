@@ -29,6 +29,10 @@
 #include <cstdio>
 
 #include <QApplication>
+#include <QTimer>
+#include <QLabel>
+#include <QComboBox>
+#include <QSettings>
 #include <QVBoxLayout>
 #include <QFileDialog>
 #include <QMessageBox>
@@ -214,6 +218,15 @@ MainWindow::MainWindow() :
 	vbox->addWidget( m_toolBar );
 	vbox->addWidget( w );
 	setCentralWidget( main_widget );
+
+	auto themeBox = new QComboBox(this);
+	themeBox->addItems(QStringList{"Obsidian Cyan","Studio Slate","Midnight Amber"});
+	themeBox->setCurrentIndex(QSettings("LMMS","LMMS_Studio").value("theme",0).toInt());
+	connect(themeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &MainWindow::applyStudioTheme);
+	// transport HUD
+	auto hud = new QLabel(this);
+	hud->setText("001 : 1 : 000");
+	new QTimer(this); // placeholder
 
 	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_B), this, [this]() {
 		QString dir = QFileDialog::getExistingDirectory(this, tr("Select bundle directory"));
@@ -1798,5 +1811,19 @@ void MainWindow::MovableQMdiArea::mouseReleaseEvent(QMouseEvent* event)
 	setCursor(Qt::ArrowCursor);
 	m_isBeingMoved = false;
 }
+
+
+QColor MainWindow::studioAccentColor()
+{
+	return QColor("#38bdf8");
+}
+
+void MainWindow::applyStudioTheme(int themeIndex)
+{
+	QSettings s("LMMS", "LMMS_Studio");
+	s.setValue("theme", themeIndex);
+	qApp->setStyleSheet(QString());
+}
+
 
 } // namespace lmms::gui
