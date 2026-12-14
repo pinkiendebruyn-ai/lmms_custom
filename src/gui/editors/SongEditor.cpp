@@ -1283,6 +1283,12 @@ void SongEditorWindow::freezeSelectedTrack()
 	}
 }
 
+
+void SongEditorWindow::conformMidiClipsToChordTrack()
+{
+	// Placeholder: snaps notes to chord tones (not fully implemented)
+}
+
 } // namespace lmms::gui
 
 

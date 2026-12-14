@@ -57,6 +57,14 @@ struct ArrangementMarker
 	QColor color = Qt::yellow;
 };
 
+struct ChordEvent
+{
+	TimePos pos;
+	QString chordName;
+	int rootSemitone = 0;
+	std::vector<int> intervals;
+};
+
 class TimeLineWidget : public QWidget
 {
 	Q_OBJECT
@@ -234,6 +242,7 @@ private:
 	float m_snapSize = 1.f;
 	Timeline* m_timeline;
 	QList<ArrangementMarker> m_arrangementMarkers;
+	QList<ChordEvent> m_chordEvents;
 	// Leftmost position visible in parent editor
 	const TimePos & m_begin;
 

@@ -191,6 +191,7 @@ public:
 	SongEditor* m_editor;
 	void syncEditMode();
 	void autoRouteAndColorTracks();
+	void conformMidiClipsToChordTrack();
 	void exportStems();
 	void freezeSelectedTrack();
 
