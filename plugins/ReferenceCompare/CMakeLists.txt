@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(referencecompare ReferenceCompare.cpp ReferenceCompareControls.cpp ReferenceCompareControlDialog.cpp MOCFILES ReferenceCompareControls.h ReferenceCompareControlDialog.h EMBEDDED_RESOURCES artwork.svg)

@@ -73,6 +73,11 @@ SET(LMMS_PLUGIN_LIST
 	# Sfxr  # disabled for faster builds
 	# Sid  # disabled for faster builds
 	SlewDistortion
+	StudioNotebook
+	GrossBeat
+	WaveCandy
+	ReferenceCompare
+	MidSideEQ
 	ResonanceTamer
 	VocalTune
 	HarmonicExciter

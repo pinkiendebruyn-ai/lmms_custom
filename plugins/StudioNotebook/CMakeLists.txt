@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(studionotebook StudioNotebook.cpp StudioNotebookControls.cpp StudioNotebookControlDialog.cpp MOCFILES StudioNotebookControls.h StudioNotebookControlDialog.h EMBEDDED_RESOURCES artwork.svg)
