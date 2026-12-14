@@ -76,3 +76,14 @@ Studio Utilities (5): StudioNotebook, WaveCandy, ReferenceCompare, ControlSurfac
 - Ctrl+Shift+N: AI-Style Melody & Chord Continuation
 - Ctrl+Alt+C: Global Chord Track & Auto-Conform
 - Audio-to-MIDI Pitch & Melody Extractor (right-click SampleClip)
+
+## v1.9.0 UI Overhaul
+- Modern Vector Arc Knobs & Calibrated Faders
+- 3 Live-Switchable Studio Themes (Obsidian Cyan, Studio Slate, Midnight Amber)
+- Unified Top Transport & Telemetry HUD
+- Piano Roll Note Fold & Drum-Kit Row Labels (F)
+- Non-Destructive Audio Clip Reverse & Peak Normalize
+- Live Frequency Response & Detune/ADSR Visualizers
+
+## Keyboard Shortcut Cheat Sheet (addition)
+| F | Toggle Piano Roll Note Fold & Drum Labels |

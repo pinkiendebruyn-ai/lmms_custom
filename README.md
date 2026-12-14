@@ -147,3 +147,14 @@ New v1.8.0 workflows:
 - Ctrl+Shift+N: AI-Style Melody & Chord Continuation
 - Ctrl+Alt+C: Global Chord Track & Auto-Conform
 - Audio-to-MIDI Pitch & Melody Extractor (right-click SampleClip)
+
+LMMS Studio Edition (v1.9.0-studio)
+------------------------------------
+
+Modern UI Overhaul & Visual Workflow:
+- Modern Vector Arc Knobs & Calibrated Faders (anti-aliased 270-degree arcs, bidirectional center-zero).
+- 3 Live-Switchable Studio Themes (Obsidian Cyan, Studio Slate, Midnight Amber).
+- Unified Top Transport & Telemetry HUD (BAR:BEAT:TICK, time, LUFS, quick pills).
+- Piano Roll Note Fold & Drum-Kit Row Labels (F).
+- Non-Destructive Audio Clip Reverse & Peak Normalize.
+- Live Frequency Response & Detune/ADSR Visualizers.
