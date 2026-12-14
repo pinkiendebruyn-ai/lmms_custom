@@ -1,7 +1,8 @@
 #include "FactoryPresetBank.h"
 
 #include <AutomatableModel.h>
-#include <FloatModel.h>
+#include "AutomatableModel.h"
+#include "ComboBoxModel.h"
 #include <ComboBoxModel.h>
 #include <BoolModel.h>
 
