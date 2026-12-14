@@ -92,6 +92,11 @@ static AutoArranger::TrackRole classifyTrackRole(Track* t)
 	return AutoArranger::TrackRole::Unknown;
 }
 
+void AutoArranger::arrangeCurrentSong()
+{
+	arrangeCurrentSong(Options{});
+}
+
 void AutoArranger::arrangeCurrentSong(const Options& opts)
 {
 	Song* song = Engine::getSong();
@@ -255,7 +260,7 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 	}
 
 	// markers
-	if (auto gui = getGUI())
+	if (auto gui = lmms::gui::getGUI())
 	{
 		if (gui->songEditor())
 		{
@@ -304,7 +309,7 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 	}
 
 	// project notes
-	if (auto gui = getGUI())
+	if (auto gui = lmms::gui::getGUI())
 	{
 		if (gui->getProjectNotes())
 		{

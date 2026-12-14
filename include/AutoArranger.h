@@ -108,7 +108,8 @@ public:
 		bool applyBpm = true;
 	};
 
-	static void arrangeCurrentSong(const Options& opts = Options());
+	static void arrangeCurrentSong();
+	static void arrangeCurrentSong(const Options& opts);
 
 	static std::vector<int> scaleIntervals(ScaleType s);
 	static int bpmForGenre(Genre g);
