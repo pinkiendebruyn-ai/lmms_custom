@@ -128,3 +128,22 @@ StudioNotebook, WaveCandy, ReferenceCompare, ControlSurface, VisualizerBridge (U
 Workflow highlights: Bezier Automation Tension Handles, 8 Global Performance Macros, Collect All & Save Bundle, Smart Tempo-Synced Browser Preview + Auto BPM/Key Detection, Granular Warp Time-Stretch, Direct Audio Recording & Take Comping, True Audio Sidechain Keying, Visual Mixer Patchbay, Live Session Clip Launcher, Non-Destructive MIDI FX & Per-Track ModMatrix, Crisp Window Borders, Workspace Docking/Tiling, Arrangement Markers, Versioned Project Snapshots.
 
 Installation: Windows 64-bit installer and Linux x86_64 tarball (see above).
+
+LMMS Studio Edition (v1.8.0-studio)
+------------------------------------
+
+38 new native plugins:
+
+Synthesizers (12):
+PolyFM, WaveMorph, DrumSynthPro, PluckString, SuperSawPro, GrainCloud, AnalogPoly, AdditiveHarmonic, ChordPadEnsemble, MultiSampler, Bass808, DrumPadRack.
+
+Mixing/Mastering/Creative Effects (21):
+RavePump, SubTightener, MasterStrip, AcidShaper, TransientShaper, StereoImager, TapeDelay, MultiBandComp, ConvolutionReverb, ModRack, AmpCabSim, ResonanceTamer, VocalTune, HarmonicExciter, GlitchTape, GrossBeat, MidSideEQ, PatcherRack, AutoMaster, StemSeparator, CosmicHall.
+
+Studio Utilities (5):
+StudioNotebook, WaveCandy, ReferenceCompare, ControlSurface, VisualizerBridge.
+
+New v1.8.0 workflows:
+- Ctrl+Shift+N: AI-Style Melody & Chord Continuation
+- Ctrl+Alt+C: Global Chord Track & Auto-Conform
+- Audio-to-MIDI Pitch & Melody Extractor (right-click SampleClip)

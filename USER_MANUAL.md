@@ -71,3 +71,8 @@ Studio Utilities (5): StudioNotebook, WaveCandy, ReferenceCompare, ControlSurfac
 | Ctrl+Alt+M | Global Macro Rack |
 | Ctrl+Shift+B | Collect All & Save Bundle |
 | Ctrl+Alt+P | Patchbay View |
+
+## v1.8.0 Workflows
+- Ctrl+Shift+N: AI-Style Melody & Chord Continuation
+- Ctrl+Alt+C: Global Chord Track & Auto-Conform
+- Audio-to-MIDI Pitch & Melody Extractor (right-click SampleClip)
