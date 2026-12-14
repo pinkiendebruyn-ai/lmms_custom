@@ -1,10 +1,7 @@
 #include "FactoryPresetBank.h"
 
-#include <AutomatableModel.h>
 #include "AutomatableModel.h"
 #include "ComboBoxModel.h"
-#include <ComboBoxModel.h>
-#include <BoolModel.h>
 
 namespace lmms
 {
