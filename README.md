@@ -108,3 +108,21 @@ v1.5.0/v1.6.0 workflow highlights:
 Bezier Automation Tension Handles, 8 Global Performance Macros, Collect All & Save Bundle, Smart Tempo-Synced Browser Preview + Auto BPM/Key Detection, Granular Warp Time-Stretch, Direct Audio Recording & Take Comping, True Audio Sidechain Keying, Visual Mixer Patchbay, Live Session Clip Launcher, Non-Destructive MIDI FX & Per-Track ModMatrix, Crisp Window Borders, Workspace Docking/Tiling, Arrangement Markers, Versioned Project Snapshots.
 
 Installation: see Windows 64-bit installer and Linux x86_64 tarball instructions above.
+
+LMMS Studio Edition (v1.7.0-studio)
+------------------------------------
+
+35 new native plugins:
+
+Native Synthesizers (11):
+PolyFM, WaveMorph, DrumSynthPro, PluckString, SuperSawPro, GrainCloud, AnalogPoly, AdditiveHarmonic, ChordPadEnsemble, MultiSampler, Bass808.
+
+Mixing/Mastering/Creative Effects (19):
+RavePump, SubTightener, MasterStrip, AcidShaper, TransientShaper, StereoImager, TapeDelay, MultiBandComp, ConvolutionReverb, ModRack, AmpCabSim, ResonanceTamer, VocalTune, HarmonicExciter, GlitchTape, GrossBeat, MidSideEQ, PatcherRack, AutoMaster.
+
+Studio Utility & Metering (5):
+StudioNotebook, WaveCandy, ReferenceCompare, ControlSurface, VisualizerBridge (UDP telemetry).
+
+Workflow highlights: Bezier Automation Tension Handles, 8 Global Performance Macros, Collect All & Save Bundle, Smart Tempo-Synced Browser Preview + Auto BPM/Key Detection, Granular Warp Time-Stretch, Direct Audio Recording & Take Comping, True Audio Sidechain Keying, Visual Mixer Patchbay, Live Session Clip Launcher, Non-Destructive MIDI FX & Per-Track ModMatrix, Crisp Window Borders, Workspace Docking/Tiling, Arrangement Markers, Versioned Project Snapshots.
+
+Installation: Windows 64-bit installer and Linux x86_64 tarball (see above).
