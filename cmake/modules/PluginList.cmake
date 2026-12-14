@@ -54,6 +54,8 @@ SET(LMMS_PLUGIN_LIST
 	# Nes  # disabled for faster builds
 	OpulenZ
 	Organic
+	MultiSampler
+	Bass808
 	AdditiveHarmonic
 	ChordPadEnsemble
 	SuperSawPro
@@ -73,6 +75,8 @@ SET(LMMS_PLUGIN_LIST
 	# Sfxr  # disabled for faster builds
 	# Sid  # disabled for faster builds
 	SlewDistortion
+	VocoderPro
+	ControlSurface
 	StudioNotebook
 	GrossBeat
 	WaveCandy

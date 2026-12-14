@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(controlsurface ControlSurface.cpp ControlSurfaceControls.cpp ControlSurfaceControlDialog.cpp MOCFILES ControlSurfaceControls.h ControlSurfaceControlDialog.h EMBEDDED_RESOURCES artwork.svg)

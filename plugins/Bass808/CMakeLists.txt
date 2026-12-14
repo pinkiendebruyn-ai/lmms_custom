@@ -1,0 +1,3 @@
+INCLUDE(BuildPlugin)
+
+BUILD_PLUGIN(bass808 Bass808.cpp Bass808.h MOCFILES Bass808.h EMBEDDED_RESOURCES *.png)
