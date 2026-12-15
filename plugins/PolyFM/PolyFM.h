@@ -29,6 +29,12 @@ public:
 
 private:
 	FloatModel m_volumeModel;
+	FloatModel m_detuneModel;
+	FloatModel m_widthModel;
+	FloatModel m_cutoffModel;
+	FloatModel m_resModel;
+	FloatModel m_envAmtModel;
+	FloatModel m_driveModel;
 	FloatModel m_attackModel;
 	FloatModel m_decayModel;
 	FloatModel m_sustainModel;

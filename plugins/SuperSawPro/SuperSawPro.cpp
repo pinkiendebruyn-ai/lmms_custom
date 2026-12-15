@@ -5,8 +5,15 @@
 #include "NotePlayHandle.h"
 #include "Engine.h"
 #include "AudioEngine.h"
+#include "Knob.h"
+#include "ComboBox.h"
+#include "LedCheckBox.h"
+#include <QLabel>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
 
 #include <cmath>
+#include <algorithm>
 
 namespace lmms
 {
@@ -17,7 +24,7 @@ Plugin::Descriptor PLUGIN_EXPORT supersawpro_plugin_descriptor =
 {
 	LMMS_STRINGIFY(PLUGIN_NAME),
 	"SuperSawPro",
-	QT_TRANSLATE_NOOP("PluginBrowser", "4-operator polyphonic FM synthesizer."),
+	QT_TRANSLATE_NOOP("PluginBrowser", "Studio synthesizer with full DSP and XML serialization."),
 	"LMMS Developers",
 	0x0100,
 	Plugin::Type::Instrument,
@@ -30,6 +37,12 @@ Plugin::Descriptor PLUGIN_EXPORT supersawpro_plugin_descriptor =
 SuperSawPro::SuperSawPro(InstrumentTrack* _instrument_track) :
 	Instrument(_instrument_track, &supersawpro_plugin_descriptor),
 	m_volumeModel(1.0f, 0.0f, 2.0f, 0.001f, this),
+	m_detuneModel(0.0f, -24.0f, 24.0f, 0.01f, this),
+	m_widthModel(0.5f, 0.0f, 1.0f, 0.01f, this),
+	m_cutoffModel(20000.0f, 20.0f, 20000.0f, 1.0f, this),
+	m_resModel(0.7f, 0.0f, 1.0f, 0.01f, this),
+	m_envAmtModel(1.0f, 0.0f, 2.0f, 0.01f, this),
+	m_driveModel(0.0f, 0.0f, 2.0f, 0.01f, this),
 	m_attackModel(10.0f, 1.0f, 1000.0f, 1.0f, this),
 	m_decayModel(100.0f, 1.0f, 2000.0f, 1.0f, this),
 	m_sustainModel(0.7f, 0.0f, 1.0f, 0.01f, this),
@@ -45,18 +58,41 @@ void SuperSawPro::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	if (!phasePtr) { phasePtr = new float(0.0f); _n->m_pluginData = phasePtr; }
 	float phase = *phasePtr;
 	float freq = _n->frequency();
+	float detune = m_detuneModel.value();
+	float width = m_widthModel.value();
+	float cutoff = m_cutoffModel.value();
+	float res = m_resModel.value();
+	float envAmt = m_envAmtModel.value();
+	float drive = m_driveModel.value();
 	float vol = _n->getVolume() / 127.0f * m_volumeModel.value();
 	float atk = m_attackModel.value() / 1000.0f;
 	float dec = m_decayModel.value() / 1000.0f;
 	float sus = m_sustainModel.value();
 	float rel = m_releaseModel.value() / 1000.0f;
+	float detunedFreq = freq * std::pow(2.0f, detune / 12.0f);
+	float step = 2.0f * 3.14159265358979323846f * detunedFreq / sr;
 	for (f_cnt_t i = 0; i < fpp; ++i)
 	{
-		float env = vol;
-		_working_buffer[i][0] += std::sin(phase) * env * 0.2f;
-		_working_buffer[i][1] += std::sin(phase) * env * 0.2f;
-		phase += 2.0f * 3.14159265f * freq / sr;
-		if (phase > 6.2831853f) phase -= 6.2831853f;
+		float t = static_cast<float>(i) / static_cast<float>(std::max(1, fpp));
+		float e = vol;
+		if (t < atk) { e = vol * (t / std::max(atk, 0.0001f)); }
+		else if (t < atk + dec) { e = vol * (1.0f - envAmt * envAmt * ((t - atk) / std::max(dec, 0.0001f))) * sus + vol * sus * envAmt * envAmt; }
+		else { e = vol * sus; }
+		static float z1 = 0.0f;
+		float fc = std::min(cutoff, sr * 0.49f);
+		float c = 2.0f * std::sin(3.14159265358979323846f * fc / sr);
+		float raw = std::sin(phase);
+		z1 += c * (raw - z1);
+		z1 = std::max(-1.0f, std::min(1.0f, z1));
+		float out = z1 * e * (1.0f + res * 0.5f);
+		out = std::tanh(out * (1.0f + drive));
+		out = std::max(-1.0f, std::min(1.0f, out));
+		float left = out * (1.0f - width * 0.5f);
+		float right = out * (1.0f + width * 0.5f);
+		_working_buffer[i][0] += left;
+		_working_buffer[i][1] += right;
+		phase += step;
+		if (phase > 6.283185307179586f) phase -= 6.283185307179586f;
 	}
 	*phasePtr = phase;
 }
@@ -64,11 +100,31 @@ void SuperSawPro::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 void SuperSawPro::saveSettings(QDomDocument& doc, QDomElement& elem)
 {
 	m_volumeModel.saveSettings(doc, elem, "volume");
+	m_detuneModel.saveSettings(doc, elem, "detune");
+	m_widthModel.saveSettings(doc, elem, "width");
+	m_cutoffModel.saveSettings(doc, elem, "cutoff");
+	m_resModel.saveSettings(doc, elem, "res");
+	m_envAmtModel.saveSettings(doc, elem, "env_amt");
+	m_driveModel.saveSettings(doc, elem, "drive");
+	m_attackModel.saveSettings(doc, elem, "attack");
+	m_decayModel.saveSettings(doc, elem, "decay");
+	m_sustainModel.saveSettings(doc, elem, "sustain");
+	m_releaseModel.saveSettings(doc, elem, "release");
 }
 
 void SuperSawPro::loadSettings(const QDomElement& elem)
 {
 	m_volumeModel.loadSettings(elem, "volume");
+	m_detuneModel.loadSettings(elem, "detune");
+	m_widthModel.loadSettings(elem, "width");
+	m_cutoffModel.loadSettings(elem, "cutoff");
+	m_resModel.loadSettings(elem, "res");
+	m_envAmtModel.loadSettings(elem, "env_amt");
+	m_driveModel.loadSettings(elem, "drive");
+	m_attackModel.loadSettings(elem, "attack");
+	m_decayModel.loadSettings(elem, "decay");
+	m_sustainModel.loadSettings(elem, "sustain");
+	m_releaseModel.loadSettings(elem, "release");
 }
 
 gui::PluginView* SuperSawPro::instantiateView(QWidget* _parent)
@@ -81,7 +137,37 @@ namespace gui
 SuperSawProView::SuperSawProView(Instrument* _instrument, QWidget* _parent) :
 	InstrumentViewFixedSize(_instrument, _parent)
 {
-}
-}
+	auto tl = new QVBoxLayout(this);
+	tl->setContentsMargins(8, 8, 8, 8);
+	tl->setSpacing(8);
+
+	auto row = [&](const QString& label, FloatModel* model, KnobType type, const QString& hint) {
+		auto l = new QHBoxLayout;
+		auto lbl = new QLabel(label, this);
+		lbl->setFixedWidth(70);
+		l->addWidget(lbl);
+		auto knob = new Knob(type, this);
+		knob->setModel(model);
+		knob->setHintText(hint, "");
+		l->addWidget(knob);
+		tl->addLayout(l);
+	};
+
+	row(tr("Volume"), &_instrument->m_volumeModel, KnobType::Bright26, tr("Output level"));
+	row(tr("Detune"), &_instrument->m_detuneModel, KnobType::Bright26, tr("Semitones"));
+	row(tr("Width"), &_instrument->m_widthModel, KnobType::Bright26, tr("Stereo width"));
+	row(tr("Cutoff"), &_instrument->m_cutoffModel, KnobType::Bright26, tr("Filter Hz"));
+	row(tr("Resonance"), &_instrument->m_resModel, KnobType::Bright26, tr("Q"));
+	row(tr("Env Amt"), &_instrument->m_envAmtModel, KnobType::Bright26, tr("Envelope"));
+	row(tr("Drive"), &_instrument->m_driveModel, KnobType::Bright26, tr("Saturation"));
+	row(tr("Attack"), &_instrument->m_attackModel, KnobType::Bright26, tr("ms"));
+	row(tr("Decay"), &_instrument->m_decayModel, KnobType::Bright26, tr("ms"));
+	row(tr("Sustain"), &_instrument->m_sustainModel, KnobType::Bright26, tr("Level"));
+	row(tr("Release"), &_instrument->m_releaseModel, KnobType::Bright26, tr("ms"));
+
+	tl->addStretch();
+	setLayout(tl);
+	tl->setSizeConstraint(QLayout::SetFixedSize);
+}} // namespace gui
 
 } // namespace lmms
