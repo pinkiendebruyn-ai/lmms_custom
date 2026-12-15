@@ -1,4 +1,4 @@
-# LMMS Studio Edition v2.0.0-studio — User Manual
+# LMMS Studio Edition v2.1.0-studio — User Manual
 
 ## 1. Quick Start & First-Launch Studio Template
 - Open the Mixer: 24 pre-populated channels (Ch 1–24) are ready on new projects.
@@ -43,13 +43,15 @@
 - -14 / -9 LUFS Export Normalization; Collect All & Save Project Bundling.
 - UDP Visualizer Telemetry Bridge on 127.0.0.1:19876.
 
-## 6. Native Plugin Reference (39)
+## 6. Native Plugin Reference (40)
 
 Synthesizers (12): PolyFM, WaveMorph, DrumSynthPro, PluckString, SuperSawPro, GrainCloud, AnalogPoly, AdditiveHarmonic, ChordPadEnsemble, MultiSampler, Bass808, DrumPadRack.
 
 Mixing/Mastering/Creative & Programmable Effects (22): RavePump, SubTightener, MasterStrip, AcidShaper, TransientShaper, StereoImager, TapeDelay, MultiBandComp, ConvolutionReverb, ModRack, AmpCabSim, ResonanceTamer, VocalTune, HarmonicExciter, GlitchTape, GrossBeat, MidSideEQ, PatcherRack, AutoMaster, StemSeparator, CosmicHall, ScriptLab.
 
 Studio Utilities (5): StudioNotebook, WaveCandy, ReferenceCompare, ControlSurface, VisualizerBridge.
+
+FlpImport (FL Studio .flp Loop & Pattern Importer, 40th Native Plugin!): Opens .flp files (FLhd / FLdt chunks) directly into LMMS InstrumentTracks and MidiClips.
 
 ## Keyboard Shortcut Cheat Sheet
 | Shortcut | Action |
@@ -74,6 +76,8 @@ Studio Utilities (5): StudioNotebook, WaveCandy, ReferenceCompare, ControlSurfac
 | Ctrl+Alt+I | Docked Track Inspector Sidebar |
 | F12 | Collapsible Bottom Detail View Deck |
 | Shift+Drag | Per-Note MPE Pitch Glide / Slide Curves |
+| Ctrl+Alt+A | Auto-Arrange Song (AutoArranger & ModalRaveComposer Studio Engine) |
+| Ctrl+Shift+K | Pattern QA & Register Clash Check (PianoRoll) |
 
 ## v1.8.0 Workflows
 - Ctrl+Shift+N: AI-Style Melody & Chord Continuation
@@ -98,3 +102,14 @@ Studio Utilities (5): StudioNotebook, WaveCandy, ReferenceCompare, ControlSurfac
 - ScriptLab Live Programmable Audio/DSP Scripting Engine (39th Native Plugin!): Embedded bytecode expression VM (sin, cos, tanh, lp, hp, delay, s1..s8, p1..p6) with Ctrl+Enter hot-reload and 15 built-in DSP presets.
 - Offline 4-Stem HPSS Audio Splitter: Right-click any audio clip -> Split into 4 Stems (Vocals, Drums, Bass, Other) to separate and place 4 color-coded stem tracks directly onto the Song Editor timeline.
 - Built-In 160+ Factory Preset Bank & Quick-Patch Selector (◀ [Preset ▼] ▶ 🎲): Universal preset browser and safe subtle randomizer built directly into the header of every EffectControlDialog and InstrumentTrackWindow.
+
+## v2.1.0-studio Release Highlights
+
+Tested, 100%-serialized v2.1.0-studio release featuring 40 native C++ plugins (39 synthesizers/effects/utilities + FlpImport) and the complete AutoArranger & ModalRaveComposer studio engine.
+
+- Ctrl+Alt+A: Native AutoArranger & ModalRaveComposer Studio Engine: 8 genre blueprints (Rave, Acid Techno, Gabber, Jungle, Proto-Trance, Happy Hardcore, Minimal Techno, Electro), 14 era presets (1987–2004), Cross-Genre Recombination, Semi-Markov section & duration generator, 12 modal & symmetrical scales (Aeolian, Dorian, Phrygian, Phrygian Dominant, Harmonic/Hungarian Minor, Double Harmonic, Hirajoshi, Minor Pentatonic, Major/Ionian, Whole-Half Diminished, Chromatic), multi-bar Euclidean beat/pad/303-slide/ear-candy generators, pre-drop low-end unmasking, +12 st climax lift, riser/breakdown automation, and automatic DJ Cue Sheet generation in ProjectNotes.
+- Role-to-Synth Auto-Instantiation, Genre/Scale Patch Sculpting & Adaptive FX Chains (Build Full Synth & FX Studio Rack): Automatically assigns native LMMS synths per role, sculpts cutoff/resonance/detune/drive to match genre, recombination, and modal scale, and configures safe Mixer headroom (-6 to -14 dB) with sidechain and mastering FX chains.
+- Acoustic Sample Fingerprinter & Auto-Matcher (SampleAnalyzer): Analyzes Crest Factor (dB), Sub-to-Mid Ratio, Spectral Centroid (Hz), and Envelope Decay (ms) to match kick and percussion samples automatically.
+- Pattern QA & Register Clash Checker (Ctrl+Shift+K in PianoRoll): Detects out-of-scale notes, duplicates, and bass/lead register clashes (MIDI 45–60) with one-click auto-fix.
+- FlpImport — Native FL Studio .flp Loop & Pattern Importer (40th Native Plugin!): Opens .flp files (FLhd / FLdt chunks) directly into LMMS InstrumentTracks and MidiClips.
+- 100% XML Serialization & Automated C++/QTest Regression Suite (StudioEngineTest): Every single custom synth, effect, and studio utility serializes 100% of its parameters to .mmp/.mmpz XML and passes automated ctest round-trip verification before every release.

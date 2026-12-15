@@ -182,3 +182,16 @@ Studio Utilities (5):
 StudioNotebook, WaveCandy, ReferenceCompare, ControlSurface, VisualizerBridge.
 
 Installation: Windows 64-bit installer and Linux x86_64 tarball (see above).
+
+LMMS Studio Edition (v2.1.0-studio)
+------------------------------------
+
+Tested, 100%-serialized v2.1.0-studio release featuring 40 native C++ plugins (39 synthesizers/effects/utilities + FlpImport) and the complete AutoArranger & ModalRaveComposer studio engine.
+
+Release Highlights:
+- Ctrl+Alt+A: Native AutoArranger & ModalRaveComposer Studio Engine: 8 genre blueprints (Rave, Acid Techno, Gabber, Jungle, Proto-Trance, Happy Hardcore, Minimal Techno, Electro), 14 era presets (1987–2004), Cross-Genre Recombination, Semi-Markov section & duration generator, 12 modal & symmetrical scales (Aeolian, Dorian, Phrygian, Phrygian Dominant, Harmonic/Hungarian Minor, Double Harmonic, Hirajoshi, Minor Pentatonic, Major/Ionian, Whole-Half Diminished, Chromatic), multi-bar Euclidean beat/pad/303-slide/ear-candy generators, pre-drop low-end unmasking, +12 st climax lift, riser/breakdown automation, and automatic DJ Cue Sheet generation in ProjectNotes.
+- Role-to-Synth Auto-Instantiation, Genre/Scale Patch Sculpting & Adaptive FX Chains (Build Full Synth & FX Studio Rack): Automatically assigns native LMMS synths per role, sculpts cutoff/resonance/detune/drive to match genre, recombination, and modal scale, and configures safe Mixer headroom (-6 to -14 dB) with sidechain and mastering FX chains.
+- Acoustic Sample Fingerprinter & Auto-Matcher (SampleAnalyzer): Analyzes Crest Factor (dB), Sub-to-Mid Ratio, Spectral Centroid (Hz), and Envelope Decay (ms) to match kick and percussion samples automatically.
+- Pattern QA & Register Clash Checker (Ctrl+Shift+K in PianoRoll): Detects out-of-scale notes, duplicates, and bass/lead register clashes (MIDI 45–60) with one-click auto-fix.
+- FlpImport — Native FL Studio .flp Loop & Pattern Importer (40th Native Plugin!): Opens .flp files (FLhd / FLdt chunks) directly into LMMS InstrumentTracks and MidiClips.
+- 100% XML Serialization & Automated C++/QTest Regression Suite (StudioEngineTest): Every single custom synth, effect, and studio utility serializes 100% of its parameters to .mmp/.mmpz XML and passes automated ctest round-trip verification before every release.
