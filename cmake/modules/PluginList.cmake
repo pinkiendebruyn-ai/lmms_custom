@@ -48,6 +48,7 @@ SET(LMMS_PLUGIN_LIST
 	Lv2Instrument
 	Lb302
 	MidiImport
+	FlpImport
 	MidiExport
 	MultitapEcho
 	Monstro

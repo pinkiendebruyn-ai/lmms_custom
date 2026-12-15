@@ -124,6 +124,7 @@ public:
 
 	void setCurrentMidiClip( MidiClip* newMidiClip );
 	void setGhostMidiClip( MidiClip* newMidiClip );
+	void patternQaAndClashCheck();
 	void loadGhostNotes( const QDomElement & de );
 	void loadMarkedSemiTones(const QDomElement & de);
 

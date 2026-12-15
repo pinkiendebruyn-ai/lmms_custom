@@ -13,6 +13,11 @@
 #include "ProjectNotes.h"
 #include "SongEditor.h"
 #include "TimeLineWidget.h"
+#include "Effect.h"
+#include "Plugin.h"
+#include "EffectChain.h"
+#include "AutomatableModel.h"
+#include "Mixer.h"
 
 #include <algorithm>
 #include <random>
@@ -106,6 +111,9 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 	{
 		song->tempoModel().setValue(bpmForEra(opts.era));
 	}
+	if (opts.buildStudioRack) { buildStudioRack(opts); }
+	sculptSynthPatchForContext(opts);
+	setupMixerAndFx(opts);
 
 	auto intervals = scaleIntervals(opts.scale);
 	int root = opts.rootKey % 12;
@@ -325,6 +333,129 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 				notes += QString::number(static_cast<int>(info.second)) + " ";
 			}
 			gui->getProjectNotes()->setText(notes);
+		}
+	}
+}
+
+
+
+static const char* rolePluginName(TrackRole r, Genre g)
+{
+	switch (r)
+	{
+		case TrackRole::Kick:
+		case TrackRole::PercTop:
+			if (g == Genre::Gabber || g == Genre::AcidTechno || g == Genre::Electro) { return "drumssynthpro"; }
+			return "drumpadrack";
+		case TrackRole::SubBass:
+		case TrackRole::Acid303:
+			if (g == Genre::Jungle || g == Genre::Electro) { return "bass808"; }
+			return "analogpoly";
+		case TrackRole::LeadSynth:
+			if (g == Genre::ProtoTrance || g == Genre::HappyHardcore || g == Genre::Rave) { return "supersawpro"; }
+			if (g == Genre::Electro || g == Genre::MinimalDub) { return "polyfm"; }
+			return "wavmorph";
+		case TrackRole::PadAtmos:
+			return "chordpadensemble";
+		case TrackRole::FxRiser:
+			return "analogpoly";
+	}
+	return "analogpoly";
+}
+
+static void buildStudioRackForRole(Track* t, TrackRole r, Genre g)
+{
+	InstrumentTrack* it = dynamic_cast<InstrumentTrack*>(t);
+	if (!it) return;
+	if (!it->instrument()) { it->loadInstrument(QString::fromUtf8(rolePluginName(r, g))); }
+}
+
+void AutoArranger::buildStudioRack(const Options& opts)
+{
+	Song* song = Engine::getSong();
+	if (!song) return;
+	if (!opts.buildStudioRack) return;
+	std::vector<TrackRole> roles;
+	for (Track* t : song->tracks())
+	{
+		TrackRole r = classifyTrackRole(t);
+		if (dynamic_cast<InstrumentTrack*>(t) || dynamic_cast<SampleTrack*>(t))
+		{
+			if (r != TrackRole::Unknown) { roles.push_back(r); }
+		}
+	}
+	for (TrackRole r : roles)
+	{
+		Track* t = Track::create(Track::Type::Instrument, song);
+		if (t) { buildStudioRackForRole(t, r, opts.genre); }
+	}
+}
+
+static void sculptModel(AutomatableModel* m, float factor)
+{
+	QString n = m->displayName().toLower();
+	if (n.contains("cutoff")) { m->setValue(m->minValue() + (0.5f + 0.5f * factor) * (m->maxValue() - m->minValue())); }
+	else if (n.contains("resonance")) { m->setValue(m->minValue() + (0.25f + 0.25f * factor) * (m->maxValue() - m->minValue())); }
+	else if (n.contains("drive")) { m->setValue(m->minValue() + (0.5f + 0.5f * factor) * (m->maxValue() - m->minValue())); }
+}
+
+void AutoArranger::sculptSynthPatchForContext(const Options& opts)
+{
+	for (Track* t : Engine::getSong()->tracks())
+	{
+		InstrumentTrack* it = dynamic_cast<InstrumentTrack*>(t);
+		if (!it) continue;
+		auto models = it->findChildren<AutomatableModel*>();
+		for (auto m : models)
+		{
+			float factor = 0.5f;
+			if (opts.hasRecombine) { factor = 0.5f; }
+			bool dark = (opts.scale != ScaleType::Major && opts.scale != ScaleType::Dorian);
+			float f = dark ? (factor - 0.5f) * 2.0f : (factor - 0.5f) * 2.0f + 0.5f;
+			sculptModel(m, f);
+		}
+	}
+}
+
+void AutoArranger::setupMixerAndFx(const Options& opts)
+{
+	(void)opts;
+	Song* song = Engine::getSong();
+	if (!song) { return; }
+	Mixer* mixer = Engine::mixer();
+	for (Track* t : song->tracks())
+	{
+		TrackRole r = classifyTrackRole(t);
+		InstrumentTrack* it = dynamic_cast<InstrumentTrack*>(t);
+		if (!it) { continue; }
+		int ch = it->mixerChannelModel()->value();
+		if (ch < 1)
+		{
+			ch = mixer->createChannel();
+			it->mixerChannelModel()->setValue(ch);
+		}
+		MixerChannel* mc = mixer->mixerChannel(ch);
+		if (!mc) { continue; }
+		float level = 0.5f;
+		switch (r)
+		{
+			case TrackRole::Kick: level = 0.5f; break;
+			case TrackRole::SubBass: level = 0.35f; break;
+			case TrackRole::LeadSynth: level = 0.4f; break;
+			case TrackRole::PercTop: level = 0.25f; break;
+			case TrackRole::PadAtmos: level = 0.15f; break;
+			default: break;
+		}
+		mc->m_volumeModel.setValue(level);
+	}
+	{
+		Mixer* mixer = Engine::mixer();
+		MixerChannel* master = mixer->mixerChannel(0);
+		if (master)
+		{
+			Plugin* p = Plugin::instantiate("automaster", nullptr, nullptr);
+			Effect* e = dynamic_cast<Effect*>(p);
+			if (e) { master->m_fxChain.appendEffect(e); }
 		}
 	}
 }

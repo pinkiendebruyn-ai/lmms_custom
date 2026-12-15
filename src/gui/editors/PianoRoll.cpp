@@ -43,12 +43,13 @@
 #include <QComboBox>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
-#include <QPushButton>
 #include <QLabel>
 #include <QSpinBox>
 #include <QShortcut>
 #include <QPointer>
 #include <QPushButton>
+#include <set>
+#include <vector>
 #include <QScrollBar>
 #include <QStyleOption>
 #include <QToolButton>
@@ -1531,6 +1532,39 @@ void PianoRoll::setCurrentMidiClip( MidiClip* newMidiClip )
 }
 
 
+
+void PianoRoll::patternQaAndClashCheck()
+{
+	auto mc = currentMidiClip();
+	if (!mc) { return; }
+	std::set<std::pair<int, int>> seen;
+	std::vector<Note*> toRemove;
+	for (auto n : mc->notes())
+	{
+		auto pk = std::make_pair((int)n->pos(), n->key());
+		if (seen.count(pk)) { toRemove.append(n); }
+		else { seen.insert(pk); }
+	}
+	for (auto n : toRemove) { mc->removeNote(n); }
+
+	// clash detection for bass/lead register (45-60) at the same bar
+	std::vector<Note*> clashNotes;
+	for (auto a : mc->notes())
+	{
+		if (a->key() < 45 || a->key() > 60) { continue; }
+		for (auto b : mc->notes())
+		{
+			if (b == a) { continue; }
+			if (((int)a->pos() / TimePos::ticksPerBar()) == ((int)b->pos() / TimePos::ticksPerBar())
+				&& b->key() == a->key())
+			{
+				clashNotes.append(b);
+				break;
+			}
+		}
+	}
+	for (auto n : clashNotes) { mc->removeNote(n); }
+}
 
 void PianoRoll::hideMidiClip( MidiClip* clip )
 {
@@ -5951,12 +5985,17 @@ PianoRollWindow::PianoRollWindow() :
 	connect(reverseAction, &QAction::triggered, [this](){ m_editor->reverseNotes(); });
 	reverseAction->setShortcut(keySequence(Qt::SHIFT, Qt::Key_R));
 
+	auto qaAction = new QAction(embed::getIconPixmap("gridmode"), tr("Pattern QA & Clash Check (Ctrl+Shift+K)"), noteToolsButton);
+	connect(qaAction, &QAction::triggered, m_editor, &PianoRoll::patternQaAndClashCheck);
+	qaAction->setShortcut(keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_K));
+
 	auto riffAction = new QAction(embed::getIconPixmap("arp_free"), tr("Generate Riff (Ctrl+Shift+G)"), noteToolsButton);
 	connect(riffAction, &QAction::triggered, [this](){ m_editor->generateRiff(); });
 	riffAction->setShortcut(keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_G));
 
 	noteToolsButton->addAction(glueAction);
 	noteToolsButton->addAction(riffAction);
+	noteToolsButton->addAction(qaAction);
 	noteToolsButton->addAction(knifeAction);
 	noteToolsButton->addAction(strumAction);
 	noteToolsButton->addAction(fillAction);

@@ -106,10 +106,15 @@ public:
 		bool climaxOctaveLift = true;
 		bool injectAutomation = true;
 		bool applyBpm = true;
+		bool buildStudioRack = false;
 	};
 
 	static void arrangeCurrentSong();
 	static void arrangeCurrentSong(const Options& opts);
+
+	static void buildStudioRack(const Options& opts);
+	static void sculptSynthPatchForContext(const Options& opts);
+	static void setupMixerAndFx(const Options& opts);
 
 	static std::vector<int> scaleIntervals(ScaleType s);
 	static int bpmForGenre(Genre g);

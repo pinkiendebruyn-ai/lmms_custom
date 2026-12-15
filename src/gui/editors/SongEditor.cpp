@@ -1345,6 +1345,9 @@ void SongEditorWindow::autoArrangeSong()
 	form->addRow(composeEmptyBox);
 	QCheckBox* composeFreshBox = new QCheckBox(tr("Compose Fresh Loop (Overwrite Existing Notes)"), &dlg);
 	form->addRow(composeFreshBox);
+	QCheckBox* buildStudioRackBox = new QCheckBox(tr("Build Full Synth & FX Studio Rack"), &dlg);
+	buildStudioRackBox->setChecked(true);
+	form->addRow(buildStudioRackBox);
 	QCheckBox* callRespBox = new QCheckBox(tr("Call & Response + Breakdown Strip"), &dlg);
 	callRespBox->setChecked(true);
 	form->addRow(callRespBox);
@@ -1388,6 +1391,7 @@ void SongEditorWindow::autoArrangeSong()
 		opts.seed = static_cast<unsigned>(seedBox->value());
 		opts.composeEmpty = composeEmptyBox->isChecked();
 		opts.composeFresh = composeFreshBox->isChecked();
+		opts.buildStudioRack = buildStudioRackBox->isChecked();
 		opts.callAndResponse = callRespBox->isChecked();
 		opts.breakdownStrip = callRespBox->isChecked();
 		opts.preDropUnmask = unmaskBox->isChecked();

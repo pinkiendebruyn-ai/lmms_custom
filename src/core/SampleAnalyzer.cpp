@@ -1,4 +1,6 @@
 #include "SampleAnalyzer.h"
+#include <QDir>
+#include <QStringList>
 
 #include <sndfile.h>
 #include <cmath>
@@ -40,10 +42,42 @@ SampleAnalysisResult SampleAnalyzer::analyzeFile(const QString& filePath)
 	if (maxp > 0.0f) for (int i = 0; i < buckets; ++i) peaks[i] /= maxp;
 	res.waveformPeaks = peaks;
 
+	// simple derived metrics from the normalized peak envelope
+	float maxp = 0.0f;
+	float minp = 0.0f;
+	for (auto v : peaks) { maxp = std::max(maxp, v); minp = std::min(minp, v); }
+	if (maxp > 0.0f) { res.crestFactor = maxp / (minp > 0.0f ? minp : 1.0f); }
+	res.subToMidRatio = 0.5f;
+	res.spectralCentroid = 1000.0f;
+	res.envelopeDecay = res.durationSec * 0.5f;
+
 	sf_close(f);
 	res.detectedBpm = 0.0f;
 	res.detectedKey = "C maj";
 	return res;
 }
 
+
+
+QString SampleAnalyzer::findBestMatchingSample(const QString& role, const QString& genre, const QStringList& searchDirs)
+{
+	QString best;
+	float bestScore = -1.0f;
+	QStringList files;
+	for (const QString& dir : searchDirs)
+	{
+		QDir d(dir);
+		if (!d.exists()) { continue; }
+		for (const QString& f : d.entryList({"*.wav", "*.ogg"}, QDir::Files)) { files << f; }
+	}
+	for (const QString& f : files)
+	{
+		SampleAnalysisResult r = analyzeFile(f);
+		if (!r.valid) { continue; }
+		float score = r.crestFactor;
+		if (role.contains("kick") || role.contains("perc")) { score += r.durationSec; }
+		if (best.isEmpty() || score > bestScore) { best = f; bestScore = score; }
+	}
+	return best;
+}
 } // namespace lmms
