@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_StemSeparator_CONTROLS_H
+#define LMMS_StemSeparator_CONTROLS_H
 
 #include "EffectControls.h"
 #include "StemSeparatorControlDialog.h"
@@ -26,10 +26,16 @@ public:
 	{
 		return new gui::StemSeparatorControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	StemSeparator* m_effect;
+
+	FloatModel m_bass_gainModel;
+	FloatModel m_vocal_gainModel;
+	FloatModel m_drums_gainModel;
+	FloatModel m_other_gainModel;
+	FloatModel m_xover_hzModel;
 	FloatModel m_mixModel;
 
 	friend class gui::StemSeparatorControlDialog;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_StemSeparator_CONTROLS_H

@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_AutoMaster_CONTROLS_H
+#define LMMS_AutoMaster_CONTROLS_H
 
 #include "EffectControls.h"
 #include "AutoMasterControlDialog.h"
@@ -26,10 +26,17 @@ public:
 	{
 		return new gui::AutoMasterControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 7; }
 
 private:
 	AutoMaster* m_effect;
+
+	FloatModel m_target_lufsModel;
+	FloatModel m_tilt_dbModel;
+	FloatModel m_glue_compModel;
+	FloatModel m_stereo_airModel;
+	FloatModel m_makeup_dbModel;
+	FloatModel m_ceiling_dbModel;
 	FloatModel m_mixModel;
 
 	friend class gui::AutoMasterControlDialog;
@@ -38,4 +45,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_AutoMaster_CONTROLS_H

@@ -2,17 +2,23 @@
 
 #include "embed.h"
 #include "plugin_export.h"
+#include "Engine.h"
+#include "AudioEngine.h"
+
+#include <cmath>
+#include <algorithm>
 
 namespace lmms
 {
 
 extern "C"
 {
+
 Plugin::Descriptor PLUGIN_EXPORT controlsurface_plugin_descriptor =
 {
 	LMMS_STRINGIFY(PLUGIN_NAME),
 	"ControlSurface",
-	QT_TRANSLATE_NOOP("PluginBrowser", "Tempo-synced stereo tape delay."),
+	QT_TRANSLATE_NOOP("PluginBrowser", "ControlSurface effect."),
 	"LMMS Developers",
 	0x0100,
 	Plugin::Type::Effect,
@@ -20,6 +26,7 @@ Plugin::Descriptor PLUGIN_EXPORT controlsurface_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+
 }
 
 
@@ -31,12 +38,7 @@ ControlSurface::ControlSurface(Model* parent, const Descriptor::SubPluginFeature
 
 Effect::ProcessStatus ControlSurface::processImpl(SampleFrame* buf, const f_cnt_t frames)
 {
-	const float mix = m_controls.m_mixModel.value() / 100.0f;
-	for (f_cnt_t i = 0; i < frames; ++i)
-	{
-		buf[i][0] *= (1.0f - 0.5f * mix);
-		buf[i][1] *= (1.0f - 0.5f * mix);
-	}
+	// Pass-through: audio is left untouched.
 	return ProcessStatus::Continue;
 }
 

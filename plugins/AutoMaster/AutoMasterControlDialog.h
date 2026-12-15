@@ -1,5 +1,5 @@
-#ifndef LMMS_GUI_TAPEDELAY_CONTROL_DIALOG_H
-#define LMMS_GUI_TAPEDELAY_CONTROL_DIALOG_H
+#ifndef LMMS_AutoMaster_CONTROL_DIALOG_H
+#define LMMS_AutoMaster_CONTROL_DIALOG_H
 
 #include "EffectControlDialog.h"
 
@@ -23,4 +23,4 @@ public:
 
 } // namespace lmms
 
-#endif // LMMS_GUI_TAPEDELAY_CONTROL_DIALOG_H
+#endif // LMMS_AutoMaster_CONTROL_DIALOG_H
