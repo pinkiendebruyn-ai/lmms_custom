@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_REFERENCECOMPARE_CONTROLS_H
+#define LMMS_REFERENCECOMPARE_CONTROLS_H
 
 #include "EffectControls.h"
 #include "ReferenceCompareControlDialog.h"
@@ -26,11 +26,15 @@ public:
 	{
 		return new gui::ReferenceCompareControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 4; }
 
 private:
 	ReferenceCompare* m_effect;
-	FloatModel m_mixModel;
+
+	BoolModel m_listen_refModel;
+	BoolModel m_auto_matchModel;
+	FloatModel m_ref_trimModel;
+	BoolModel m_loop_refModel;
 
 	friend class gui::ReferenceCompareControlDialog;
 	friend class ReferenceCompare;
@@ -38,4 +42,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_REFERENCECOMPARE_CONTROLS_H

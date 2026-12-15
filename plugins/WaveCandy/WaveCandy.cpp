@@ -8,11 +8,12 @@ namespace lmms
 
 extern "C"
 {
+
 Plugin::Descriptor PLUGIN_EXPORT wavecandy_plugin_descriptor =
 {
 	LMMS_STRINGIFY(PLUGIN_NAME),
 	"WaveCandy",
-	QT_TRANSLATE_NOOP("PluginBrowser", "Tempo-synced stereo tape delay."),
+	QT_TRANSLATE_NOOP("PluginBrowser", "Wave candy visualizer with multiple display modes."),
 	"LMMS Developers",
 	0x0100,
 	Plugin::Type::Effect,
@@ -20,6 +21,7 @@ Plugin::Descriptor PLUGIN_EXPORT wavecandy_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+
 }
 
 
@@ -31,11 +33,10 @@ WaveCandy::WaveCandy(Model* parent, const Descriptor::SubPluginFeatures::Key* ke
 
 Effect::ProcessStatus WaveCandy::processImpl(SampleFrame* buf, const f_cnt_t frames)
 {
-	const float mix = m_controls.m_mixModel.value() / 100.0f;
 	for (f_cnt_t i = 0; i < frames; ++i)
 	{
-		buf[i][0] *= (1.0f - 0.5f * mix);
-		buf[i][1] *= (1.0f - 0.5f * mix);
+		m_ring[m_ringPos] = buf[i][0];
+		m_ringPos = (m_ringPos + 1) % m_ring.size();
 	}
 	return ProcessStatus::Continue;
 }

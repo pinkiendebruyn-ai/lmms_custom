@@ -23,7 +23,7 @@ public:
 
 private:
 	bool tryImport(TrackContainer* tc) override;
-	bool readFLP(TrackContainer* tc);
+	bool readEvents(TrackContainer* tc);
 	void error();
 
 	inline std::int32_t read32LE()
@@ -34,8 +34,13 @@ private:
 		value |= readByte() << 24;
 		return value;
 	}
-
-	inline void skip(unsigned num_bytes) { while (num_bytes--) { readByte(); } }
+	inline int read16LE()
+	{
+		int value = readByte();
+		value |= readByte() << 8;
+		return value;
+	}
+	inline void skip(std::int32_t num_bytes) { while (num_bytes-- > 0) { readByte(); } }
 };
 
 } // namespace lmms

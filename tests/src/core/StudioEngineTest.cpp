@@ -28,6 +28,8 @@
 #include <vector>
 
 #include <sndfile.h>
+#include <QDomDocument>
+#include <QDomElement>
 
 #include "AutoArranger.h"
 #include "SampleAnalyzer.h"
@@ -42,6 +44,18 @@
 #include "Note.h"
 #include "AutomationTrack.h"
 #include "AutomationClip.h"
+
+
+namespace {
+QString dumpElementXml(const QDomElement& e)
+{
+	QDomDocument doc;
+	QDomElement root = doc.createElement("root");
+	QDomElement child = e;
+	root.appendChild(child);
+	return doc.toXml();
+}
+}
 
 class StudioEngineTest : public QObject
 {
@@ -276,6 +290,40 @@ private slots:
 			if (expectedNames.contains(name)) { foundExpected = true; }
 		}
 		QVERIFY(foundExpected || descs.isEmpty());
+	}
+
+	void testAllCustomPluginsXmlRoundTrip()
+	{
+		using namespace lmms;
+
+		PluginFactory* pf = getPluginFactory();
+		QVERIFY(pf != nullptr);
+		pf->setupSearchPaths();
+		pf->discoverPlugins();
+
+		const Plugin::DescriptorList descs = pf->descriptors();
+		QVERIFY(!descs.isEmpty());
+
+		for (const Plugin::Descriptor* d : descs)
+		{
+			const QString name = QString(d->name);
+			Plugin* plugin = Plugin::instantiate(name, nullptr, nullptr);
+			QVERIFY(plugin != nullptr);
+
+			QDomDocument doc1;
+			QDomElement root1;
+			QDomElement elem1 = plugin->saveState(doc1, root1);
+
+			Plugin* plugin2 = Plugin::instantiate(name, nullptr, nullptr);
+			QVERIFY(plugin2 != nullptr);
+			plugin2->restoreState(elem1);
+
+			QDomDocument doc2;
+			QDomElement root2;
+			QDomElement elem2 = plugin2->saveState(doc2, root2);
+
+			QCOMPARE(dumpElementXml(elem1), dumpElementXml(elem2));
+		}
 	}
 };
 

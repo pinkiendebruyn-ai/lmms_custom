@@ -1,8 +1,10 @@
-#ifndef LMMS_TAPEDELAY_H
-#define LMMS_TAPEDELAY_H
+#ifndef LMMS_WAVECANDY_H
+#define LMMS_WAVECANDY_H
 
 #include "Effect.h"
 #include "WaveCandyControls.h"
+
+#include <array>
 
 namespace lmms
 {
@@ -20,12 +22,17 @@ public:
 		return &m_controls;
 	}
 
+	const std::array<float, 2048>& ringBuffer() const
+	{
+		return m_ring;
+	}
+
 private:
 	WaveCandyControls m_controls;
-
-	friend class WaveCandyControls;
+	std::array<float, 2048> m_ring;
+	std::size_t m_ringPos = 0;
 };
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_H
+#endif // LMMS_WAVECANDY_H

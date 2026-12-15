@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_WAVECANDY_CONTROLS_H
+#define LMMS_WAVECANDY_CONTROLS_H
 
 #include "EffectControls.h"
 #include "WaveCandyControlDialog.h"
@@ -26,11 +26,15 @@ public:
 	{
 		return new gui::WaveCandyControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 4; }
 
 private:
 	WaveCandy* m_effect;
-	FloatModel m_mixModel;
+
+	IntModel m_display_modeModel;
+	IntModel m_color_themeModel;
+	FloatModel m_zoomModel;
+	BoolModel m_freezeModel;
 
 	friend class gui::WaveCandyControlDialog;
 	friend class WaveCandy;
@@ -38,4 +42,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_WAVECANDY_CONTROLS_H

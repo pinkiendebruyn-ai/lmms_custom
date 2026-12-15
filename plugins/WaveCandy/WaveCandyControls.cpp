@@ -1,6 +1,5 @@
 #include "WaveCandyControls.h"
 #include "WaveCandy.h"
-#include "WaveCandyControlDialog.h"
 
 namespace lmms
 {
@@ -8,18 +7,27 @@ namespace lmms
 WaveCandyControls::WaveCandyControls(WaveCandy* effect) :
 	EffectControls(effect),
 	m_effect(effect),
-	m_mixModel(50.0f, 0.0f, 100.0f, 0.1f, effect)
+	m_display_modeModel(0, 0, 3, this, tr("Display Mode")),
+	m_color_themeModel(0, 0, 2, this, tr("Color Theme")),
+	m_zoomModel(1.0, 0.5, 4.0, 0.01, this, tr("Zoom")),
+	m_freezeModel(false, this, tr("Freeze"))
 {
 }
 
-void WaveCandyControls::saveSettings(QDomDocument& doc, QDomElement& parent)
+void WaveCandyControls::saveSettings(QDomDocument& doc, QDomElement& _this)
 {
-	m_mixModel.saveSettings(doc, parent, "mix");
+	m_display_modeModel.saveSettings(doc, _this, "display_mode");
+	m_color_themeModel.saveSettings(doc, _this, "color_theme");
+	m_zoomModel.saveSettings(doc, _this, "zoom");
+	m_freezeModel.saveSettings(doc, _this, "freeze");
 }
 
-void WaveCandyControls::loadSettings(const QDomElement& parent)
+void WaveCandyControls::loadSettings(const QDomElement& _this)
 {
-	m_mixModel.loadSettings(parent, "mix");
+	m_display_modeModel.loadSettings(_this, "display_mode");
+	m_color_themeModel.loadSettings(_this, "color_theme");
+	m_zoomModel.loadSettings(_this, "zoom");
+	m_freezeModel.loadSettings(_this, "freeze");
 }
 
 } // namespace lmms

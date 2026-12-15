@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_STUDIONOTEPAD_CONTROLS_H
+#define LMMS_STUDIONOTEPAD_CONTROLS_H
 
 #include "EffectControls.h"
 #include "StudioNotebookControlDialog.h"
@@ -26,11 +26,14 @@ public:
 	{
 		return new gui::StudioNotebookControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 2; }
 
 private:
 	StudioNotebook* m_effect;
-	FloatModel m_mixModel;
+
+	BoolModel m_auto_scrollModel;
+	IntModel m_active_tabModel;
+	QString m_tabHtml[4];
 
 	friend class gui::StudioNotebookControlDialog;
 	friend class StudioNotebook;
@@ -38,4 +41,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_STUDIONOTEPAD_CONTROLS_H

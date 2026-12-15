@@ -8,11 +8,12 @@ namespace lmms
 
 extern "C"
 {
+
 Plugin::Descriptor PLUGIN_EXPORT studionotebook_plugin_descriptor =
 {
 	LMMS_STRINGIFY(PLUGIN_NAME),
 	"StudioNotebook",
-	QT_TRANSLATE_NOOP("PluginBrowser", "Tempo-synced stereo tape delay."),
+	QT_TRANSLATE_NOOP("PluginBrowser", "Studio notebook for lyrics, cues, mix notes, mastering, and links."),
 	"LMMS Developers",
 	0x0100,
 	Plugin::Type::Effect,
@@ -20,6 +21,7 @@ Plugin::Descriptor PLUGIN_EXPORT studionotebook_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+
 }
 
 
@@ -31,13 +33,9 @@ StudioNotebook::StudioNotebook(Model* parent, const Descriptor::SubPluginFeature
 
 Effect::ProcessStatus StudioNotebook::processImpl(SampleFrame* buf, const f_cnt_t frames)
 {
-	const float mix = m_controls.m_mixModel.value() / 100.0f;
-	for (f_cnt_t i = 0; i < frames; ++i)
-	{
-		buf[i][0] *= (1.0f - 0.5f * mix);
-		buf[i][1] *= (1.0f - 0.5f * mix);
-	}
-	return ProcessStatus::Continue;
+	(void)buf;
+	(void)frames;
+	return Effect::ProcessStatus::Continue;
 }
 
 } // namespace lmms
