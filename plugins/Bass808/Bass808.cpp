@@ -68,7 +68,6 @@ void Bass808::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float atk = m_attackModel.value() / 1000.0f;
 	float dec = m_decayModel.value() / 1000.0f;
 	float sus = m_sustainModel.value();
-	float rel = m_releaseModel.value() / 1000.0f;
 	float detunedFreq = freq * std::pow(2.0f, detune / 12.0f);
 	float step = 2.0f * 3.14159265358979323846f * detunedFreq / sr;
 	for (f_cnt_t i = 0; i < fpp; ++i)
@@ -135,9 +134,9 @@ gui::PluginView* Bass808::instantiateView(QWidget* _parent)
 namespace gui
 {
 Bass808View::Bass808View(Instrument* _instrument, QWidget* _parent) :
-	auto* inst = static_cast<Bass808*>(_instrument);
 	InstrumentViewFixedSize(_instrument, _parent)
 {
+	auto* inst = static_cast<Bass808*>(_instrument);
 	auto tl = new QVBoxLayout(this);
 	tl->setContentsMargins(8, 8, 8, 8);
 	tl->setSpacing(8);
