@@ -1,5 +1,5 @@
-#ifndef LMMS_ACIDSHAPER_H
-#define LMMS_ACIDSHAPER_H
+#ifndef LMMS_AcidShaper_H
+#define LMMS_AcidShaper_H
 
 #include "Effect.h"
 #include "AcidShaperControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_ACIDSHAPER_H
+#endif // LMMS_AcidShaper_H

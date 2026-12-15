@@ -1,5 +1,5 @@
-#ifndef LMMS_SUBTIGHTENER_CONTROLS_H
-#define LMMS_SUBTIGHTENER_CONTROLS_H
+#ifndef LMMS_MultiBandComp_CONTROLS_H
+#define LMMS_MultiBandComp_CONTROLS_H
 
 #include "EffectControls.h"
 #include "MultiBandCompControlDialog.h"
@@ -26,11 +26,20 @@ public:
 	{
 		return new gui::MultiBandCompControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 9; }
 
 private:
 	MultiBandCompEffect* m_effect;
-	FloatModel m_amountModel;
+
+	FloatModel m_low_xoverModel;
+	FloatModel m_high_xoverModel;
+	FloatModel m_down_amtModel;
+	FloatModel m_up_amtModel;
+	FloatModel m_low_gainModel;
+	FloatModel m_mid_gainModel;
+	FloatModel m_high_gainModel;
+	IntModel m_sidechain_chModel;
+	FloatModel m_mixModel;
 
 	friend class gui::MultiBandCompControlDialog;
 	friend class MultiBandCompEffect;
@@ -38,4 +47,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_SUBTIGHTENER_CONTROLS_H
+#endif // LMMS_MultiBandComp_CONTROLS_H

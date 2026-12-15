@@ -1,5 +1,5 @@
-#ifndef LMMS_SUBTIGHTENER_H
-#define LMMS_SUBTIGHTENER_H
+#ifndef LMMS_ConvolutionReverb_H
+#define LMMS_ConvolutionReverb_H
 
 #include "Effect.h"
 #include "ConvolutionReverbControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_SUBTIGHTENER_H
+#endif // LMMS_ConvolutionReverb_H

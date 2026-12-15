@@ -1,5 +1,5 @@
-#ifndef LMMS_RAVEPUMP_H
-#define LMMS_RAVEPUMP_H
+#ifndef LMMS_StereoImager_H
+#define LMMS_StereoImager_H
 
 #include "Effect.h"
 #include "StereoImagerControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_RAVEPUMP_H
+#endif // LMMS_StereoImager_H

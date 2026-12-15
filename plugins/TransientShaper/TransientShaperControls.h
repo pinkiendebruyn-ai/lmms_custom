@@ -1,5 +1,5 @@
-#ifndef LMMS_RAVEPUMP_CONTROLS_H
-#define LMMS_RAVEPUMP_CONTROLS_H
+#ifndef LMMS_TransientShaper_CONTROLS_H
+#define LMMS_TransientShaper_CONTROLS_H
 
 #include "EffectControls.h"
 #include "TransientShaperControlDialog.h"
@@ -26,11 +26,17 @@ public:
 	{
 		return new gui::TransientShaperControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	TransientShaperEffect* m_effect;
-	FloatModel m_amountModel;
+
+	FloatModel m_attackModel;
+	FloatModel m_sustainModel;
+	FloatModel m_sensitivityModel;
+	BoolModel m_soft_clipModel;
+	FloatModel m_out_gainModel;
+	FloatModel m_mixModel;
 
 	friend class gui::TransientShaperControlDialog;
 	friend class TransientShaperEffect;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_RAVEPUMP_CONTROLS_H
+#endif // LMMS_TransientShaper_CONTROLS_H

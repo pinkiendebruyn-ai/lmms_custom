@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_CosmicHall_CONTROLS_H
+#define LMMS_CosmicHall_CONTROLS_H
 
 #include "EffectControls.h"
 #include "CosmicHallControlDialog.h"
@@ -26,10 +26,18 @@ public:
 	{
 		return new gui::CosmicHallControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 8; }
 
 private:
 	CosmicHall* m_effect;
+
+	IntModel m_sizeModel;
+	FloatModel m_decayModel;
+	FloatModel m_shimmerModel;
+	FloatModel m_shimmer_pitchModel;
+	FloatModel m_predelayModel;
+	FloatModel m_dampModel;
+	BoolModel m_freezeModel;
 	FloatModel m_mixModel;
 
 	friend class gui::CosmicHallControlDialog;
@@ -38,4 +46,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_CosmicHall_CONTROLS_H

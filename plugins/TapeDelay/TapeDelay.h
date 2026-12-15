@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_H
-#define LMMS_TAPEDELAY_H
+#ifndef LMMS_TapeDelay_H
+#define LMMS_TapeDelay_H
 
 #include "Effect.h"
 #include "TapeDelayControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_H
+#endif // LMMS_TapeDelay_H

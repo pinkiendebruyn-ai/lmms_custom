@@ -1,5 +1,5 @@
-#ifndef LMMS_MASTERSTRIP_CONTROLS_H
-#define LMMS_MASTERSTRIP_CONTROLS_H
+#ifndef LMMS_MasterStrip_CONTROLS_H
+#define LMMS_MasterStrip_CONTROLS_H
 
 #include "EffectControls.h"
 #include "MasterStripControlDialog.h"
@@ -26,11 +26,17 @@ public:
 	{
 		return new gui::MasterStripControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	MasterStripEffect* m_effect;
-	FloatModel m_amountModel;
+
+	FloatModel m_hpf_hzModel;
+	FloatModel m_tilt_dbModel;
+	FloatModel m_comp_threshModel;
+	FloatModel m_glue_ratioModel;
+	FloatModel m_sat_driveModel;
+	FloatModel m_ceilingModel;
 
 	friend class gui::MasterStripControlDialog;
 	friend class MasterStripEffect;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_MASTERSTRIP_CONTROLS_H
+#endif // LMMS_MasterStrip_CONTROLS_H

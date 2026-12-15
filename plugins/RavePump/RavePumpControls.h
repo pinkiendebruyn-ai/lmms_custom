@@ -1,5 +1,5 @@
-#ifndef LMMS_RAVEPUMP_CONTROLS_H
-#define LMMS_RAVEPUMP_CONTROLS_H
+#ifndef LMMS_RavePump_CONTROLS_H
+#define LMMS_RavePump_CONTROLS_H
 
 #include "EffectControls.h"
 #include "RavePumpControlDialog.h"
@@ -26,11 +26,18 @@ public:
 	{
 		return new gui::RavePumpControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 7; }
 
 private:
 	RavePumpEffect* m_effect;
-	FloatModel m_amountModel;
+
+	FloatModel m_depthModel;
+	FloatModel m_shapeModel;
+	IntModel m_sync_divModel;
+	FloatModel m_attack_msModel;
+	FloatModel m_release_msModel;
+	IntModel m_sidechain_chModel;
+	FloatModel m_mixModel;
 
 	friend class gui::RavePumpControlDialog;
 	friend class RavePumpEffect;
@@ -38,4 +45,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_RAVEPUMP_CONTROLS_H
+#endif // LMMS_RavePump_CONTROLS_H

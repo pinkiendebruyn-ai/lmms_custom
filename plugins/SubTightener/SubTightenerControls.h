@@ -1,5 +1,5 @@
-#ifndef LMMS_SUBTIGHTENER_CONTROLS_H
-#define LMMS_SUBTIGHTENER_CONTROLS_H
+#ifndef LMMS_SubTightener_CONTROLS_H
+#define LMMS_SubTightener_CONTROLS_H
 
 #include "EffectControls.h"
 #include "SubTightenerControlDialog.h"
@@ -26,11 +26,15 @@ public:
 	{
 		return new gui::SubTightenerControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 4; }
 
 private:
 	SubTightenerEffect* m_effect;
-	FloatModel m_amountModel;
+
+	FloatModel m_mono_hzModel;
+	FloatModel m_punchModel;
+	FloatModel m_mud_cutModel;
+	FloatModel m_mixModel;
 
 	friend class gui::SubTightenerControlDialog;
 	friend class SubTightenerEffect;
@@ -38,4 +42,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_SUBTIGHTENER_CONTROLS_H
+#endif // LMMS_SubTightener_CONTROLS_H

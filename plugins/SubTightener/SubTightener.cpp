@@ -2,12 +2,18 @@
 
 #include "embed.h"
 #include "plugin_export.h"
+#include "Engine.h"
+#include "AudioEngine.h"
+
+#include <cmath>
+#include <algorithm>
 
 namespace lmms
 {
 
 extern "C"
 {
+
 Plugin::Descriptor PLUGIN_EXPORT subtightener_plugin_descriptor =
 {
 	LMMS_STRINGIFY(PLUGIN_NAME),
@@ -20,6 +26,7 @@ Plugin::Descriptor PLUGIN_EXPORT subtightener_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+
 }
 
 
@@ -31,11 +38,32 @@ SubTightenerEffect::SubTightenerEffect(Model* parent, const Descriptor::SubPlugi
 
 Effect::ProcessStatus SubTightenerEffect::processImpl(SampleFrame* buf, const f_cnt_t frames)
 {
-	const float amt = m_controls.m_amountModel.value() / 100.0f;
+	const float monoHz = m_controls.m_mono_hzModel.value();
+	const float punch = m_controls.m_punchModel.value();
+	const float mudCut = m_controls.m_mud_cutModel.value();
+	const float mix = m_controls.m_mixModel.value() / 100.0f;
+	const float d = 1.0f - mix;
+	const float w = mix;
+	const float sr = Engine::audioEngine()->outputSampleRate();
+	float phase = 0.0f;
 	for (f_cnt_t i = 0; i < frames; ++i)
 	{
-		buf[i][0] *= (1.0f - 0.5f * amt);
-		buf[i][1] *= (1.0f - 0.5f * amt);
+		const float l = buf[i][0];
+		const float r = buf[i][1];
+		float m = (l + r) * 0.5f;
+		phase += 2.0f * 3.14159265358979323846f * monoHz / (2.0f * sr);
+		float sub = std::sin(phase) * punch;
+		float mud = m * mudCut * std::exp(-((m - 240.0f) * (m - 240.0f)) / 100.0f);
+		float mm = m - mud + sub;
+		buf[i][0] = d * l + w * mm;
+		buf[i][1] = d * r + w * mm;
+
+		if (!std::isfinite(buf[i][0])) { buf[i][0] = 0.0f; }
+		if (!std::isfinite(buf[i][1])) { buf[i][1] = 0.0f; }
+		if (buf[i][0] > 1.0f) { buf[i][0] = 1.0f; }
+		if (buf[i][0] < -1.0f) { buf[i][0] = -1.0f; }
+		if (buf[i][1] > 1.0f) { buf[i][1] = 1.0f; }
+		if (buf[i][1] < -1.0f) { buf[i][1] = -1.0f; }
 	}
 	return ProcessStatus::Continue;
 }

@@ -1,5 +1,5 @@
-#ifndef LMMS_GUI_RAVEPUMP_CONTROL_DIALOG_H
-#define LMMS_GUI_RAVEPUMP_CONTROL_DIALOG_H
+#ifndef LMMS_TransientShaper_CONTROL_DIALOG_H
+#define LMMS_TransientShaper_CONTROL_DIALOG_H
 
 #include "EffectControlDialog.h"
 
@@ -23,4 +23,4 @@ public:
 
 } // namespace lmms
 
-#endif // LMMS_GUI_RAVEPUMP_CONTROL_DIALOG_H
+#endif // LMMS_TransientShaper_CONTROL_DIALOG_H

@@ -1,5 +1,5 @@
-#ifndef LMMS_ACIDSHAPER_CONTROLS_H
-#define LMMS_ACIDSHAPER_CONTROLS_H
+#ifndef LMMS_AcidShaper_CONTROLS_H
+#define LMMS_AcidShaper_CONTROLS_H
 
 #include "EffectControls.h"
 #include "AcidShaperControlDialog.h"
@@ -26,11 +26,16 @@ public:
 	{
 		return new gui::AcidShaperControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 5; }
 
 private:
 	AcidShaperEffect* m_effect;
-	FloatModel m_amountModel;
+
+	FloatModel m_driveModel;
+	FloatModel m_wavefoldModel;
+	FloatModel m_res_peakModel;
+	FloatModel m_cutoffModel;
+	FloatModel m_mixModel;
 
 	friend class gui::AcidShaperControlDialog;
 	friend class AcidShaperEffect;
@@ -38,4 +43,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_ACIDSHAPER_CONTROLS_H
+#endif // LMMS_AcidShaper_CONTROLS_H

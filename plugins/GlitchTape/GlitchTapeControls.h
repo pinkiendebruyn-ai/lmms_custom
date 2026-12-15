@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_GlitchTape_CONTROLS_H
+#define LMMS_GlitchTape_CONTROLS_H
 
 #include "EffectControls.h"
 #include "GlitchTapeControlDialog.h"
@@ -26,10 +26,17 @@ public:
 	{
 		return new gui::GlitchTapeControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 7; }
 
 private:
 	GlitchTape* m_effect;
+
+	FloatModel m_rateModel;
+	FloatModel m_brakeModel;
+	FloatModel m_brake_speedModel;
+	FloatModel m_crushModel;
+	FloatModel m_wowModel;
+	FloatModel m_flutterModel;
 	FloatModel m_mixModel;
 
 	friend class gui::GlitchTapeControlDialog;
@@ -38,4 +45,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_GlitchTape_CONTROLS_H

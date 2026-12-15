@@ -1,5 +1,5 @@
-#ifndef LMMS_RAVEPUMP_CONTROLS_H
-#define LMMS_RAVEPUMP_CONTROLS_H
+#ifndef LMMS_StereoImager_CONTROLS_H
+#define LMMS_StereoImager_CONTROLS_H
 
 #include "EffectControls.h"
 #include "StereoImagerControlDialog.h"
@@ -26,11 +26,17 @@ public:
 	{
 		return new gui::StereoImagerControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	StereoImagerEffect* m_effect;
-	FloatModel m_amountModel;
+
+	FloatModel m_low_widthModel;
+	FloatModel m_mid_widthModel;
+	FloatModel m_high_widthModel;
+	FloatModel m_mono_bass_hzModel;
+	FloatModel m_haas_msModel;
+	FloatModel m_mixModel;
 
 	friend class gui::StereoImagerControlDialog;
 	friend class StereoImagerEffect;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_RAVEPUMP_CONTROLS_H
+#endif // LMMS_StereoImager_CONTROLS_H

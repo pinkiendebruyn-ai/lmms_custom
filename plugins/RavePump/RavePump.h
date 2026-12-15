@@ -1,5 +1,5 @@
-#ifndef LMMS_RAVEPUMP_H
-#define LMMS_RAVEPUMP_H
+#ifndef LMMS_RavePump_H
+#define LMMS_RavePump_H
 
 #include "Effect.h"
 #include "RavePumpControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_RAVEPUMP_H
+#endif // LMMS_RavePump_H

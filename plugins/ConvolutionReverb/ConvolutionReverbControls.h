@@ -1,5 +1,5 @@
-#ifndef LMMS_SUBTIGHTENER_CONTROLS_H
-#define LMMS_SUBTIGHTENER_CONTROLS_H
+#ifndef LMMS_ConvolutionReverb_CONTROLS_H
+#define LMMS_ConvolutionReverb_CONTROLS_H
 
 #include "EffectControls.h"
 #include "ConvolutionReverbControlDialog.h"
@@ -26,11 +26,17 @@ public:
 	{
 		return new gui::ConvolutionReverbControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	ConvolutionReverbEffect* m_effect;
-	FloatModel m_amountModel;
+
+	IntModel m_modeModel;
+	FloatModel m_decayModel;
+	FloatModel m_predelayModel;
+	FloatModel m_dampModel;
+	FloatModel m_widthModel;
+	FloatModel m_mixModel;
 
 	friend class gui::ConvolutionReverbControlDialog;
 	friend class ConvolutionReverbEffect;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_SUBTIGHTENER_CONTROLS_H
+#endif // LMMS_ConvolutionReverb_CONTROLS_H

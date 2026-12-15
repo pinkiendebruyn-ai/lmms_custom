@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_TapeDelay_CONTROLS_H
+#define LMMS_TapeDelay_CONTROLS_H
 
 #include "EffectControls.h"
 #include "TapeDelayControlDialog.h"
@@ -26,10 +26,19 @@ public:
 	{
 		return new gui::TapeDelayControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 9; }
 
 private:
 	TapeDelay* m_effect;
+
+	FloatModel m_time_lModel;
+	FloatModel m_time_rModel;
+	BoolModel m_ping_pongModel;
+	FloatModel m_feedbackModel;
+	FloatModel m_flutterModel;
+	FloatModel m_tone_hzModel;
+	FloatModel m_satModel;
+	BoolModel m_freezeModel;
 	FloatModel m_mixModel;
 
 	friend class gui::TapeDelayControlDialog;
@@ -38,4 +47,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_TapeDelay_CONTROLS_H

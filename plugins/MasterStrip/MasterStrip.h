@@ -1,5 +1,5 @@
-#ifndef LMMS_MASTERSTRIP_H
-#define LMMS_MASTERSTRIP_H
+#ifndef LMMS_MasterStrip_H
+#define LMMS_MasterStrip_H
 
 #include "Effect.h"
 #include "MasterStripControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_MASTERSTRIP_H
+#endif // LMMS_MasterStrip_H

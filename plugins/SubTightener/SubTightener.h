@@ -1,5 +1,5 @@
-#ifndef LMMS_SUBTIGHTENER_H
-#define LMMS_SUBTIGHTENER_H
+#ifndef LMMS_SubTightener_H
+#define LMMS_SubTightener_H
 
 #include "Effect.h"
 #include "SubTightenerControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_SUBTIGHTENER_H
+#endif // LMMS_SubTightener_H
