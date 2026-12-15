@@ -73,7 +73,7 @@ void DrumPadRack::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float step = 2.0f * 3.14159265358979323846f * detunedFreq / sr;
 	for (f_cnt_t i = 0; i < fpp; ++i)
 	{
-		float t = static_cast<float>(i) / static_cast<float>(std::max(1, fpp));
+		float t = static_cast<float>(i) / static_cast<float>(std::max<f_cnt_t>(1, fpp));
 		float e = vol;
 		if (t < atk) { e = vol * (t / std::max(atk, 0.0001f)); }
 		else if (t < atk + dec) { e = vol * (1.0f - envAmt * envAmt * ((t - atk) / std::max(dec, 0.0001f))) * sus + vol * sus * envAmt * envAmt; }
@@ -135,6 +135,7 @@ gui::PluginView* DrumPadRack::instantiateView(QWidget* _parent)
 namespace gui
 {
 DrumPadRackView::DrumPadRackView(Instrument* _instrument, QWidget* _parent) :
+	auto* inst = static_cast<DrumPadRack*>(_instrument);
 	InstrumentViewFixedSize(_instrument, _parent)
 {
 	auto tl = new QVBoxLayout(this);
@@ -153,17 +154,17 @@ DrumPadRackView::DrumPadRackView(Instrument* _instrument, QWidget* _parent) :
 		tl->addLayout(l);
 	};
 
-	row(tr("Volume"), &_instrument->m_volumeModel, KnobType::Bright26, tr("Output level"));
-	row(tr("Detune"), &_instrument->m_detuneModel, KnobType::Bright26, tr("Semitones"));
-	row(tr("Width"), &_instrument->m_widthModel, KnobType::Bright26, tr("Stereo width"));
-	row(tr("Cutoff"), &_instrument->m_cutoffModel, KnobType::Bright26, tr("Filter Hz"));
-	row(tr("Resonance"), &_instrument->m_resModel, KnobType::Bright26, tr("Q"));
-	row(tr("Env Amt"), &_instrument->m_envAmtModel, KnobType::Bright26, tr("Envelope"));
-	row(tr("Drive"), &_instrument->m_driveModel, KnobType::Bright26, tr("Saturation"));
-	row(tr("Attack"), &_instrument->m_attackModel, KnobType::Bright26, tr("ms"));
-	row(tr("Decay"), &_instrument->m_decayModel, KnobType::Bright26, tr("ms"));
-	row(tr("Sustain"), &_instrument->m_sustainModel, KnobType::Bright26, tr("Level"));
-	row(tr("Release"), &_instrument->m_releaseModel, KnobType::Bright26, tr("ms"));
+	row(tr("Volume"), &inst->m_volumeModel, KnobType::Bright26, tr("Output level"));
+	row(tr("Detune"), &inst->m_detuneModel, KnobType::Bright26, tr("Semitones"));
+	row(tr("Width"), &inst->m_widthModel, KnobType::Bright26, tr("Stereo width"));
+	row(tr("Cutoff"), &inst->m_cutoffModel, KnobType::Bright26, tr("Filter Hz"));
+	row(tr("Resonance"), &inst->m_resModel, KnobType::Bright26, tr("Q"));
+	row(tr("Env Amt"), &inst->m_envAmtModel, KnobType::Bright26, tr("Envelope"));
+	row(tr("Drive"), &inst->m_driveModel, KnobType::Bright26, tr("Saturation"));
+	row(tr("Attack"), &inst->m_attackModel, KnobType::Bright26, tr("ms"));
+	row(tr("Decay"), &inst->m_decayModel, KnobType::Bright26, tr("ms"));
+	row(tr("Sustain"), &inst->m_sustainModel, KnobType::Bright26, tr("Level"));
+	row(tr("Release"), &inst->m_releaseModel, KnobType::Bright26, tr("ms"));
 
 	tl->addStretch();
 	setLayout(tl);
