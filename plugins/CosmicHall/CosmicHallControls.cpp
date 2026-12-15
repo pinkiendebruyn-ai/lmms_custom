@@ -14,7 +14,7 @@ CosmicHallControls::CosmicHallControls(CosmicHall* effect) :
 	m_predelayModel(0.2, 0.0, 1.0, 0.01, this, tr("Predelay (s)")),
 	m_dampModel(0.5, 0.0, 1.0, 0.001, this, tr("Damp")),
 	m_freezeModel(false, this, tr("Freeze")),
-	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix")),
+	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix"))
 {
 }
 

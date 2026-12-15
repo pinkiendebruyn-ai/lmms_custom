@@ -12,7 +12,7 @@ MasterStripControls::MasterStripControls(MasterStripEffect* effect) :
 	m_comp_threshModel(0.5, 0.0, 1.0, 0.001, this, tr("Comp Threshold")),
 	m_glue_ratioModel(1.0, 0.0, 5.0, 0.1, this, tr("Glue Ratio")),
 	m_sat_driveModel(0.5, 0.0, 1.0, 0.001, this, tr("Sat Drive")),
-	m_ceilingModel(1.0, 0.0, 1.0, 0.001, this, tr("Ceiling")),
+	m_ceilingModel(1.0, 0.0, 1.0, 0.001, this, tr("Ceiling"))
 {
 }
 

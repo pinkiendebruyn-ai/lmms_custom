@@ -10,7 +10,7 @@ SubTightenerControls::SubTightenerControls(SubTightenerEffect* effect) :
 	m_mono_hzModel(200.0, 20.0, 2000.0, 1.0, this, tr("Mono Hz")),
 	m_punchModel(0.5, 0.0, 1.0, 0.001, this, tr("Punch")),
 	m_mud_cutModel(0.5, 0.0, 1.0, 0.001, this, tr("Mud Cut")),
-	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix")),
+	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix"))
 {
 }
 

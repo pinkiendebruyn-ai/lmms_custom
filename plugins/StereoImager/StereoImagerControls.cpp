@@ -12,7 +12,7 @@ StereoImagerControls::StereoImagerControls(StereoImagerEffect* effect) :
 	m_high_widthModel(0.5, 0.0, 1.0, 0.001, this, tr("High Width")),
 	m_mono_bass_hzModel(200.0, 20.0, 1000.0, 1.0, this, tr("Mono Bass Hz")),
 	m_haas_msModel(0.0, 0.0, 1000.0, 1.0, this, tr("Haas (ms)")),
-	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix")),
+	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix"))
 {
 }
 

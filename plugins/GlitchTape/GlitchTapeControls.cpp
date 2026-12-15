@@ -13,7 +13,7 @@ GlitchTapeControls::GlitchTapeControls(GlitchTape* effect) :
 	m_crushModel(0.5, 0.0, 1.0, 0.001, this, tr("Crush")),
 	m_wowModel(0.5, 0.0, 1.0, 0.001, this, tr("Wow")),
 	m_flutterModel(0.5, 0.0, 1.0, 0.001, this, tr("Flutter")),
-	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix")),
+	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix"))
 {
 }
 

@@ -11,7 +11,7 @@ AcidShaperControls::AcidShaperControls(AcidShaperEffect* effect) :
 	m_wavefoldModel(0.0, 0.0, 1.0, 0.001, this, tr("Wavefold")),
 	m_res_peakModel(0.7, 0.0, 1.0, 0.001, this, tr("Resonance Peak")),
 	m_cutoffModel(5000.0, 20.0, 20000.0, 1.0, this, tr("Cutoff (Hz)")),
-	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix")),
+	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix"))
 {
 }
 

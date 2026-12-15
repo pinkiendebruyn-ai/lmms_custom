@@ -15,7 +15,7 @@ TapeDelayControls::TapeDelayControls(TapeDelay* effect) :
 	m_tone_hzModel(1000.0, 0.0, 20000.0, 1.0, this, tr("Tone (Hz)")),
 	m_satModel(0.5, 0.0, 1.0, 0.001, this, tr("Sat")),
 	m_freezeModel(false, this, tr("Freeze")),
-	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix")),
+	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix"))
 {
 }
 

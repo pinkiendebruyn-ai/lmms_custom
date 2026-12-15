@@ -12,7 +12,7 @@ TransientShaperControls::TransientShaperControls(TransientShaperEffect* effect) 
 	m_sensitivityModel(0.5, 0.0, 1.0, 0.001, this, tr("Sensitivity")),
 	m_soft_clipModel(false, this, tr("Soft Clip")),
 	m_out_gainModel(1.0, 0.0, 2.0, 0.01, this, tr("Out Gain")),
-	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix")),
+	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix"))
 {
 }
 

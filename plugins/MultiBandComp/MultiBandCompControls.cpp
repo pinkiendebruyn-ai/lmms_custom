@@ -15,7 +15,7 @@ MultiBandCompControls::MultiBandCompControls(MultiBandCompEffect* effect) :
 	m_mid_gainModel(1.0, 0.0, 1.0, 0.001, this, tr("Mid Gain")),
 	m_high_gainModel(1.0, 0.0, 1.0, 0.001, this, tr("High Gain")),
 	m_sidechain_chModel(0, 0, 63, this, tr("Sidechain Ch")),
-	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix")),
+	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix"))
 {
 }
 

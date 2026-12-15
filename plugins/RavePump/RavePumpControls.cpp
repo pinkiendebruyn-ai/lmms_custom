@@ -13,7 +13,7 @@ RavePumpControls::RavePumpControls(RavePumpEffect* effect) :
 	m_attack_msModel(10.0, 0.0, 2000.0, 1.0, this, tr("Attack (ms)")),
 	m_release_msModel(100.0, 0.0, 5000.0, 1.0, this, tr("Release (ms)")),
 	m_sidechain_chModel(0, 0, 63, this, tr("Sidechain Ch")),
-	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix")),
+	m_mixModel(100.0, 0.0, 100.0, 1.0, this, tr("Mix"))
 {
 }
 
