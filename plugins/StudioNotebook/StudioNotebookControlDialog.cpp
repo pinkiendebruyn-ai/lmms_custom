@@ -4,6 +4,7 @@
 #include "Knob.h"
 #include "LedCheckBox.h"
 
+#include <QScrollBar>
 #include <QTabWidget>
 #include <QTextEdit>
 #include <QTimer>
@@ -33,7 +34,7 @@ StudioNotebookControlDialog::StudioNotebookControlDialog(StudioNotebookControls*
 		edit->setObjectName(QString("notebookTab%1").arg(i));
 		edit->setPlainText(controls->m_tabHtml[i]);
 		QObject::connect(edit, &QTextEdit::textChanged,
-			[controls, i, edit](const QString&) { controls->m_tabHtml[i] = edit->text(); });
+			[controls, i, edit]() { controls->m_tabHtml[i] = edit->toPlainText(); });
 		tabWidget->addTab(page, tabTitles[i]);
 		tabEdits[i] = edit;
 	}

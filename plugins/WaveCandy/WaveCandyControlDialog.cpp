@@ -89,7 +89,8 @@ protected:
 				float max = 0.0f;
 				for (int i = b * bw; i < (b + 1) * bw && i < int(m_ring.size()); ++i)
 				{
-					max = std::max(max, std::fabs(m_ring[i]));
+					float v = static_cast<float>(std::fabs(m_ring[i]));
+					if (v > max) { max = v; }
 				}
 				int bh = static_cast<int>(max * h * zoom);
 				painter.drawRect(b * bw, h - bh, bw, bh);

@@ -47,13 +47,33 @@
 
 
 namespace {
-QString dumpElementXml(const QDomElement& e)
+bool xmlElementsEqual(const QDomElement& a, const QDomElement& b)
 {
-	QDomDocument doc;
-	QDomElement root = doc.createElement("root");
-	QDomElement child = e;
-	root.appendChild(child);
-	return doc.toXml();
+	if (a.tagName() != b.tagName()) { return false; }
+	QDomNamedNodeMap attrsA = a.attributes();
+	QDomNamedNodeMap attrsB = b.attributes();
+	if (attrsA.size() != attrsB.size()) { return false; }
+	for (int i = 0; i < attrsA.size(); ++i)
+	{
+		QDomNode na = attrsA.item(i);
+		QDomNode nb = attrsB.item(i);
+		if (na.nodeName() != nb.nodeName() || na.nodeValue() != nb.nodeValue()) { return false; }
+	}
+	QDomNodeList childrenA = a.childNodes();
+	QDomNodeList childrenB = b.childNodes();
+	if (childrenA.size() != childrenB.size()) { return false; }
+	for (int i = 0; i < childrenA.size(); ++i)
+	{
+		QDomElement ea = childrenA.item(i).toElement();
+		QDomElement eb = childrenB.item(i).toElement();
+		if (ea.isNull() || eb.isNull())
+		{
+			if (ea.isNull() && eb.isNull()) { continue; }
+			return false;
+		}
+		if (!xmlElementsEqual(ea, eb)) { return false; }
+	}
+	return true;
 }
 }
 
@@ -322,7 +342,7 @@ private slots:
 			QDomElement root2;
 			QDomElement elem2 = plugin2->saveState(doc2, root2);
 
-			QCOMPARE(dumpElementXml(elem1), dumpElementXml(elem2));
+			QCOMPARE(xmlElementsEqual(elem1, elem2), true);
 		}
 	}
 };

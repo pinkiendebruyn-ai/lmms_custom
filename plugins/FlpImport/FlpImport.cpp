@@ -198,11 +198,13 @@ bool FlpImport::readEvents(TrackContainer* tc)
 		switch (ev)
 		{
 		case 64: // FLP_NewChan
+		{
 			cur_channel = static_cast<int>(data);
 			InstrumentTrack* track = new InstrumentTrack(tc);
 			tc->addTrack(track);
 			channelTracks[cur_channel] = track;
 			break;
+		}
 		case 65: // FLP_NewPat
 			break;
 		case 66: // FLP_Tempo

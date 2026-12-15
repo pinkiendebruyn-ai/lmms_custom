@@ -1,5 +1,6 @@
 #include "ReferenceCompareControlDialog.h"
 #include "ReferenceCompareControls.h"
+#include "ReferenceCompare.h"
 #include "Knob.h"
 #include "LedCheckBox.h"
 
@@ -31,7 +32,7 @@ ReferenceCompareControlDialog::ReferenceCompareControlDialog(ReferenceCompareCon
 	trimKnob->setHintText(tr("Ref Trim (dB)"), "dB");
 
 	auto* loadButton = new QPushButton(tr("Load Reference (.wav/.flac/.ogg)..."), this);
-	QObject::connect(loadButton, &QPushButton::clicked, this, [controls]() {
+	QObject::connect(loadButton, &QPushButton::clicked, this, [this, controls]() {
 		QString path = QFileDialog::getOpenFileName(this,
 			tr("Select reference file"),
 			"",
