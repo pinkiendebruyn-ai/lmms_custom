@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_H
-#define LMMS_TAPEDELAY_H
+#ifndef LMMS_GROSSBEAT_H
+#define LMMS_GROSSBEAT_H
 
 #include "Effect.h"
 #include "GrossBeatControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_H
+#endif // LMMS_GrossBeat_H

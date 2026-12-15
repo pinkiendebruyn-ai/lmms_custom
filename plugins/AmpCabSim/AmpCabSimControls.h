@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_AMPCABSIM_CONTROLS_H
+#define LMMS_AMPCABSIM_CONTROLS_H
 
 #include "EffectControls.h"
 #include "AmpCabSimControlDialog.h"
@@ -26,10 +26,18 @@ public:
 	{
 		return new gui::AmpCabSimControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 8; }
 
 private:
 	AmpCabSim* m_effect;
+
+	IntModel m_amp_modeModel;
+	FloatModel m_driveModel;
+	FloatModel m_bass_dbModel;
+	FloatModel m_mid_dbModel;
+	FloatModel m_treble_dbModel;
+	IntModel m_cab_typeModel;
+	FloatModel m_out_gain_dbModel;
 	FloatModel m_mixModel;
 
 	friend class gui::AmpCabSimControlDialog;
@@ -38,4 +46,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_AmpCabSim_CONTROLS_H

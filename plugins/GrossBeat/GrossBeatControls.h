@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_GROSSBEAT_CONTROLS_H
+#define LMMS_GROSSBEAT_CONTROLS_H
 
 #include "EffectControls.h"
 #include "GrossBeatControlDialog.h"
@@ -26,10 +26,16 @@ public:
 	{
 		return new gui::GrossBeatControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	GrossBeat* m_effect;
+
+	IntModel m_time_presetModel;
+	IntModel m_gate_presetModel;
+	FloatModel m_time_amtModel;
+	FloatModel m_vol_amtModel;
+	FloatModel m_smooth_msModel;
 	FloatModel m_mixModel;
 
 	friend class gui::GrossBeatControlDialog;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_GrossBeat_CONTROLS_H

@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_PATCHERRACK_CONTROLS_H
+#define LMMS_PATCHERRACK_CONTROLS_H
 
 #include "EffectControls.h"
 #include "PatcherRackControlDialog.h"
@@ -26,10 +26,20 @@ public:
 	{
 		return new gui::PatcherRackControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 10; }
 
 private:
 	PatcherRack* m_effect;
+
+	IntModel m_split_modeModel;
+	FloatModel m_low_xoverModel;
+	FloatModel m_high_xoverModel;
+	FloatModel m_path_a_driveModel;
+	FloatModel m_path_a_lvlModel;
+	FloatModel m_path_b_driveModel;
+	FloatModel m_path_b_lvlModel;
+	FloatModel m_path_c_driveModel;
+	FloatModel m_path_c_lvlModel;
 	FloatModel m_mixModel;
 
 	friend class gui::PatcherRackControlDialog;
@@ -38,4 +48,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_PatcherRack_CONTROLS_H

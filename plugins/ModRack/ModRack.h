@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_H
-#define LMMS_TAPEDELAY_H
+#ifndef LMMS_MODRACK_H
+#define LMMS_MODRACK_H
 
 #include "Effect.h"
 #include "ModRackControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_H
+#endif // LMMS_ModRack_H

@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_HARMONICEXCITER_CONTROLS_H
+#define LMMS_HARMONICEXCITER_CONTROLS_H
 
 #include "EffectControls.h"
 #include "HarmonicExciterControlDialog.h"
@@ -26,10 +26,16 @@ public:
 	{
 		return new gui::HarmonicExciterControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	HarmonicExciter* m_effect;
+
+	FloatModel m_air_hzModel;
+	FloatModel m_even_harmModel;
+	FloatModel m_odd_harmModel;
+	FloatModel m_sub_punchModel;
+	FloatModel m_air_widthModel;
 	FloatModel m_mixModel;
 
 	friend class gui::HarmonicExciterControlDialog;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_HarmonicExciter_CONTROLS_H

@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_H
-#define LMMS_TAPEDELAY_H
+#ifndef LMMS_PATCHERRACK_H
+#define LMMS_PATCHERRACK_H
 
 #include "Effect.h"
 #include "PatcherRackControls.h"
@@ -28,4 +28,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_H
+#endif // LMMS_PatcherRack_H

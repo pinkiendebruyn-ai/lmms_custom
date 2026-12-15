@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_RESONANCETAMER_CONTROLS_H
+#define LMMS_RESONANCETAMER_CONTROLS_H
 
 #include "EffectControls.h"
 #include "ResonanceTamerControlDialog.h"
@@ -26,10 +26,16 @@ public:
 	{
 		return new gui::ResonanceTamerControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	ResonanceTamer* m_effect;
+
+	IntModel m_focus_modeModel;
+	FloatModel m_depthModel;
+	FloatModel m_thresh_dbModel;
+	FloatModel m_q_sharpnessModel;
+	FloatModel m_speedModel;
 	FloatModel m_mixModel;
 
 	friend class gui::ResonanceTamerControlDialog;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_ResonanceTamer_CONTROLS_H

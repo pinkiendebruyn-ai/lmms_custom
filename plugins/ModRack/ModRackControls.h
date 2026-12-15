@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_MODRACK_CONTROLS_H
+#define LMMS_MODRACK_CONTROLS_H
 
 #include "EffectControls.h"
 #include "ModRackControlDialog.h"
@@ -26,10 +26,16 @@ public:
 	{
 		return new gui::ModRackControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	ModRack* m_effect;
+
+	IntModel m_modeModel;
+	FloatModel m_rate_hzModel;
+	FloatModel m_depthModel;
+	FloatModel m_feedbackModel;
+	FloatModel m_stereo_phaseModel;
 	FloatModel m_mixModel;
 
 	friend class gui::ModRackControlDialog;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_ModRack_CONTROLS_H

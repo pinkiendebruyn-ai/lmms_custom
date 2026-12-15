@@ -1,5 +1,5 @@
-#ifndef LMMS_TAPEDELAY_CONTROLS_H
-#define LMMS_TAPEDELAY_CONTROLS_H
+#ifndef LMMS_VOCALTUNE_CONTROLS_H
+#define LMMS_VOCALTUNE_CONTROLS_H
 
 #include "EffectControls.h"
 #include "VocalTuneControlDialog.h"
@@ -26,10 +26,16 @@ public:
 	{
 		return new gui::VocalTuneControlDialog(this);
 	}
-	int controlCount() override { return 1; }
+	int controlCount() override { return 6; }
 
 private:
 	VocalTune* m_effect;
+
+	IntModel m_root_keyModel;
+	IntModel m_scaleModel;
+	FloatModel m_retune_msModel;
+	FloatModel m_correctionModel;
+	FloatModel m_formant_stModel;
 	FloatModel m_mixModel;
 
 	friend class gui::VocalTuneControlDialog;
@@ -38,4 +44,4 @@ private:
 
 } // namespace lmms
 
-#endif // LMMS_TAPEDELAY_CONTROLS_H
+#endif // LMMS_VocalTune_CONTROLS_H
