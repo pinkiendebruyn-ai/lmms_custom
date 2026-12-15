@@ -26,38 +26,38 @@
 namespace lmms
 {
 
-std::vector<int> AutoArranger::scaleIntervals(ScaleType s)
+std::vector<int> AutoArranger::scaleIntervals(AutoArranger::ScaleType s)
 {
 	switch (s)
 	{
-		case ScaleType::NaturalMinor: return {0,2,3,5,7,8,10};
-		case ScaleType::Dorian: return {0,2,3,5,7,9,10};
-		case ScaleType::Phrygian: return {0,1,3,5,7,8,10};
-		case ScaleType::PhrygianDominant: return {0,1,4,5,7,8,10};
-		case ScaleType::HarmonicMinor: return {0,2,3,5,7,8,11};
-		case ScaleType::HungarianMinor: return {0,2,3,6,7,8,11};
-		case ScaleType::DoubleHarmonic: return {0,1,4,5,7,8,11};
-		case ScaleType::Hirajoshi: return {0,2,3,7,8};
-		case ScaleType::MinorPentatonic: return {0,3,5,7,10};
-		case ScaleType::Major: return {0,2,4,5,7,9,11};
-		case ScaleType::WholeHalfDiminished: return {0,2,3,5,6,8,9,11};
-		case ScaleType::Chromatic: return {0,1,2,3,4,5,6,7,8,9,10,11};
+		case AutoArranger::ScaleType::NaturalMinor: return {0,2,3,5,7,8,10};
+		case AutoArranger::ScaleType::Dorian: return {0,2,3,5,7,9,10};
+		case AutoArranger::ScaleType::Phrygian: return {0,1,3,5,7,8,10};
+		case AutoArranger::ScaleType::PhrygianDominant: return {0,1,4,5,7,8,10};
+		case AutoArranger::ScaleType::HarmonicMinor: return {0,2,3,5,7,8,11};
+		case AutoArranger::ScaleType::HungarianMinor: return {0,2,3,6,7,8,11};
+		case AutoArranger::ScaleType::DoubleHarmonic: return {0,1,4,5,7,8,11};
+		case AutoArranger::ScaleType::Hirajoshi: return {0,2,3,7,8};
+		case AutoArranger::ScaleType::MinorPentatonic: return {0,3,5,7,10};
+		case AutoArranger::ScaleType::Major: return {0,2,4,5,7,9,11};
+		case AutoArranger::ScaleType::WholeHalfDiminished: return {0,2,3,5,6,8,9,11};
+		case AutoArranger::ScaleType::Chromatic: return {0,1,2,3,4,5,6,7,8,9,10,11};
 	}
 	return {0,2,3,5,7,8,10};
 }
 
-int AutoArranger::bpmForGenre(Genre g)
+int AutoArranger::bpmForGenre(AutoArranger::Genre g)
 {
 	switch (g)
 	{
-		case Genre::Rave: return 140;
-		case Genre::AcidTechno: return 142;
-		case Genre::Gabber: return 175;
-		case Genre::Jungle: return 165;
-		case Genre::ProtoTrance: return 138;
-		case Genre::HappyHardcore: return 172;
-		case Genre::MinimalDub: return 128;
-		case Genre::Electro: return 130;
+		case AutoArranger::Genre::Rave: return 140;
+		case AutoArranger::Genre::AcidTechno: return 142;
+		case AutoArranger::Genre::Gabber: return 175;
+		case AutoArranger::Genre::Jungle: return 165;
+		case AutoArranger::Genre::ProtoTrance: return 138;
+		case AutoArranger::Genre::HappyHardcore: return 172;
+		case AutoArranger::Genre::MinimalDub: return 128;
+		case AutoArranger::Genre::Electro: return 130;
 	}
 	return 140;
 }
@@ -84,17 +84,17 @@ int AutoArranger::bpmForEra(EraPreset e)
 	return 140;
 }
 
-static AutoArranger::TrackRole classifyTrackRole(Track* t)
+static AutoArranger::AutoArranger::TrackRole classifyTrackRole(Track* t)
 {
 	QString name = t->name().toLower();
-	if (name.contains("kick")) return AutoArranger::TrackRole::Kick;
-	if (name.contains("sub") || name.contains("bass")) return AutoArranger::TrackRole::SubBass;
-	if (name.contains("303") || name.contains("acid")) return AutoArranger::TrackRole::Acid303;
-	if (name.contains("perc") || name.contains("hat") || name.contains("shaker") || name.contains("top")) return AutoArranger::TrackRole::PercTop;
-	if (name.contains("lead") || name.contains("arp") || name.contains("synth")) return AutoArranger::TrackRole::LeadSynth;
-	if (name.contains("pad") || name.contains("atmos") || name.contains("chord")) return AutoArranger::TrackRole::PadAtmos;
-	if (name.contains("fx") || name.contains("riser") || name.contains("sweep")) return AutoArranger::TrackRole::FxRiser;
-	return AutoArranger::TrackRole::Unknown;
+	if (name.contains("kick")) return AutoArranger::AutoArranger::TrackRole::Kick;
+	if (name.contains("sub") || name.contains("bass")) return AutoArranger::AutoArranger::TrackRole::SubBass;
+	if (name.contains("303") || name.contains("acid")) return AutoArranger::AutoArranger::TrackRole::Acid303;
+	if (name.contains("perc") || name.contains("hat") || name.contains("shaker") || name.contains("top")) return AutoArranger::AutoArranger::TrackRole::PercTop;
+	if (name.contains("lead") || name.contains("arp") || name.contains("synth")) return AutoArranger::AutoArranger::TrackRole::LeadSynth;
+	if (name.contains("pad") || name.contains("atmos") || name.contains("chord")) return AutoArranger::AutoArranger::TrackRole::PadAtmos;
+	if (name.contains("fx") || name.contains("riser") || name.contains("sweep")) return AutoArranger::AutoArranger::TrackRole::FxRiser;
+	return AutoArranger::AutoArranger::TrackRole::Unknown;
 }
 
 void AutoArranger::arrangeCurrentSong()
@@ -132,17 +132,17 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 		return midi;
 	};
 
-	std::vector<std::pair<Track*, TrackRole>> infos;
+	std::vector<std::pair<Track*, AutoArranger::TrackRole>> infos;
 	for (Track* t : song->tracks())
 	{
 		if (dynamic_cast<InstrumentTrack*>(t) || dynamic_cast<SampleTrack*>(t))
 		{
-			TrackRole r = classifyTrackRole(t);
-			if (r == TrackRole::Unknown)
+			AutoArranger::TrackRole r = classifyTrackRole(t);
+			if (r == AutoArranger::TrackRole::Unknown)
 			{
 				// default by type
-				if (dynamic_cast<SampleTrack*>(t)) r = TrackRole::PercTop;
-				else r = TrackRole::LeadSynth;
+				if (dynamic_cast<SampleTrack*>(t)) r = AutoArranger::TrackRole::PercTop;
+				else r = AutoArranger::TrackRole::LeadSynth;
 			}
 			infos.push_back({t, r});
 		}
@@ -179,7 +179,7 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 
 			switch (info.second)
 			{
-				case TrackRole::Kick:
+				case AutoArranger::TrackRole::Kick:
 					for (int b = 0; b < bars; ++b)
 					{
 						for (int beat = 0; beat < 4; ++beat)
@@ -189,7 +189,7 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 						}
 					}
 					break;
-				case TrackRole::PercTop:
+				case AutoArranger::TrackRole::PercTop:
 					for (int b = 0; b < bars; ++b)
 					{
 						for (int s = 0; s < 16; ++s)
@@ -201,7 +201,7 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 						}
 					}
 					break;
-				case TrackRole::SubBass:
+				case AutoArranger::TrackRole::SubBass:
 					for (int b = 0; b < bars; ++b)
 					{
 						int k = root + 24; // C2-ish
@@ -209,7 +209,7 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 						addNote(b * tpb + 2 * 48, k, tpb / 4, 90);
 					}
 					break;
-				case TrackRole::Acid303:
+				case AutoArranger::TrackRole::Acid303:
 					for (int b = 0; b < bars; ++b)
 					{
 						for (int s = 0; s < 8; ++s)
@@ -225,7 +225,7 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 						addNote(b * tpb + 2 * 48, root + 36, 24, 95);
 					}
 					break;
-				case TrackRole::LeadSynth:
+				case AutoArranger::TrackRole::LeadSynth:
 					for (int b = 0; b < bars; ++b)
 					{
 						bool phraseEnd = ((b + 1) % 4 == 0);
@@ -243,7 +243,7 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 						}
 					}
 					break;
-				case TrackRole::PadAtmos:
+				case AutoArranger::TrackRole::PadAtmos:
 					for (int b = 0; b < bars; ++b)
 					{
 						for (int v = 0; v < 3; ++v)
@@ -254,7 +254,7 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 						}
 					}
 					break;
-				case TrackRole::FxRiser:
+				case AutoArranger::TrackRole::FxRiser:
 					for (int b = 0; b < bars; ++b)
 					{
 						addNote(b * tpb, root + 72, tpb, 60);
@@ -339,31 +339,31 @@ void AutoArranger::arrangeCurrentSong(const Options& opts)
 
 
 
-static const char* rolePluginName(TrackRole r, Genre g)
+static const char* rolePluginName(AutoArranger::TrackRole r, AutoArranger::Genre g)
 {
 	switch (r)
 	{
-		case TrackRole::Kick:
-		case TrackRole::PercTop:
-			if (g == Genre::Gabber || g == Genre::AcidTechno || g == Genre::Electro) { return "drumssynthpro"; }
+		case AutoArranger::TrackRole::Kick:
+		case AutoArranger::TrackRole::PercTop:
+			if (g == AutoArranger::Genre::Gabber || g == AutoArranger::Genre::AcidTechno || g == AutoArranger::Genre::Electro) { return "drumssynthpro"; }
 			return "drumpadrack";
-		case TrackRole::SubBass:
-		case TrackRole::Acid303:
-			if (g == Genre::Jungle || g == Genre::Electro) { return "bass808"; }
+		case AutoArranger::TrackRole::SubBass:
+		case AutoArranger::TrackRole::Acid303:
+			if (g == AutoArranger::Genre::Jungle || g == AutoArranger::Genre::Electro) { return "bass808"; }
 			return "analogpoly";
-		case TrackRole::LeadSynth:
-			if (g == Genre::ProtoTrance || g == Genre::HappyHardcore || g == Genre::Rave) { return "supersawpro"; }
-			if (g == Genre::Electro || g == Genre::MinimalDub) { return "polyfm"; }
+		case AutoArranger::TrackRole::LeadSynth:
+			if (g == AutoArranger::Genre::ProtoTrance || g == AutoArranger::Genre::HappyHardcore || g == AutoArranger::Genre::Rave) { return "supersawpro"; }
+			if (g == AutoArranger::Genre::Electro || g == AutoArranger::Genre::MinimalDub) { return "polyfm"; }
 			return "wavmorph";
-		case TrackRole::PadAtmos:
+		case AutoArranger::TrackRole::PadAtmos:
 			return "chordpadensemble";
-		case TrackRole::FxRiser:
+		case AutoArranger::TrackRole::FxRiser:
 			return "analogpoly";
 	}
 	return "analogpoly";
 }
 
-static void buildStudioRackForRole(Track* t, TrackRole r, Genre g)
+static void buildStudioRackForRole(Track* t, AutoArranger::TrackRole r, AutoArranger::Genre g)
 {
 	InstrumentTrack* it = dynamic_cast<InstrumentTrack*>(t);
 	if (!it) return;
@@ -375,16 +375,16 @@ void AutoArranger::buildStudioRack(const Options& opts)
 	Song* song = Engine::getSong();
 	if (!song) return;
 	if (!opts.buildStudioRack) return;
-	std::vector<TrackRole> roles;
+	std::vector<AutoArranger::TrackRole> roles;
 	for (Track* t : song->tracks())
 	{
-		TrackRole r = classifyTrackRole(t);
+		AutoArranger::TrackRole r = classifyTrackRole(t);
 		if (dynamic_cast<InstrumentTrack*>(t) || dynamic_cast<SampleTrack*>(t))
 		{
-			if (r != TrackRole::Unknown) { roles.push_back(r); }
+			if (r != AutoArranger::TrackRole::Unknown) { roles.push_back(r); }
 		}
 	}
-	for (TrackRole r : roles)
+	for (AutoArranger::TrackRole r : roles)
 	{
 		Track* t = Track::create(Track::Type::Instrument, song);
 		if (t) { buildStudioRackForRole(t, r, opts.genre); }
@@ -394,9 +394,9 @@ void AutoArranger::buildStudioRack(const Options& opts)
 static void sculptModel(AutomatableModel* m, float factor)
 {
 	QString n = m->displayName().toLower();
-	if (n.contains("cutoff")) { m->setValue(m->minValue() + (0.5f + 0.5f * factor) * (m->maxValue() - m->minValue())); }
-	else if (n.contains("resonance")) { m->setValue(m->minValue() + (0.25f + 0.25f * factor) * (m->maxValue() - m->minValue())); }
-	else if (n.contains("drive")) { m->setValue(m->minValue() + (0.5f + 0.5f * factor) * (m->maxValue() - m->minValue())); }
+	if (n.contains("cutoff")) { m->setValue(m->minValue<float>() + (0.5f + 0.5f * factor) * (m->maxValue<float>() - m->minValue<float>())); }
+	else if (n.contains("resonance")) { m->setValue(m->minValue<float>() + (0.25f + 0.25f * factor) * (m->maxValue<float>() - m->minValue<float>())); }
+	else if (n.contains("drive")) { m->setValue(m->minValue<float>() + (0.5f + 0.5f * factor) * (m->maxValue<float>() - m->minValue<float>())); }
 }
 
 void AutoArranger::sculptSynthPatchForContext(const Options& opts)
@@ -410,7 +410,7 @@ void AutoArranger::sculptSynthPatchForContext(const Options& opts)
 		{
 			float factor = 0.5f;
 			if (opts.hasRecombine) { factor = 0.5f; }
-			bool dark = (opts.scale != ScaleType::Major && opts.scale != ScaleType::Dorian);
+			bool dark = (opts.scale != AutoArranger::ScaleType::Major && opts.scale != AutoArranger::ScaleType::Dorian);
 			float f = dark ? (factor - 0.5f) * 2.0f : (factor - 0.5f) * 2.0f + 0.5f;
 			sculptModel(m, f);
 		}
@@ -425,7 +425,7 @@ void AutoArranger::setupMixerAndFx(const Options& opts)
 	Mixer* mixer = Engine::mixer();
 	for (Track* t : song->tracks())
 	{
-		TrackRole r = classifyTrackRole(t);
+		AutoArranger::TrackRole r = classifyTrackRole(t);
 		InstrumentTrack* it = dynamic_cast<InstrumentTrack*>(t);
 		if (!it) { continue; }
 		int ch = it->mixerChannelModel()->value();
@@ -439,11 +439,11 @@ void AutoArranger::setupMixerAndFx(const Options& opts)
 		float level = 0.5f;
 		switch (r)
 		{
-			case TrackRole::Kick: level = 0.5f; break;
-			case TrackRole::SubBass: level = 0.35f; break;
-			case TrackRole::LeadSynth: level = 0.4f; break;
-			case TrackRole::PercTop: level = 0.25f; break;
-			case TrackRole::PadAtmos: level = 0.15f; break;
+			case AutoArranger::TrackRole::Kick: level = 0.5f; break;
+			case AutoArranger::TrackRole::SubBass: level = 0.35f; break;
+			case AutoArranger::TrackRole::LeadSynth: level = 0.4f; break;
+			case AutoArranger::TrackRole::PercTop: level = 0.25f; break;
+			case AutoArranger::TrackRole::PadAtmos: level = 0.15f; break;
 			default: break;
 		}
 		mc->m_volumeModel.setValue(level);

@@ -43,7 +43,6 @@ SampleAnalysisResult SampleAnalyzer::analyzeFile(const QString& filePath)
 	res.waveformPeaks = peaks;
 
 	// simple derived metrics from the normalized peak envelope
-	float maxp = 0.0f;
 	float minp = 0.0f;
 	for (auto v : peaks) { maxp = std::max(maxp, v); minp = std::min(minp, v); }
 	if (maxp > 0.0f) { res.crestFactor = maxp / (minp > 0.0f ? minp : 1.0f); }

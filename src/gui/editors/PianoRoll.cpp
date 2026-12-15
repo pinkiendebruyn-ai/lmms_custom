@@ -1535,14 +1535,14 @@ void PianoRoll::setCurrentMidiClip( MidiClip* newMidiClip )
 
 void PianoRoll::patternQaAndClashCheck()
 {
-	auto mc = currentMidiClip();
+	auto mc = m_midiClip;
 	if (!mc) { return; }
 	std::set<std::pair<int, int>> seen;
 	std::vector<Note*> toRemove;
 	for (auto n : mc->notes())
 	{
 		auto pk = std::make_pair((int)n->pos(), n->key());
-		if (seen.count(pk)) { toRemove.append(n); }
+		if (seen.count(pk)) { toRemove.push_back(n); }
 		else { seen.insert(pk); }
 	}
 	for (auto n : toRemove) { mc->removeNote(n); }
@@ -1558,7 +1558,7 @@ void PianoRoll::patternQaAndClashCheck()
 			if (((int)a->pos() / TimePos::ticksPerBar()) == ((int)b->pos() / TimePos::ticksPerBar())
 				&& b->key() == a->key())
 			{
-				clashNotes.append(b);
+				clashNotes.push_back(b);
 				break;
 			}
 		}
