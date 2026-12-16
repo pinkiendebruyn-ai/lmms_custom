@@ -12,6 +12,7 @@ set(LMMS_SRCS
 	core/AutomationNode.cpp
 	core/AutoArranger.cpp
 	core/BandLimitedWave.cpp
+	core/BlueprintImporter.cpp
 	core/base64.cpp
 	core/BufferManager.cpp
 	core/Clipboard.cpp
@@ -31,6 +32,7 @@ set(LMMS_SRCS
 	core/SampleAnalyzer.cpp
 	core/MidiEffectChain.cpp
 	core/VisualizerBridge.cpp
+	core/UdpMidiBridge.cpp
 	core/ImportFilter.cpp
 	core/InlineAutomation.cpp
 	core/Instrument.cpp

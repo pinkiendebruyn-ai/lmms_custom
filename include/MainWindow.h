@@ -261,6 +261,7 @@ private slots:
 	void onExportProject();
 	void onExportProjectTracks();
 	void onImportProject();
+	void onImportRaveBlueprint();
 	void onSongModified();
 	void onProjectFileNameChanged();
 

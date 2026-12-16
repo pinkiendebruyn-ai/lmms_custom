@@ -24,6 +24,7 @@
 
 #include "AudioEngine.h"
 #include "VisualizerBridge.h"
+#include "UdpMidiBridge.h"
 
 #include "MixHelpers.h"
 
@@ -99,6 +100,7 @@ AudioEngine::AudioEngine(bool renderOnly)
 	}
 
 	BufferManager::init( m_framesPerPeriod );
+	UdpMidiBridge::instance();
 	m_outputBufferRead = std::make_unique<SampleFrame[]>(m_framesPerPeriod);
 	m_outputBufferWrite = std::make_unique<SampleFrame[]>(m_framesPerPeriod);
 

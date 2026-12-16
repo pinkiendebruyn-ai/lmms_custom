@@ -23,6 +23,7 @@
  */
 
 #include "MainWindow.h"
+#include "BlueprintImporter.h"
 #include "TrackInspectorWidget.h"
 #include "GlobalMacroRack.h"
 #include "SessionView.h"
@@ -427,6 +428,8 @@ void MainWindow::finalize()
 
 	project_menu->addAction(embed::getIconPixmap("project_import"), tr("Import..."),
 		this, &MainWindow::onImportProject);
+	addAction(project_menu, "project_import_rave", tr("Import Rave Blueprint (.json)..."),
+		QKeySequence(), &MainWindow::onImportRaveBlueprint);
 
 	addAction(project_menu, "project_export", tr("E&xport..."),
 		keySequence(Qt::CTRL, Qt::Key_E), &MainWindow::onExportProject);
@@ -1727,6 +1730,18 @@ void MainWindow::onImportProject()
 		}
 
 		song->setLoadOnLaunch(false);
+	}
+}
+
+void MainWindow::onImportRaveBlueprint()
+{
+	FileDialog ofd( nullptr, tr( "Import Rave Blueprint" ),
+			ConfigManager::inst()->userProjectsDir(),
+			tr("Rave Blueprint JSON") + " (*.json)");
+	ofd.setFileMode( FileDialog::ExistingFile );
+	if( ofd.exec () == QDialog::Accepted && !ofd.selectedFiles().isEmpty() )
+	{
+		BlueprintImporter::importFile(ofd.selectedFiles()[0]);
 	}
 }
 

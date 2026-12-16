@@ -13,6 +13,7 @@ set(LMMS_TESTS
 	src/core/TimelineTest.cpp
 	src/tracks/AutomationTrackTest.cpp
 	src/core/StudioEngineTest.cpp
+	src/core/BlueprintImporterTest.cpp
 )
 
 foreach(LMMS_TEST_SRC IN LISTS LMMS_TESTS)
