@@ -27,6 +27,11 @@ public:
 		return m_ring;
 	}
 
+	void setRing(const std::array<float, 2048>& ring)
+	{
+		m_ring = ring;
+	}
+
 private:
 	WaveCandyControls m_controls;
 	std::array<float, 2048> m_ring;

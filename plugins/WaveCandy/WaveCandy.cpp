@@ -29,6 +29,7 @@ WaveCandy::WaveCandy(Model* parent, const Descriptor::SubPluginFeatures::Key* ke
 	Effect(&wavecandy_plugin_descriptor, parent, key),
 	m_controls(this)
 {
+	m_ring.fill(0.0f);
 }
 
 Effect::ProcessStatus WaveCandy::processImpl(SampleFrame* buf, const f_cnt_t frames)
