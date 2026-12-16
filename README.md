@@ -27,6 +27,8 @@
 	</p>
 </div>
 
+Complete documentation: [USER_MANUAL.md](USER_MANUAL.md) — the full producer handbook and parameter reference.
+
 What is LMMS?
 --------------
 
