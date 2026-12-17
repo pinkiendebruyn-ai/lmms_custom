@@ -27,3 +27,13 @@ WS2_32.dll
 RPCRT4.dll
 dsound.dll
 SETUPAPI.dll
+DNSAPI.dll
+IPHLPAPI.dll
+WINHTTP.dll
+WININET.dll
+SECUR32.dll
+SCHANNEL.dll
+WINSPOOL.dll
+DBGHELP.dll
+PSAPI.dll
+DWMAPI.dll
