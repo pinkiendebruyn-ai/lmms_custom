@@ -376,3 +376,42 @@ Synthesizers: SuperSawPro, WaveMorph, PolyFM, AnalogPoly, Bass808, DrumSynthPro,
 - Missing audio: SDL is preferred; Dummy fallback only if no driver works.
 - XML round-trip: every custom plugin's parameters are serialized to .mmp/.mmpz; the StudioEngineTest ctest suite verifies the round-trip for all discovered plugins.
 - Documentation mismatch: if a control name or shortcut seems wrong, the authoritative source is the plugin's `*Controls.cpp` saveSettings/loadSettings parameter names.
+
+## BlueprintImporter v2.0 — JSON-to-Project Studio Blueprint Compiler (v2.2.0-studio)
+
+`BlueprintImporter` (File -> Import Rave Blueprint (.json)...) compiles a structured `song_blueprint.json` into a complete, playable LMMS project. It is designed for external AI arrangers and Python scripts that emit Studio Blueprint JSON.
+
+### JSON schema (v2.0)
+
+```json
+{
+  "meta": {"bpm": 170, "root_key": "F", "default_scale": "Dorian", "total_bars": 64},
+  "channels": [
+    {"id": "ch_acid_main", "plugin": "AnalogPoly", "midi_channel": 0,
+     "init_patch": {"cutoff": 1200.0, "res": 0.75, "drive": 0.4, "env_amt": 1.2},
+     "fx_chain": ["AcidShaper", "RavePump"]}
+  ],
+  "pattern_bank": {
+    "motif_0_hook": {"length_steps": 16, "steps": [
+      {"step": 0, "pitch": 41, "dur_steps": 1, "vel": 110, "slide": true, "sub_divisions": 1, "active": true}
+    ]}
+  },
+  "timeline": [
+    {"bar": 1, "section": "Intro", "key_shift": 0,
+     "channels": {"ch_acid_main": "motif_0_hook"},
+     "automation": [{"channel": "ch_acid_main", "param": "cutoff", "curve": "exp", "from": 200.0, "to": 4500.0}]}
+  ]
+}
+```
+
+### What gets materialized
+
+- **meta**: BPM is applied to the song tempo model; the time signature is set to 4/4.
+- **channels**: Each channel becomes an `InstrumentTrack` (name = channel id), the mapped native plugin is loaded (name lowercased), MIDI input is enabled on `midi_channel + 1`, `init_patch` is applied, a dedicated `MixerChannel` is created and bound via `it->mixerChannelModel()`, and `fx_chain` plugins are instantiated onto that channel's effect chain.
+- **init_patch**: synth/effect parameters (cutoff, res, drive, env_amt, volume, detune, width, attack, decay, sustain, release, ...) are applied with 100% snake_case XML `saveSettings`/`loadSettings` parity (plugin `saveState`/`restoreState`), so every parameter of the 39 native C++ plugins is honored.
+- **pattern_bank + timeline**: pattern steps are placed on the timeline per bar; `key_shift` transposes pitches, `sub_divisions` splits a step into equal sub-notes, `slide` sets the per-note MPE slide (2.0 semitones), inactive steps are skipped, and modifiers `:half`, `:invert`, `:retrograde` are supported. Section changes stamp arrangement markers.
+- **automation**: each entry binds the target model (matched by `param` against model `objectName`/`displayName`) via `ac->addObject(model, true)` and writes 16th-note curve points (linear/exp interpolation from `from` to `to`).
+
+### Pairing with the 39 native C++ plugins
+
+BlueprintImporter v2.0 relies on the plugin implementations' XML serialization parity: every custom synth, effect, and studio utility serializes 100% of its parameters to XML, so blueprint parameters round-trip exactly into LMMS models.

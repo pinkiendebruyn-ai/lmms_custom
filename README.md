@@ -197,3 +197,12 @@ Release Highlights:
 - Pattern QA & Register Clash Checker (Ctrl+Shift+K in PianoRoll): Detects out-of-scale notes, duplicates, and bass/lead register clashes (MIDI 45–60) with one-click auto-fix.
 - FlpImport — Native FL Studio .flp Loop & Pattern Importer (39th Native Plugin!): Opens .flp files (FLhd / FLdt chunks) directly into LMMS InstrumentTracks and MidiClips.
 - 100% XML Serialization & Automated C++/QTest Regression Suite (StudioEngineTest): Every single custom synth, effect, and studio utility serializes 100% of its parameters to .mmp/.mmpz XML and passes automated ctest round-trip verification before every release.
+
+LMMS Studio Edition (v2.2.0-studio)
+------------------------------------
+
+BlueprintImporter v2.0 (JSON-to-Project Studio Blueprint Compiler):
+
+- File -> Import Rave Blueprint (.json)... imports a structured `song_blueprint.json` (meta: bpm, root_key, default_scale, total_bars; channels with id/plugin/midi_channel/init_patch/fx_chain; pattern_bank with length_steps/steps; timeline bar entries with section/key_shift/channels/automation) directly into a full playable LMMS project.
+- init_patch synth/effect parameters are applied with 100% snake_case XML saveSettings/loadSettings parity (plugin saveState/restoreState), so external AI arrangers or Python scripts can generate complete, mix-ready LMMS projects.
+- Timeline bar placements, pattern step placement (incl. sub_divisions ratchets, slide, key_shift, :half/:invert/:retrograde modifiers), section arrangement markers, Mixer routing per channel, and native AutomationTracks (ac->addObject + 16th-note linear/exp curve points) are all materialized.
