@@ -837,7 +837,7 @@ void Mixer::masterMix( SampleFrame* _buf )
 	}
 
 	// Convert planar master mix directly to output buffer (interleaved boundary)
-	toInterleaved( planar, InterleavedBufferView<float, 2>{_buf, fpp} );
+	toInterleaved( planar, InterleavedBufferView<float, 2>{_buf, static_cast<f_cnt_t>(fpp)} );
 
 	const float v = volBuf
 		? 1.0f
