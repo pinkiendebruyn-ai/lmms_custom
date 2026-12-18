@@ -258,6 +258,7 @@ jobs:
       - name: Run tests
         run: |
           cd build/tests
+          ctest --output-on-failure -V -R StudioEngineTest
           ctest --output-on-failure -j3 -E AudioBufferTest
       - name: Package
         run: |
