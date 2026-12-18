@@ -158,6 +158,14 @@ void PluginFactory::discoverPlugins()
 		files.unite(QSet<QFileInfo>(discoveredPluginList.begin(), discoveredPluginList.end()));
 	}
 
+	// Exclude shared support libraries that are not plugins (e.g. libcarlabase.dylib)
+	QSet<QFileInfo> pluginFiles;
+	for (const QFileInfo& f : files) {
+		if (f.baseName().contains("carla", Qt::CaseInsensitive)) continue;
+		pluginFiles.insert(f);
+	}
+	files = pluginFiles;
+
 	// Apply any plugin filters from environment LMMS_EXCLUDE_PLUGINS
 	filterPlugins(files);
 
