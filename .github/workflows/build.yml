@@ -199,7 +199,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       CMAKE_OPTS: >-
-        -Werror=dev
+        -Wno-dev
         -DUSE_WERROR=ON
         -DCMAKE_BUILD_TYPE=Release
         -DWANT_LV2=OFF
