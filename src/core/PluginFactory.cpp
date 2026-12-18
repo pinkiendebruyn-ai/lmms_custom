@@ -50,7 +50,7 @@ namespace lmms
 #ifdef LMMS_BUILD_WIN32
 	QStringList nameFilters("*.dll");
 #elif defined(__APPLE__)
-	QStringList nameFilters("*.dylib");
+	QStringList nameFilters("lib*.so" "*.dylib");
 #else
 	QStringList nameFilters("lib*.so");
 #endif

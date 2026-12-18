@@ -24,6 +24,8 @@
 #include <QTemporaryFile>
 #include <QStringList>
 #include <QDir>
+#include <QCoreApplication>
+#include <QDebug>
 #include <cmath>
 #include <cstring>
 #include <vector>
@@ -87,9 +89,10 @@ private slots:
 	{
 		using namespace lmms;
 		Engine::init(true);
-		// Point plugin discovery at the compiled build/plugins directory
-		// (the tests run from build/tests, so ../plugins resolves to build/plugins)
-		QDir::addSearchPath("plugins", QDir::current().absoluteFilePath("../plugins"));
+		// Point plugin discovery at the CMake build's plugins directory
+		QDir::addSearchPath("plugins", QDir(QCoreApplication::applicationDirPath() + "/../plugins").absolutePath());
+		PluginFactory* pf = PluginFactory::instance();
+		qDebug() << "Plugin search paths:" << QDir::searchPaths("plugins") << "Discovered:" << pf->descriptors().size();
 	}
 
 	void cleanupTestCase()
