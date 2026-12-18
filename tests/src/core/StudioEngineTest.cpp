@@ -23,6 +23,7 @@
 #include <QtTest>
 #include <QTemporaryFile>
 #include <QStringList>
+#include <QDir>
 #include <cmath>
 #include <cstring>
 #include <vector>
@@ -86,6 +87,9 @@ private slots:
 	{
 		using namespace lmms;
 		Engine::init(true);
+		// Point plugin discovery at the compiled build/plugins directory
+		// (the tests run from build/tests, so ../plugins resolves to build/plugins)
+		QDir::addSearchPath("plugins", QDir::current().absoluteFilePath("../plugins"));
 	}
 
 	void cleanupTestCase()
