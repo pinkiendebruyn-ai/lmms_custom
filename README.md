@@ -206,3 +206,12 @@ BlueprintImporter v2.0 (JSON-to-Project Studio Blueprint Compiler):
 - File -> Import Rave Blueprint (.json)... imports a structured `song_blueprint.json` (meta: bpm, root_key, default_scale, total_bars; channels with id/plugin/midi_channel/init_patch/fx_chain; pattern_bank with length_steps/steps; timeline bar entries with section/key_shift/channels/automation) directly into a full playable LMMS project.
 - init_patch synth/effect parameters are applied with 100% snake_case XML saveSettings/loadSettings parity (plugin saveState/restoreState), so external AI arrangers or Python scripts can generate complete, mix-ready LMMS projects.
 - Timeline bar placements, pattern step placement (incl. sub_divisions ratchets, slide, key_shift, :half/:invert/:retrograde modifiers), section arrangement markers, Mixer routing per channel, and native AutomationTracks (ac->addObject + 16th-note linear/exp curve points) are all materialized.
+
+macOS (Apple Silicon) Installation
+----------------------------------
+
+Download the `lmms-macos-arm64` release `.dmg` from the GitHub release page and open it. Because the `.dmg` is unsigned, after dragging `LMMS.app` to `/Applications` you may need to run:
+
+	xattr -cr /Applications/LMMS.app
+
+to clear the Gatekeeper warning.
