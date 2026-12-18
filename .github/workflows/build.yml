@@ -295,7 +295,7 @@ jobs:
     env:
       CMAKE_OPTS: >-
         -DUSE_WERROR=OFF
-        -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        -DCMAKE_BUILD_TYPE=Release
         -DTARGET_UARCH=official
         -DUSE_COMPILE_CACHE=ON
       CCACHE_MAXSIZE: 0
@@ -343,6 +343,8 @@ jobs:
                  -DCMAKE_TOOLCHAIN_FILE="./cmake/toolchains/x64-mingw-vcpkg.cmake" \
                  -DCMAKE_CXX_FLAGS="-Wno-error" \
                  -DCMAKE_C_FLAGS="-Wno-error" \
+                 -DCMAKE_EXE_LINKER_FLAGS="-s" \
+                 -DCMAKE_SHARED_LINKER_FLAGS="-s" \
                  -DVCPKG_MANIFEST_INSTALL="${{ env.should_install_manifest }}" \
                  -DWANT_LV2=OFF \
                  $CMAKE_OPTS

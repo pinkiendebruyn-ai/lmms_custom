@@ -50,6 +50,9 @@ IF(WIN64)
 		")
 ENDIF()
 
+# Use solid LZMA compression for the NSIS installer (instead of the default zlib)
+SET(CPACK_NSIS_COMPRESSOR "/SOLID lzma" PARENT_SCOPE)
+
 # Setup missing parent scopes
 SET(CPACK_PACKAGE_FILE_NAME             "${CPACK_PACKAGE_FILE_NAME}" PARENT_SCOPE)
 SET(CPACK_NSIS_DEFINES                  "${CPACK_NSIS_DEFINES}" PARENT_SCOPE)
