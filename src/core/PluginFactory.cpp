@@ -48,11 +48,11 @@ namespace lmms
 
 
 #ifdef LMMS_BUILD_WIN32
-	QStringList nameFilters("*.dll");
+	QStringList nameFilters = { "*.dll" };
 #elif defined(__APPLE__)
-	QStringList nameFilters("*.so" "*.dylib");
+	QStringList nameFilters = { "*.so", "*.dylib" };
 #else
-	QStringList nameFilters("lib*.so");
+	QStringList nameFilters = { "lib*.so" };
 #endif
 
 std::unique_ptr<PluginFactory> PluginFactory::s_instance;
@@ -154,7 +154,9 @@ void PluginFactory::discoverPlugins()
 	QSet<QFileInfo> files;
 	for (const QString& searchPath : QDir::searchPaths("plugins"))
 	{
-		auto discoveredPluginList = QDir(searchPath).entryInfoList(nameFilters);
+		QDir dir(searchPath);
+		auto discoveredPluginList = dir.entryInfoList(nameFilters);
+		qDebug() << "Scanning plugin dir:" << searchPath << "exists:" << dir.exists() << "entries:" << discoveredPluginList.size();
 		files.unite(QSet<QFileInfo>(discoveredPluginList.begin(), discoveredPluginList.end()));
 	}
 
