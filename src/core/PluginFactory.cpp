@@ -50,7 +50,7 @@ namespace lmms
 #ifdef LMMS_BUILD_WIN32
 	QStringList nameFilters("*.dll");
 #elif defined(__APPLE__)
-	QStringList nameFilters("lib*.so" "*.dylib");
+	QStringList nameFilters("*.so" "*.dylib");
 #else
 	QStringList nameFilters("lib*.so");
 #endif
@@ -180,34 +180,39 @@ void PluginFactory::discoverPlugins()
 			return a.absoluteFilePath() < b.absoluteFilePath();
 		});
 
+	int warningCount = 0;
 	for (const QFileInfo& file : sortedFiles)
 	{
 		auto library = std::make_shared<QLibrary>(file.absoluteFilePath());
 		if (! library->load()) {
 			m_errors[file.baseName()] = library->errorString();
-			qWarning("%s", library->errorString().toLocal8Bit().data());
+			if (warningCount++ < 5) {
+				qWarning() << "Plugin failed to load:" << file.absoluteFilePath() << library->errorString();
+			}
 			continue;
 		}
 
 		Plugin::Descriptor* pluginDescriptor = nullptr;
+		QString descriptorName;
 		if (library->resolve("lmms_plugin_main"))
 		{
-			QString descriptorName = file.baseName() + "_plugin_descriptor";
+			descriptorName = file.baseName() + "_plugin_descriptor";
 			if( descriptorName.left(3) == "lib" )
 			{
 				descriptorName = descriptorName.mid(3);
 			}
 
 			pluginDescriptor = reinterpret_cast<Plugin::Descriptor*>(library->resolve(descriptorName.toUtf8().constData()));
-			if(pluginDescriptor == nullptr)
-			{
-				qWarning() << qApp->translate("PluginFactory", "LMMS plugin %1 does not have a plugin descriptor named %2!").
-							  arg(file.absoluteFilePath()).arg(descriptorName);
-				continue;
-			}
 		}
 
-		if(pluginDescriptor)
+		if (!pluginDescriptor) {
+			if (warningCount++ < 5) {
+				qWarning() << "LMMS plugin has no descriptor symbol:" << file.absoluteFilePath() << descriptorName;
+			}
+			continue;
+		}
+
+		if (pluginDescriptor)
 		{
 			PluginInfo info;
 			info.file = file;
