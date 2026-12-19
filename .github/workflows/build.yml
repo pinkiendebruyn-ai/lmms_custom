@@ -205,6 +205,7 @@ jobs:
         -DWANT_LV2=OFF
         -DTARGET_UARCH=official
         -DUSE_COMPILE_CACHE=ON
+        -DWANT_DEBUG_CPACK=ON
       CCACHE_MAXSIZE: 0
       CCACHE_NOCOMPRESS: 1
       MAKEFLAGS: -j3
