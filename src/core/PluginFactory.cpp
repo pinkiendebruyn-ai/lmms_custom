@@ -195,17 +195,12 @@ void PluginFactory::discoverPlugins()
 		}
 
 		Plugin::Descriptor* pluginDescriptor = nullptr;
-		QString descriptorName;
-		if (library->resolve("lmms_plugin_main"))
+		QString descriptorName = file.baseName() + "_plugin_descriptor";
+		if( descriptorName.left(3) == "lib" )
 		{
-			descriptorName = file.baseName() + "_plugin_descriptor";
-			if( descriptorName.left(3) == "lib" )
-			{
-				descriptorName = descriptorName.mid(3);
-			}
-
-			pluginDescriptor = reinterpret_cast<Plugin::Descriptor*>(library->resolve(descriptorName.toUtf8().constData()));
+			descriptorName = descriptorName.mid(3);
 		}
+		pluginDescriptor = reinterpret_cast<Plugin::Descriptor*>(library->resolve(descriptorName.toUtf8().constData()));
 
 		if (!pluginDescriptor) {
 			if (warningCount++ < 5) {
