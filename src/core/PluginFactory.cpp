@@ -28,6 +28,7 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
+#include <QFileInfo>
 #include <QLibrary>
 #include <QRegularExpression>
 #include <memory>
@@ -67,9 +68,11 @@ void PluginFactory::setupSearchPaths()
 {
 	// Adds a search path relative to the main executable if the path exists.
 	auto addRelativeIfExists = [](const QString & path) {
-		QDir dir(qApp->applicationDirPath());
-		if (!path.isEmpty() && dir.cd(path)) {
-			QDir::addSearchPath("plugins", dir.absolutePath());
+		if (path.isEmpty()) return;
+		QString exeDir = qApp ? qApp->applicationDirPath() : QCoreApplication::applicationDirPath();
+		QString target = QDir(exeDir).absoluteFilePath(path);
+		if (QFileInfo::exists(target)) {
+			QDir::addSearchPath("plugins", target);
 		}
 	};
 
