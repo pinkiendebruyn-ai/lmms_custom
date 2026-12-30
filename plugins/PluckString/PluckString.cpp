@@ -32,6 +32,11 @@ Plugin::Descriptor PLUGIN_EXPORT pluckstring_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+
+PLUGIN_EXPORT Plugin * lmms_plugin_main( Model* m, void* )
+{
+	return new PluckString( static_cast<InstrumentTrack *>( m ) );
+}
 }
 
 PluckString::PluckString(InstrumentTrack* _instrument_track) :

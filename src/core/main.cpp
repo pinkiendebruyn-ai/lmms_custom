@@ -121,6 +121,21 @@ void consoleMessageHandler(QtMsgType type,
     QByteArray localMsg = msg.toLocal8Bit();
     fprintf(stderr, "%s\n", localMsg.constData());
 }
+
+// Show a crash dialog for native crashes (e.g. access violations)
+// that std::set_terminate cannot catch.
+static LONG WINAPI VectoredExceptionHandler(struct _EXCEPTION_POINTERS *ExceptionInfo)
+{
+    QString message = QStringLiteral("LMMS has encountered a native crash and has to terminate.");
+    if (ExceptionInfo && ExceptionInfo->ExceptionRecord)
+    {
+        DWORD code = ExceptionInfo->ExceptionRecord->ExceptionCode;
+        message += QString("\nUnhandled exception code 0x").arg(static_cast<unsigned int>(code), 16);
+    }
+    QMessageBox::critical(nullptr, "LMMS crashed", message);
+    ExitProcess(1);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
 #endif // LMMS_BUILD_WIN32
 
 
@@ -392,6 +407,10 @@ int main( int argc, char * * argv )
 					new gui::MainApplication(argc, argv);
 
 	std::set_terminate(crashHandler);
+
+#ifdef LMMS_BUILD_WIN32
+	AddVectoredExceptionHandler(1, (PVECTORED_EXCEPTION_HANDLER)&VectoredExceptionHandler);
+#endif
 
 	OutputSettings os(44100, 160, OutputSettings::BitDepth::Depth16Bit, OutputSettings::StereoMode::JointStereo);
 	ProjectRenderer::ExportFileFormat eff = ProjectRenderer::ExportFileFormat::Wave;

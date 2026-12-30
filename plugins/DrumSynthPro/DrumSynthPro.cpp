@@ -32,6 +32,11 @@ Plugin::Descriptor PLUGIN_EXPORT drumsynthpro_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+
+PLUGIN_EXPORT Plugin * lmms_plugin_main( Model* m, void* )
+{
+	return new DrumSynthPro( static_cast<InstrumentTrack *>( m ) );
+}
 }
 
 DrumSynthPro::DrumSynthPro(InstrumentTrack* _instrument_track) :

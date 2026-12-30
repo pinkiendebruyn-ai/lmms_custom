@@ -27,6 +27,10 @@ Plugin::Descriptor PLUGIN_EXPORT tapedelay_plugin_descriptor =
 	nullptr,
 };
 
+PLUGIN_EXPORT Plugin * lmms_plugin_main( Model* parent, void* data )
+{
+	return new TapeDelay( parent, static_cast<const Plugin::Descriptor::SubPluginFeatures::Key *>( data ) );
+}
 }
 
 

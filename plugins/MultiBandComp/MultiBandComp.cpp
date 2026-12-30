@@ -28,6 +28,10 @@ Plugin::Descriptor PLUGIN_EXPORT multibandcomp_plugin_descriptor =
 	nullptr,
 };
 
+PLUGIN_EXPORT Plugin * lmms_plugin_main( Model* parent, void* data )
+{
+	return new MultiBandCompEffect( parent, static_cast<const Plugin::Descriptor::SubPluginFeatures::Key *>( data ) );
+}
 }
 
 

@@ -32,6 +32,11 @@ Plugin::Descriptor PLUGIN_EXPORT wavemorph_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+
+PLUGIN_EXPORT Plugin * lmms_plugin_main( Model* m, void* )
+{
+	return new WaveMorph( static_cast<InstrumentTrack *>( m ) );
+}
 }
 
 WaveMorph::WaveMorph(InstrumentTrack* _instrument_track) :
