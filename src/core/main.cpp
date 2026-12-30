@@ -53,6 +53,8 @@
 #include <sys/prctl.h>
 #endif
 
+#include <exception>  // std::set_terminate
+#include <cstdlib>
 #include <csignal>  // To register the signal handler
 
 #include "MainApplication.h"
@@ -121,6 +123,26 @@ void consoleMessageHandler(QtMsgType type,
 }
 #endif // LMMS_BUILD_WIN32
 
+
+// Show a crash dialog when the app terminates due to an unhandled exception.
+static void crashDialog(const QString &message)
+{
+	if (QApplication::instance())
+	{
+		QMessageBox::critical(nullptr, "LMMS crashed", message);
+	}
+	else
+	{
+		qWarning() << message;
+	}
+}
+
+static void crashHandler()
+{
+	crashDialog(QStringLiteral("LMMS has encountered an unrecoverable error and has to terminate.\n\n"
+							   "The last message was:"));
+	abort();
+}
 
 inline void loadTranslation( const QString & tname,
 	const QString & dir = lmms::ConfigManager::inst()->localeDir() )
@@ -368,6 +390,8 @@ int main( int argc, char * * argv )
 	QCoreApplication * app = coreOnly ?
 			new QCoreApplication( argc, argv ) :
 					new gui::MainApplication(argc, argv);
+
+	std::set_terminate(crashHandler);
 
 	OutputSettings os(44100, 160, OutputSettings::BitDepth::Depth16Bit, OutputSettings::StereoMode::JointStereo);
 	ProjectRenderer::ExportFileFormat eff = ProjectRenderer::ExportFileFormat::Wave;
