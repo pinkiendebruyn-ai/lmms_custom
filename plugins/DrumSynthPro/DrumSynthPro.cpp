@@ -129,12 +129,12 @@ void DrumSynthPro::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 		float out = z1 * e * (1.0f + res * 0.5f);
 		out = std::tanh(out * (1.0f + drive));
 		if (snap > 0.0) {
-			// beater burst
 			unsigned int rng_state = static_cast<unsigned int>(i * 2654435761u + 12345u);
 			rng_state = rng_state * 1664525u + 1013904223u;
 			float w = 2.0f * (static_cast<float>((rng_state >> 8) & 0xFFFFFF) / 16777215.0f) - 1.0f;
 			float hp = a_hp * (hp_prev + w - w_prev);
 			w_prev = w;
+			hp_prev = hp;
 			float snap_env = std::exp(-t_local / 0.004f);
 			float snap_sig = hp * snap_env * (snap * 0.55f * vel);
 			out += snap_sig;

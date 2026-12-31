@@ -4,6 +4,7 @@
 #include "Instrument.h"
 #include "InstrumentView.h"
 #include "AutomatableModel.h"
+#include <vector>
 
 namespace lmms
 {
@@ -40,6 +41,11 @@ private:
 	FloatModel m_sustainModel;
 	FloatModel m_releaseModel;
 	FloatModel m_pluck_amtModel;
+
+	std::vector<float> pluck_buf;
+	std::vector<float> lp_buf;
+	int pluck_idx = 0;
+	float prev_sample = 0.0f;
 
 	gui::PluginView* instantiateView(QWidget* _parent) override;
 

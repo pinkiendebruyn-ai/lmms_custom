@@ -69,16 +69,17 @@ void PluckString::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float pluck_amt = m_pluck_amtModel.value();
 	float exc_gain = (0.15f + 0.85f * pluck_amt) * vel;
 	float decay = m_decayModel.value();
-	// Determine buffer length N from the lowest supported pitch
+	// Ensure buffers are sized for the lowest supported pitch
 	int max_n = (int)std::ceil(sr / 20.0) + 4;
+	if ((int)m_lp_buf.size() < max_n) {
+		m_lp_buf.resize(max_n, 0.0f);
+		m_pluck_buf.resize(max_n, 0.0f);
+	}
 	int N = (int)std::llround(sr / std::max(freq, 20.0f) - 0.5);
 	if (N < 2) N = 2;
 	if (N > max_n - 2) N = max_n - 2;
 	// Build excitation burst through one-pole low-pass and comb notch
-	std::vector<float> lp_buf(N, 0.0f);
-	std::vector<float> buf(N, 0.0f);
 	const float alpha = 0.08f + 0.87f * pluck_amt;
-	// deterministic white noise
 	std::vector<float> noise(N, 0.0f);
 	unsigned int rng_state = 12345u;
 	for (int i = 0; i < N; ++i) {
@@ -86,33 +87,32 @@ void PluckString::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 		float norm = static_cast<float>((rng_state >> 8) & 0xFFFFFF) / 16777215.0f;
 		noise[i] = 2.0f * norm - 1.0f;
 	}
-	// remove DC
 	float mean = 0.0f;
 	for (int i = 0; i < N; ++i) mean += noise[i];
 	mean /= static_cast<float>(N);
 	for (int i = 0; i < N; ++i) noise[i] -= mean;
-	lp_buf[0] = alpha * noise[0];
+	m_lp_buf[0] = alpha * noise[0];
 	for (int i = 1; i < N; ++i) {
-		lp_buf[i] = lp_buf[i - 1] + alpha * (noise[i] - lp_buf[i - 1]);
+		m_lp_buf[i] = m_lp_buf[i - 1] + alpha * (noise[i] - m_lp_buf[i - 1]);
 	}
 	int comb_offset = (int)std::llround(static_cast<double>(N) * (0.5 - 0.38 * pluck_amt));
 	if (comb_offset < 1) comb_offset = 1;
 	if (comb_offset > N - 1) comb_offset = N - 1;
 	for (int i = 0; i < N; ++i) {
-		float delayed = (i >= comb_offset) ? lp_buf[i - comb_offset] : 0.0f;
-		float v = (lp_buf[i] - 0.5f * delayed) * exc_gain;
-		buf[i] = std::max(-1.0f, std::min(1.0f, v));
+		float delayed = (i >= comb_offset) ? m_lp_buf[i - comb_offset] : 0.0f;
+		float v = (m_lp_buf[i] - 0.5f * delayed) * exc_gain;
+		m_pluck_buf[i] = std::max(-1.0f, std::min(1.0f, v));
 	}
-	int idx = 0;
+	m_pluck_idx = 0;
 	float prev_sample = 0.0f;
 	for (f_cnt_t i = 0; i < fpp; ++i)
 	{
-		float curr = buf[idx];
+		float curr = m_pluck_buf[m_pluck_idx];
 		float y = std::max(-1.0f, std::min(1.0f, decay * 0.5f * (curr + prev_sample)));
 		prev_sample = curr;
-		buf[idx] = y;
-		idx = (idx + 1) % N;
-		float left = curr * (1.0f - 0.0f); // width = 0.5 -> simple passthrough
+		m_pluck_buf[m_pluck_idx] = y;
+		m_pluck_idx = (m_pluck_idx + 1) % N;
+		float left = curr;
 		float right = curr;
 		_working_buffer[i][0] += left;
 		_working_buffer[i][1] += right;
