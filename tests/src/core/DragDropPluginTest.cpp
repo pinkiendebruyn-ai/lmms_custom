@@ -24,7 +24,7 @@ private slots:
 		pf->discoverPlugins();
 
 		// Find the descriptor for "polyfm"
-		Plugin::Descriptor* desc = nullptr;
+		const Plugin::Descriptor* desc = nullptr;
 		const Plugin::DescriptorList descs = pf->descriptors();
 		for (const Plugin::Descriptor* d : descs)
 		{
