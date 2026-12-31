@@ -71,9 +71,9 @@ void PluckString::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float decay = m_decayModel.value();
 	// Ensure buffers are sized for the lowest supported pitch
 	int max_n = (int)std::ceil(sr / 20.0) + 4;
-	if ((int)m_lp_buf.size() < max_n) {
-		m_lp_buf.resize(max_n, 0.0f);
-		m_pluck_buf.resize(max_n, 0.0f);
+	if ((int)lp_buf.size() < max_n) {
+		lp_buf.resize(max_n, 0.0f);
+		pluck_buf.resize(max_n, 0.0f);
 	}
 	int N = (int)std::llround(sr / std::max(freq, 20.0f) - 0.5);
 	if (N < 2) N = 2;
@@ -91,27 +91,27 @@ void PluckString::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	for (int i = 0; i < N; ++i) mean += noise[i];
 	mean /= static_cast<float>(N);
 	for (int i = 0; i < N; ++i) noise[i] -= mean;
-	m_lp_buf[0] = alpha * noise[0];
+	lp_buf[0] = alpha * noise[0];
 	for (int i = 1; i < N; ++i) {
-		m_lp_buf[i] = m_lp_buf[i - 1] + alpha * (noise[i] - m_lp_buf[i - 1]);
+		lp_buf[i] = lp_buf[i - 1] + alpha * (noise[i] - lp_buf[i - 1]);
 	}
 	int comb_offset = (int)std::llround(static_cast<double>(N) * (0.5 - 0.38 * pluck_amt));
 	if (comb_offset < 1) comb_offset = 1;
 	if (comb_offset > N - 1) comb_offset = N - 1;
 	for (int i = 0; i < N; ++i) {
-		float delayed = (i >= comb_offset) ? m_lp_buf[i - comb_offset] : 0.0f;
-		float v = (m_lp_buf[i] - 0.5f * delayed) * exc_gain;
-		m_pluck_buf[i] = std::max(-1.0f, std::min(1.0f, v));
+		float delayed = (i >= comb_offset) ? lp_buf[i - comb_offset] : 0.0f;
+		float v = (lp_buf[i] - 0.5f * delayed) * exc_gain;
+		pluck_buf[i] = std::max(-1.0f, std::min(1.0f, v));
 	}
-	m_pluck_idx = 0;
+	pluck_idx = 0;
 	float prev_sample = 0.0f;
 	for (f_cnt_t i = 0; i < fpp; ++i)
 	{
-		float curr = m_pluck_buf[m_pluck_idx];
+		float curr = pluck_buf[pluck_idx];
 		float y = std::max(-1.0f, std::min(1.0f, decay * 0.5f * (curr + prev_sample)));
 		prev_sample = curr;
-		m_pluck_buf[m_pluck_idx] = y;
-		m_pluck_idx = (m_pluck_idx + 1) % N;
+		pluck_buf[pluck_idx] = y;
+		pluck_idx = (pluck_idx + 1) % N;
 		float left = curr;
 		float right = curr;
 		_working_buffer[i][0] += left;
