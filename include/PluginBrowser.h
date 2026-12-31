@@ -43,9 +43,6 @@ public:
 	~PluginBrowser() override = default;
 	void refreshPlugins();
 
-protected:
-	void showEvent(QShowEvent * _e) override;
-
 private slots:
 	void onFilterChanged( const QString & filter );
 

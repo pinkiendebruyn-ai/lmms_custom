@@ -104,12 +104,6 @@ void PluginBrowser::refreshPlugins()
 	addPlugins();
 }
 
-void PluginBrowser::showEvent(QShowEvent * _e)
-{
-	refreshPlugins();
-	PluginBrowser::showEvent(_e);
-}
-
 void PluginBrowser::updateRootVisibility( int rootIndex )
 {
 	QTreeWidgetItem * root = m_descTree->topLevelItem( rootIndex );
