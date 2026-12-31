@@ -11,6 +11,8 @@
 #include "Plugin.h"
 #include "Instrument.h"
 
+using namespace lmms;
+
 class DragDropPluginTest : public QObject
 {
 	Q_OBJECT
