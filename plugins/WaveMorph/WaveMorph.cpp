@@ -57,6 +57,19 @@ WaveMorph::WaveMorph(InstrumentTrack* _instrument_track) :
 {
 }
 
+static double poly_blep(double u, double dt)
+{
+	if (u < dt) {
+		const double x = u / dt;
+		return x + x - x * x - 1.0;
+	}
+	if (u > 1.0 - dt) {
+		const double x = (u - 1.0) / dt;
+		return x * x + x + x + 1.0;
+	}
+	return 0.0;
+}
+
 void WaveMorph::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 {
 	const f_cnt_t fpp = Engine::audioEngine()->framesPerPeriod();
@@ -77,6 +90,8 @@ void WaveMorph::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float sus = m_sustainModel.value();
 	float detunedFreq = freq * std::pow(2.0f, detune / 12.0f);
 	float step = 2.0f * 3.14159265358979323846f * detunedFreq / sr;
+	float dt = std::clamp(freq / sr, 1e-6, 0.45);
+	float u = 0.0f;
 	for (f_cnt_t i = 0; i < fpp; ++i)
 	{
 		float t = static_cast<float>(i) / static_cast<float>(std::max<f_cnt_t>(1, fpp));
@@ -84,9 +99,8 @@ void WaveMorph::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 		if (t < atk) { e = vol * (t / std::max(atk, 0.0001f)); }
 		else if (t < atk + dec) { e = vol * (1.0f - envAmt * envAmt * ((t - atk) / std::max(dec, 0.0001f))) * sus + vol * sus * envAmt * envAmt; }
 		else { e = vol * sus; }
-		float u = std::fmod(freq * t, 1.0f);
 		float sine = std::sin(2.0f * 3.14159265358979323846f * u);
-		float saw = 2.0f * u - 1.0f;
+		float saw = (2.0f * u - 1.0f) - poly_blep(u, dt);
 		float angle = m_morph_amtModel.value() * (3.14159265358979323846f / 2.0f);
 		float out = (std::cos(angle) * sine + std::sin(angle) * saw) * e;
 		out = std::tanh(out * (1.0f + res * 0.5f));
@@ -97,6 +111,8 @@ void WaveMorph::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 		_working_buffer[i][1] += right;
 		phase += step;
 		if (phase > 6.283185307179586f) phase -= 6.283185307179586f;
+		u += dt;
+		if (u >= 1.0f) u -= 1.0f;
 	}
 	*phasePtr = phase;
 }

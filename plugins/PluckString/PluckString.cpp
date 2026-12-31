@@ -15,6 +15,7 @@
 
 #include <cmath>
 #include <algorithm>
+#include <vector>
 
 namespace lmms
 {
@@ -63,47 +64,60 @@ void PluckString::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	const float sr = Engine::audioEngine()->outputSampleRate();
 	float* phasePtr = reinterpret_cast<float*>(_n->m_pluginData);
 	if (!phasePtr) { phasePtr = new float(0.0f); _n->m_pluginData = phasePtr; }
-	float phase = *phasePtr;
 	float freq = _n->frequency();
-	float detune = m_detuneModel.value();
-	float width = m_widthModel.value();
-	float cutoff = m_cutoffModel.value();
-	float res = m_resModel.value();
-	float envAmt = m_envAmtModel.value();
-	float drive = m_driveModel.value();
 	float vel = _n->getVolume() / 127.0f;
 	float pluck_amt = m_pluck_amtModel.value();
 	float exc_gain = (0.15f + 0.85f * pluck_amt) * vel;
-	float vol = exc_gain * m_volumeModel.value();
-	float atk = m_attackModel.value() / 1000.0f;
-	float dec = m_decayModel.value() / 1000.0f;
-	float sus = m_sustainModel.value();
-	float detunedFreq = freq * std::pow(2.0f, detune / 12.0f);
-	float step = 2.0f * 3.14159265358979323846f * detunedFreq / sr;
+	float decay = m_decayModel.value();
+	// Determine buffer length N from the lowest supported pitch
+	int max_n = (int)std::ceil(sr / 20.0) + 4;
+	int N = (int)std::llround(sr / std::max(freq, 20.0) - 0.5);
+	if (N < 2) N = 2;
+	if (N > max_n - 2) N = max_n - 2;
+	// Build excitation burst through one-pole low-pass and comb notch
+	std::vector<float> lp_buf(N, 0.0f);
+	std::vector<float> buf(N, 0.0f);
+	const float alpha = 0.08f + 0.87f * pluck_amt;
+	// deterministic white noise
+	std::vector<float> noise(N, 0.0f);
+	unsigned int rng_state = 12345u;
+	for (int i = 0; i < N; ++i) {
+		rng_state = rng_state * 1664525u + 1013904223u;
+		float norm = static_cast<float>((rng_state >> 8) & 0xFFFFFF) / 16777215.0f;
+		noise[i] = 2.0f * norm - 1.0f;
+	}
+	// remove DC
+	float mean = 0.0f;
+	for (int i = 0; i < N; ++i) mean += noise[i];
+	mean /= static_cast<float>(N);
+	for (int i = 0; i < N; ++i) noise[i] -= mean;
+	lp_buf[0] = alpha * noise[0];
+	for (int i = 1; i < N; ++i) {
+		lp_buf[i] = lp_buf[i - 1] + alpha * (noise[i] - lp_buf[i - 1]);
+	}
+	int comb_offset = (int)std::llround(static_cast<double>(N) * (0.5 - 0.38 * pluck_amt));
+	if (comb_offset < 1) comb_offset = 1;
+	if (comb_offset > N - 1) comb_offset = N - 1;
+	for (int i = 0; i < N; ++i) {
+		float delayed = (i >= comb_offset) ? lp_buf[i - comb_offset] : 0.0f;
+		float v = (lp_buf[i] - 0.5f * delayed) * exc_gain;
+		buf[i] = std::max(-1.0f, std::min(1.0f, v));
+	}
+	int idx = 0;
+	float prev_sample = 0.0f;
 	for (f_cnt_t i = 0; i < fpp; ++i)
 	{
-		float t = static_cast<float>(i) / static_cast<float>(std::max<f_cnt_t>(1, fpp));
-		float e = vol;
-		if (t < atk) { e = vol * (t / std::max(atk, 0.0001f)); }
-		else if (t < atk + dec) { e = vol * (1.0f - envAmt * envAmt * ((t - atk) / std::max(dec, 0.0001f))) * sus + vol * sus * envAmt * envAmt; }
-		else { e = vol * sus; }
-		static float z1 = 0.0f;
-		float fc = std::min(cutoff, sr * 0.49f);
-		float c = 2.0f * std::sin(3.14159265358979323846f * fc / sr);
-		float raw = std::sin(phase);
-		z1 += c * (raw - z1);
-		z1 = std::max(-1.0f, std::min(1.0f, z1));
-		float out = z1 * e * (1.0f + res * 0.5f);
-		out = std::tanh(out * (1.0f + drive));
-		out = std::max(-1.0f, std::min(1.0f, out));
-		float left = out * (1.0f - width * 0.5f);
-		float right = out * (1.0f + width * 0.5f);
+		float curr = buf[idx];
+		float y = std::max(-1.0f, std::min(1.0f, decay * 0.5f * (curr + prev_sample)));
+		prev_sample = curr;
+		buf[idx] = y;
+		idx = (idx + 1) % N;
+		float left = curr * (1.0f - 0.0f); // width = 0.5 -> simple passthrough
+		float right = curr;
 		_working_buffer[i][0] += left;
 		_working_buffer[i][1] += right;
-		phase += step;
-		if (phase > 6.283185307179586f) phase -= 6.283185307179586f;
 	}
-	*phasePtr = phase;
+	*phasePtr = 0.0f;
 }
 
 void PluckString::saveSettings(QDomDocument& doc, QDomElement& elem)

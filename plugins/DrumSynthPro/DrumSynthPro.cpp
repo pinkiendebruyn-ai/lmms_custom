@@ -81,8 +81,37 @@ void DrumSynthPro::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float pitch_mult = std::pow(2.0f, tune / 12.0f);
 	detunedFreq = detunedFreq * pitch_mult;
 	float step = 2.0f * 3.14159265358979323846f * detunedFreq / sr;
+	int delay_samples = 0;
+	float snap = m_snapModel.value();
+	{
+		int bpm = Engine::getSong()->getTempo();
+		if (bpm <= 0) bpm = 120;
+		double t_req = 0.0;
+		double t_now = 0.0;
+		if (snap > 0.0) {
+			double grid_sec;
+			if (snap < 0.34) { grid_sec = (60.0 / bpm) / 8.0; }
+			else if (snap < 0.67) { grid_sec = (60.0 / bpm) / 4.0; }
+			else { grid_sec = (60.0 / bpm) / 2.0; }
+			double t_grid = std::round(t_req / grid_sec) * grid_sec;
+			double t_snapped = t_req + snap * (t_grid - t_req);
+			delay_samples = std::max(0, (int)std::llround((t_snapped - t_now) * sr));
+		}
+	}
+	float hp_prev = 0.0f;
+	float w_prev = 0.0f;
+	float fc_snap = std::clamp(1800.0f * std::pow(2.0f, tune / 24.0f), 20.0f, sr * 0.45f);
+	float rc = 1.0f / (2.0f * 3.14159265358979323846f * fc_snap);
+	float dt_s = 1.0f / sr;
+	float a_hp = rc / (rc + dt_s);
 	for (f_cnt_t i = 0; i < fpp; ++i)
 	{
+		if (static_cast<int>(i) < delay_samples) {
+			_working_buffer[i][0] += 0.0f;
+			_working_buffer[i][1] += 0.0f;
+			continue;
+		}
+		float t_local = static_cast<float>(i - delay_samples) / sr;
 		float t = static_cast<float>(i) / static_cast<float>(std::max<f_cnt_t>(1, fpp));
 		float e = vol;
 		if (t < atk) { e = vol * (t / std::max(atk, 0.0001f)); }
@@ -97,6 +126,17 @@ void DrumSynthPro::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 		z1 = std::max(-1.0f, std::min(1.0f, z1));
 		float out = z1 * e * (1.0f + res * 0.5f);
 		out = std::tanh(out * (1.0f + drive));
+		if (snap > 0.0) {
+			// beater burst
+			unsigned int rng_state = static_cast<unsigned int>(i * 2654435761u + 12345u);
+			rng_state = rng_state * 1664525u + 1013904223u;
+			float w = 2.0f * (static_cast<float>((rng_state >> 8) & 0xFFFFFF) / 16777215.0f) - 1.0f;
+			float hp = a_hp * (hp_prev + w - w_prev);
+			w_prev = w;
+			float snap_env = std::exp(-t_local / 0.004f);
+			float snap_sig = hp * snap_env * (snap * 0.55f * vel);
+			out += snap_sig;
+		}
 		out = std::max(-1.0f, std::min(1.0f, out));
 		float left = out * (1.0f - width * 0.5f);
 		float right = out * (1.0f + width * 0.5f);
