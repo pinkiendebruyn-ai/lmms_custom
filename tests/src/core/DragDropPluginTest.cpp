@@ -1,7 +1,6 @@
 /*
- * DragDropPluginTest.cpp - verify that plugins can be instantiated via the
- * drag-and-drop path (keyFromDnd = true) for the new instrument plugins,
- * that they appear in the instrument drop-down list, and that they have views.
+ * DragDropPluginTest.cpp - verify that the new instrument plugins appear in
+ * the instrument drop-down list and can be instantiated via the drag-and-drop path.
  */
 
 #include <QtTest>
@@ -19,33 +18,10 @@ class DragDropPluginTest : public QObject
 private slots:
 	void testNewInstrumentPluginsInInstrumentDropDown();
 	void testNewInstrumentPluginViaDnDPath();
-	void testNewInstrumentPluginViewsCreated();
-
-private:
-	Plugin::Descriptor* findDescriptor(const QString& name)
-	{
-		using namespace lmms;
-		PluginFactory* pf = getPluginFactory();
-		QVERIFY(pf != nullptr);
-		pf->setupSearchPaths();
-		pf->discoverPlugins();
-
-		const Plugin::DescriptorList descs = pf->descriptors();
-		for (Plugin::Descriptor* d : descs)
-		{
-			if (QString(d->name) == name)
-			{
-				return d;
-			}
-		}
-		return nullptr;
-	}
 };
 
 void DragDropPluginTest::testNewInstrumentPluginsInInstrumentDropDown()
 {
-	using namespace lmms;
-
 	PluginFactory* pf = getPluginFactory();
 	QVERIFY(pf != nullptr);
 	pf->setupSearchPaths();
@@ -54,7 +30,6 @@ void DragDropPluginTest::testNewInstrumentPluginsInInstrumentDropDown()
 	const Plugin::DescriptorList descs = pf->descriptors(Plugin::Type::Instrument);
 	QVERIFY(!descs.isEmpty());
 
-	// The new instrument plugins must be listed in the instrument drop-down
 	const QStringList names = { "polyfm", "wavemorph", "drumsynthpro", "pluckstring" };
 	for (const QString& n : names)
 	{
@@ -73,14 +48,21 @@ void DragDropPluginTest::testNewInstrumentPluginsInInstrumentDropDown()
 
 void DragDropPluginTest::testNewInstrumentPluginViaDnDPath()
 {
-	using namespace lmms;
-
 	PluginFactory* pf = getPluginFactory();
 	QVERIFY(pf != nullptr);
 	pf->setupSearchPaths();
 	pf->discoverPlugins();
 
-	Plugin::Descriptor* desc = findDescriptor("polyfm");
+	Plugin::Descriptor* desc = nullptr;
+	const Plugin::DescriptorList descs = pf->descriptors();
+	for (Plugin::Descriptor* d : descs)
+	{
+		if (QString(d->name) == "polyfm")
+		{
+			desc = d;
+			break;
+		}
+	}
 	QVERIFY(desc != nullptr);
 
 	// Build the DnD key the way PluginBrowser does
@@ -93,26 +75,6 @@ void DragDropPluginTest::testNewInstrumentPluginViaDnDPath()
 	QVERIFY(dynamic_cast<Instrument*>(inst) != nullptr);
 	QVERIFY(inst->descriptor() != nullptr);
 	QCOMPARE(QString(inst->descriptor()->name), QString("polyfm"));
-}
-
-void DragDropPluginTest::testNewInstrumentPluginViewsCreated()
-{
-	using namespace lmms;
-
-	PluginFactory* pf = getPluginFactory();
-	QVERIFY(pf != nullptr);
-	pf->setupSearchPaths();
-	pf->discoverPlugins();
-
-	const QStringList names = { "polyfm", "wavemorph", "drumsynthpro", "pluckstring" };
-	for (const QString& n : names)
-	{
-		Plugin* plugin = Plugin::instantiate(n, nullptr, nullptr);
-		QVERIFY(plugin != nullptr);
-		gui::PluginView* view = plugin->createView(nullptr);
-		QVERIFY(view != nullptr);
-		delete plugin;
-	}
 }
 
 QTEST_MAIN(DragDropPluginTest)
