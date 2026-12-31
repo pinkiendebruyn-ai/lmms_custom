@@ -32,6 +32,10 @@ Plugin::Descriptor PLUGIN_EXPORT analogpoly_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+PLUGIN_EXPORT Plugin * lmms_plugin_main( Model* m, void* )
+{
+	return new AnalogPoly( static_cast<InstrumentTrack *>( m ) );
+}
 }
 
 AnalogPoly::AnalogPoly(InstrumentTrack* _instrument_track) :

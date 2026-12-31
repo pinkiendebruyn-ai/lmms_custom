@@ -32,6 +32,10 @@ Plugin::Descriptor PLUGIN_EXPORT graincloud_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+PLUGIN_EXPORT Plugin * lmms_plugin_main( Model* m, void* )
+{
+	return new GrainCloud( static_cast<InstrumentTrack *>( m ) );
+}
 }
 
 GrainCloud::GrainCloud(InstrumentTrack* _instrument_track) :

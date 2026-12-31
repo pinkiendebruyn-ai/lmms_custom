@@ -32,6 +32,10 @@ Plugin::Descriptor PLUGIN_EXPORT bass808_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+PLUGIN_EXPORT Plugin * lmms_plugin_main( Model* m, void* )
+{
+	return new Bass808( static_cast<InstrumentTrack *>( m ) );
+}
 }
 
 Bass808::Bass808(InstrumentTrack* _instrument_track) :

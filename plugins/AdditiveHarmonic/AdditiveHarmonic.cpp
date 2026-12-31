@@ -32,6 +32,10 @@ Plugin::Descriptor PLUGIN_EXPORT additiveharmonic_plugin_descriptor =
 	nullptr,
 	nullptr,
 };
+PLUGIN_EXPORT Plugin * lmms_plugin_main( Model* m, void* )
+{
+	return new AdditiveHarmonic( static_cast<InstrumentTrack *>( m ) );
+}
 }
 
 AdditiveHarmonic::AdditiveHarmonic(InstrumentTrack* _instrument_track) :
