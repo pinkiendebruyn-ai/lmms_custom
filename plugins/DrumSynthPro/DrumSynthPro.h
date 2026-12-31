@@ -39,6 +39,8 @@ private:
 	FloatModel m_decayModel;
 	FloatModel m_sustainModel;
 	FloatModel m_releaseModel;
+	FloatModel m_tuneModel;
+	FloatModel m_snapModel;
 
 	gui::PluginView* instantiateView(QWidget* _parent) override;
 

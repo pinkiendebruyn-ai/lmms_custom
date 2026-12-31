@@ -52,7 +52,8 @@ PluckString::PluckString(InstrumentTrack* _instrument_track) :
 	m_attackModel(10.0f, 1.0f, 1000.0f, 1.0f, this),
 	m_decayModel(100.0f, 1.0f, 2000.0f, 1.0f, this),
 	m_sustainModel(0.7f, 0.0f, 1.0f, 0.01f, this),
-	m_releaseModel(200.0f, 1.0f, 3000.0f, 1.0f, this)
+	m_releaseModel(200.0f, 1.0f, 3000.0f, 1.0f, this),
+	m_pluck_amtModel(0.65f, 0.0f, 1.0f, 0.01f, this)
 {
 }
 
@@ -70,7 +71,10 @@ void PluckString::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float res = m_resModel.value();
 	float envAmt = m_envAmtModel.value();
 	float drive = m_driveModel.value();
-	float vol = _n->getVolume() / 127.0f * m_volumeModel.value();
+	float vel = _n->getVolume() / 127.0f;
+	float pluck_amt = m_pluck_amtModel.value();
+	float exc_gain = (0.15f + 0.85f * pluck_amt) * vel;
+	float vol = exc_gain * m_volumeModel.value();
 	float atk = m_attackModel.value() / 1000.0f;
 	float dec = m_decayModel.value() / 1000.0f;
 	float sus = m_sustainModel.value();
@@ -115,6 +119,7 @@ void PluckString::saveSettings(QDomDocument& doc, QDomElement& elem)
 	m_decayModel.saveSettings(doc, elem, "decay");
 	m_sustainModel.saveSettings(doc, elem, "sustain");
 	m_releaseModel.saveSettings(doc, elem, "release");
+	m_pluck_amtModel.saveSettings(doc, elem, "pluck_amt");
 }
 
 void PluckString::loadSettings(const QDomElement& elem)
@@ -130,6 +135,7 @@ void PluckString::loadSettings(const QDomElement& elem)
 	m_decayModel.loadSettings(elem, "decay");
 	m_sustainModel.loadSettings(elem, "sustain");
 	m_releaseModel.loadSettings(elem, "release");
+	m_pluck_amtModel.loadSettings(elem, "pluck_amt");
 }
 
 gui::PluginView* PluckString::instantiateView(QWidget* _parent)
@@ -170,6 +176,7 @@ PluckStringView::PluckStringView(Instrument* _instrument, QWidget* _parent) :
 	row(tr("Decay"), &inst->m_decayModel, KnobType::Bright26, tr("ms"));
 	row(tr("Sustain"), &inst->m_sustainModel, KnobType::Bright26, tr("Level"));
 	row(tr("Release"), &inst->m_releaseModel, KnobType::Bright26, tr("ms"));
+	row(tr("Pluck Amt"), &inst->m_pluck_amtModel, KnobType::Bright26, tr("Pick strength"));
 
 	tl->addStretch();
 	setLayout(tl);

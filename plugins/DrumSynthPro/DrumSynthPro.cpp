@@ -52,7 +52,9 @@ DrumSynthPro::DrumSynthPro(InstrumentTrack* _instrument_track) :
 	m_attackModel(10.0f, 1.0f, 1000.0f, 1.0f, this),
 	m_decayModel(100.0f, 1.0f, 2000.0f, 1.0f, this),
 	m_sustainModel(0.7f, 0.0f, 1.0f, 0.01f, this),
-	m_releaseModel(200.0f, 1.0f, 3000.0f, 1.0f, this)
+	m_releaseModel(200.0f, 1.0f, 3000.0f, 1.0f, this),
+	m_tuneModel(0.0f, -12.0f, 12.0f, 0.5f, this),
+	m_snapModel(0.5f, 0.0f, 1.0f, 0.01f, this)
 {
 }
 
@@ -75,6 +77,9 @@ void DrumSynthPro::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float dec = m_decayModel.value() / 1000.0f;
 	float sus = m_sustainModel.value();
 	float detunedFreq = freq * std::pow(2.0f, detune / 12.0f);
+	float tune = m_tuneModel.value();
+	float pitch_mult = std::pow(2.0f, tune / 12.0f);
+	detunedFreq = detunedFreq * pitch_mult;
 	float step = 2.0f * 3.14159265358979323846f * detunedFreq / sr;
 	for (f_cnt_t i = 0; i < fpp; ++i)
 	{
@@ -84,7 +89,8 @@ void DrumSynthPro::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 		else if (t < atk + dec) { e = vol * (1.0f - envAmt * envAmt * ((t - atk) / std::max(dec, 0.0001f))) * sus + vol * sus * envAmt * envAmt; }
 		else { e = vol * sus; }
 		static float z1 = 0.0f;
-		float fc = std::min(cutoff, sr * 0.49f);
+		float cutoff_scaled = cutoff * std::pow(2.0f, tune / 24.0f);
+		float fc = std::min(cutoff_scaled, sr * 0.49f);
 		float c = 2.0f * std::sin(3.14159265358979323846f * fc / sr);
 		float raw = std::sin(phase);
 		z1 += c * (raw - z1);
@@ -115,6 +121,8 @@ void DrumSynthPro::saveSettings(QDomDocument& doc, QDomElement& elem)
 	m_decayModel.saveSettings(doc, elem, "decay");
 	m_sustainModel.saveSettings(doc, elem, "sustain");
 	m_releaseModel.saveSettings(doc, elem, "release");
+	m_tuneModel.saveSettings(doc, elem, "tune");
+	m_snapModel.saveSettings(doc, elem, "snap");
 }
 
 void DrumSynthPro::loadSettings(const QDomElement& elem)
@@ -130,6 +138,8 @@ void DrumSynthPro::loadSettings(const QDomElement& elem)
 	m_decayModel.loadSettings(elem, "decay");
 	m_sustainModel.loadSettings(elem, "sustain");
 	m_releaseModel.loadSettings(elem, "release");
+	m_tuneModel.loadSettings(elem, "tune");
+	m_snapModel.loadSettings(elem, "snap");
 }
 
 gui::PluginView* DrumSynthPro::instantiateView(QWidget* _parent)
@@ -170,6 +180,8 @@ DrumSynthProView::DrumSynthProView(Instrument* _instrument, QWidget* _parent) :
 	row(tr("Decay"), &inst->m_decayModel, KnobType::Bright26, tr("ms"));
 	row(tr("Sustain"), &inst->m_sustainModel, KnobType::Bright26, tr("Level"));
 	row(tr("Release"), &inst->m_releaseModel, KnobType::Bright26, tr("ms"));
+	row(tr("Tune"), &inst->m_tuneModel, KnobType::Bright26, tr("Semitones"));
+	row(tr("Snap"), &inst->m_snapModel, KnobType::Bright26, tr("Grid snap"));
 
 	tl->addStretch();
 	setLayout(tl);

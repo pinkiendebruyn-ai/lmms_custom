@@ -52,7 +52,8 @@ WaveMorph::WaveMorph(InstrumentTrack* _instrument_track) :
 	m_attackModel(10.0f, 1.0f, 1000.0f, 1.0f, this),
 	m_decayModel(100.0f, 1.0f, 2000.0f, 1.0f, this),
 	m_sustainModel(0.7f, 0.0f, 1.0f, 0.01f, this),
-	m_releaseModel(200.0f, 1.0f, 3000.0f, 1.0f, this)
+	m_releaseModel(200.0f, 1.0f, 3000.0f, 1.0f, this),
+	m_morph_amtModel(0.25f, 0.0f, 1.0f, 0.01f, this)
 {
 }
 
@@ -83,14 +84,12 @@ void WaveMorph::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 		if (t < atk) { e = vol * (t / std::max(atk, 0.0001f)); }
 		else if (t < atk + dec) { e = vol * (1.0f - envAmt * envAmt * ((t - atk) / std::max(dec, 0.0001f))) * sus + vol * sus * envAmt * envAmt; }
 		else { e = vol * sus; }
-		static float z1 = 0.0f;
-		float fc = std::min(cutoff, sr * 0.49f);
-		float c = 2.0f * std::sin(3.14159265358979323846f * fc / sr);
-		float raw = std::sin(phase);
-		z1 += c * (raw - z1);
-		z1 = std::max(-1.0f, std::min(1.0f, z1));
-		float out = z1 * e * (1.0f + res * 0.5f);
-		out = std::tanh(out * (1.0f + drive));
+		float u = std::fmod(freq * t, 1.0f);
+		float sine = std::sin(2.0f * 3.14159265358979323846f * u);
+		float saw = 2.0f * u - 1.0f;
+		float angle = m_morph_amtModel.value() * (3.14159265358979323846f / 2.0f);
+		float out = (std::cos(angle) * sine + std::sin(angle) * saw) * e;
+		out = std::tanh(out * (1.0f + res * 0.5f));
 		out = std::max(-1.0f, std::min(1.0f, out));
 		float left = out * (1.0f - width * 0.5f);
 		float right = out * (1.0f + width * 0.5f);
@@ -115,6 +114,7 @@ void WaveMorph::saveSettings(QDomDocument& doc, QDomElement& elem)
 	m_decayModel.saveSettings(doc, elem, "decay");
 	m_sustainModel.saveSettings(doc, elem, "sustain");
 	m_releaseModel.saveSettings(doc, elem, "release");
+	m_morph_amtModel.saveSettings(doc, elem, "morph_amt");
 }
 
 void WaveMorph::loadSettings(const QDomElement& elem)
@@ -130,6 +130,7 @@ void WaveMorph::loadSettings(const QDomElement& elem)
 	m_decayModel.loadSettings(elem, "decay");
 	m_sustainModel.loadSettings(elem, "sustain");
 	m_releaseModel.loadSettings(elem, "release");
+	m_morph_amtModel.loadSettings(elem, "morph_amt");
 }
 
 gui::PluginView* WaveMorph::instantiateView(QWidget* _parent)
@@ -170,6 +171,7 @@ WaveMorphView::WaveMorphView(Instrument* _instrument, QWidget* _parent) :
 	row(tr("Decay"), &inst->m_decayModel, KnobType::Bright26, tr("ms"));
 	row(tr("Sustain"), &inst->m_sustainModel, KnobType::Bright26, tr("Level"));
 	row(tr("Release"), &inst->m_releaseModel, KnobType::Bright26, tr("ms"));
+	row(tr("Morph Amt"), &inst->m_morph_amtModel, KnobType::Bright26, tr("Wavetable blend"));
 
 	tl->addStretch();
 	setLayout(tl);
