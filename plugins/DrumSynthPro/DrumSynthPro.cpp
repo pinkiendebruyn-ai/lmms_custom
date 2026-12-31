@@ -1,5 +1,6 @@
 #include "DrumSynthPro.h"
 #include "InstrumentTrack.h"
+#include "Song.h"
 
 #include "embed.h"
 #include "plugin_export.h"
@@ -72,7 +73,8 @@ void DrumSynthPro::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float res = m_resModel.value();
 	float envAmt = m_envAmtModel.value();
 	float drive = m_driveModel.value();
-	float vol = _n->getVolume() / 127.0f * m_volumeModel.value();
+	float vel = _n->getVolume() / 127.0f;
+	float vol = vel * m_volumeModel.value();
 	float atk = m_attackModel.value() / 1000.0f;
 	float dec = m_decayModel.value() / 1000.0f;
 	float sus = m_sustainModel.value();

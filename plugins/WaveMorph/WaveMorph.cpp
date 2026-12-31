@@ -90,7 +90,7 @@ void WaveMorph::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float sus = m_sustainModel.value();
 	float detunedFreq = freq * std::pow(2.0f, detune / 12.0f);
 	float step = 2.0f * 3.14159265358979323846f * detunedFreq / sr;
-	float dt = std::clamp(freq / sr, 1e-6, 0.45);
+	float dt = std::clamp(freq / sr, 1e-6f, 0.45f);
 	float u = 0.0f;
 	for (f_cnt_t i = 0; i < fpp; ++i)
 	{

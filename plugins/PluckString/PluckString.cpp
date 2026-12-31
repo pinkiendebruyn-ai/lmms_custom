@@ -71,7 +71,7 @@ void PluckString::playNote(NotePlayHandle* _n, SampleFrame* _working_buffer)
 	float decay = m_decayModel.value();
 	// Determine buffer length N from the lowest supported pitch
 	int max_n = (int)std::ceil(sr / 20.0) + 4;
-	int N = (int)std::llround(sr / std::max(freq, 20.0) - 0.5);
+	int N = (int)std::llround(sr / std::max(freq, 20.0f) - 0.5);
 	if (N < 2) N = 2;
 	if (N > max_n - 2) N = max_n - 2;
 	// Build excitation burst through one-pole low-pass and comb notch
