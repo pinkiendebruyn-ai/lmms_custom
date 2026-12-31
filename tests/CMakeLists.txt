@@ -14,6 +14,7 @@ set(LMMS_TESTS
 	src/tracks/AutomationTrackTest.cpp
 	src/core/StudioEngineTest.cpp
 	src/core/BlueprintImporterTest.cpp
+	src/core/DragDropPluginTest.cpp
 )
 
 foreach(LMMS_TEST_SRC IN LISTS LMMS_TESTS)
