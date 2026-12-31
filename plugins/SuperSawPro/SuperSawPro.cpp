@@ -1,4 +1,5 @@
 #include "SuperSawPro.h"
+#include "InstrumentTrack.h"
 
 #include "embed.h"
 #include "plugin_export.h"
