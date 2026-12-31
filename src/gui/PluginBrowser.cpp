@@ -32,6 +32,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QStyleOption>
+#include <QShowEvent>
 #include <QTreeWidget>
 
 #include "embed.h"
@@ -97,6 +98,17 @@ PluginBrowser::PluginBrowser( QWidget * _parent ) :
 	updateRootVisibilities();
 }
 
+
+void PluginBrowser::refreshPlugins()
+{
+	addPlugins();
+}
+
+void PluginBrowser::showEvent(QShowEvent * _e)
+{
+	refreshPlugins();
+	PluginBrowser::showEvent(_e);
+}
 
 void PluginBrowser::updateRootVisibility( int rootIndex )
 {
