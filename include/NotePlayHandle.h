@@ -353,7 +353,7 @@ const int NPH_CACHE_INCREMENT = 16;
 	private:
 		static NotePlayHandle ** s_available;
 		static std::mutex s_mutex;
-		static std::atomic_int s_availableIndex;
+		static int s_availableIndex;
 		static int s_size;
 	};
 

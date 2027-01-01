@@ -591,7 +591,7 @@ void NotePlayHandle::resize( const bpm_t _new_tempo )
 
 NotePlayHandle ** NotePlayHandleManager::s_available;
 std::mutex NotePlayHandleManager::s_mutex;
-std::atomic_int NotePlayHandleManager::s_availableIndex;
+int NotePlayHandleManager::s_availableIndex;
 int NotePlayHandleManager::s_size;
 
 
@@ -611,27 +611,20 @@ void NotePlayHandleManager::init()
 }
 
 NotePlayHandle * NotePlayHandleManager::acquire( InstrumentTrack* instrumentTrack,
-				const f_cnt_t offset,
-				const f_cnt_t frames,
-				const Note& noteToPlay,
-				NotePlayHandle* parent,
-				int midiEventChannel,
-				NotePlayHandle::Origin origin )
+			const f_cnt_t offset,
+			const f_cnt_t frames,
+			const Note& noteToPlay,
+			NotePlayHandle* parent,
+			int midiEventChannel,
+			NotePlayHandle::Origin origin )
 {
-	int idx = s_availableIndex.fetch_sub(1);
-	if (idx < 0)
+	NotePlayHandle * nph = nullptr;
 	{
-		s_availableIndex.fetch_add(1);
 		std::lock_guard<std::mutex> lock(s_mutex);
-		idx = s_availableIndex.fetch_sub(1);
-		if (idx < 0)
-		{
-			extend(NPH_CACHE_INCREMENT);
-			idx = s_availableIndex.fetch_sub(1);
-		}
+		if (s_availableIndex < 0) { extend(NPH_CACHE_INCREMENT); }
+		nph = s_available[s_availableIndex--];
 	}
 
-	NotePlayHandle * nph = s_available[idx];
 	new( (void*)nph ) NotePlayHandle( instrumentTrack, offset, frames, noteToPlay, parent, midiEventChannel, origin );
 	return nph;
 }
@@ -641,8 +634,8 @@ NotePlayHandle * NotePlayHandleManager::acquire( InstrumentTrack* instrumentTrac
 void NotePlayHandleManager::release( NotePlayHandle * nph )
 {
 	nph->NotePlayHandle::~NotePlayHandle();
-	const int idx = s_availableIndex.fetch_add(1);
-	s_available[idx] = nph;
+	std::lock_guard<std::mutex> lock(s_mutex);
+	s_available[++s_availableIndex] = nph;
 }
 
 

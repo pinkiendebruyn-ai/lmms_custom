@@ -165,24 +165,28 @@ void TimeLineWidget::paintEvent( QPaintEvent * )
 	QColor const & barNumberColor = getBarNumberColor();
 
 	bar_t barNumber = m_begin.getBar();
-	int const x = m_xOffset - ((static_cast<int>(m_begin * m_ppb) / TimePos::ticksPerBar()) % static_cast<int>(m_ppb));
 
-	// Double the interval between bar numbers until they are far enough apart
-	int barLabelInterval = 1;
-	while (barLabelInterval * m_ppb < MIN_BAR_LABEL_DISTANCE) { barLabelInterval *= 2; }
-
-	for( int i = 0; x + i * m_ppb < width(); ++i )
+	if (m_ppb > 0)
 	{
-		++barNumber;
-		if ((barNumber - 1) % barLabelInterval == 0)
-		{
-			const int cx = x + qRound( i * m_ppb );
-			p.setPen( barLineColor );
-			p.drawLine( cx, 5, cx, height() - 6 );
+		int const x = m_xOffset - ((static_cast<int>(m_begin * m_ppb) / TimePos::ticksPerBar()) % static_cast<int>(m_ppb));
 
-			const QString s = QString::number( barNumber );
-			p.setPen( barNumberColor );
-			p.drawText( cx + 5, ((height() - fontHeight) / 2) + fontAscent, s );
+		// Double the interval between bar numbers until they are far enough apart
+		int barLabelInterval = 1;
+		while (barLabelInterval * m_ppb < MIN_BAR_LABEL_DISTANCE) { barLabelInterval *= 2; }
+
+		for( int i = 0; x + i * m_ppb < width(); ++i )
+		{
+			++barNumber;
+			if ((barNumber - 1) % barLabelInterval == 0)
+			{
+				const int cx = x + qRound( i * m_ppb );
+				p.setPen( barLineColor );
+				p.drawLine( cx, 5, cx, height() - 6 );
+
+				const QString s = QString::number( barNumber );
+				p.setPen( barNumberColor );
+				p.drawText( cx + 5, ((height() - fontHeight) / 2) + fontAscent, s );
+			}
 		}
 	}
 

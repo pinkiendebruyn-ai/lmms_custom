@@ -203,9 +203,11 @@ void PatternEditor::updatePosition()
 
 void PatternEditor::updatePixelsPerBar()
 {
-	setPixelsPerBar(m_maxClipLength != 0
+	int ppb = m_maxClipLength != 0
 		? (width() - m_trackHeadWidth) * TimePos::ticksPerBar() / m_maxClipLength
-		: (width() - m_trackHeadWidth));
+		: (width() - m_trackHeadWidth);
+	if (ppb < 1) { ppb = 1; }
+	setPixelsPerBar(ppb);
 	m_timeLine->setPixelsPerBar(pixelsPerBar());
 }
 
